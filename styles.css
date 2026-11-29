@@ -1323,8 +1323,109 @@ html body .panel-close,html body .restore-bar{display:none!important}
 html body .theme-picker,html body .sidebar-heading,html body .breadcrumbs,html body .tab-count,html body .live-label,html body .focus-btn:not(.info-btn){display:none!important}
 .theme-toggle{font-size:18px;width:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 /* Tighter simulation page: the stage starts higher and fills the width (owner: page felt empty). */
-@media(min-width:761px){html body .main{padding-top:16px;padding-left:18px;padding-right:18px}html body .intro{flex-wrap:nowrap!important;gap:14px;margin:0 0 8px}html body .intro h1{margin:0 0 2px!important;font-size:26px!important}html body #description{font-size:13.5px;line-height:1.35}html body .intro .formula-card{flex:0 0 38%;max-width:38%;padding:8px 12px;margin:0}html body .intro .formula-card strong{font-size:14px;line-height:1.3}html body .tabs-nav{margin:0 0 6px}html body .simulation-tabs{margin-bottom:6px}html body .lab-tools{margin:0 0 8px;gap:6px}html body .lab-layout{gap:12px;grid-template-columns:minmax(0,1fr) 270px!important}}
+@media(min-width:761px){html body .main{padding-top:16px;padding-left:18px;padding-right:18px}html body .intro{flex-wrap:nowrap!important;gap:14px;margin:0 0 8px}html body .intro h1{margin:0 0 2px!important;font-size:26px!important}html body .intro .formula-card{flex:0 0 38%;max-width:38%;padding:8px 12px;margin:0}html body .intro .formula-card strong{font-size:14px;line-height:1.3}html body .tabs-nav{margin:0 0 6px}html body .simulation-tabs{margin-bottom:6px}html body .lab-tools{margin:0 0 8px;gap:6px}html body .lab-layout{gap:12px;grid-template-columns:minmax(0,1fr) 270px!important}}
 html body .formula-card{display:none!important}
 .lc-teachly{margin-bottom:14px}.lc-ipad{background:#7cc0ff}
 /* Sidebar chapters must never be cut (owner's iPad showed only the first chapter): on wide screens the list takes its natural height and scrolls with the page. */
 @media(min-width:761px){html body .sidebar{position:relative;top:auto;height:auto!important;max-height:none!important;overflow:visible!important;min-height:calc(100vh - 76px)!important}html body .chapter-list{overflow:visible;max-height:none;min-height:0}}
+/* ===== Professional UI layer (owner, 2026-11-29): one calm design system for Rank mode and the simulation page. Content unchanged.
+   Plain system font (no neon display font), flat surfaces, hairline borders, one blue accent, clear hover/focus states. ===== */
+:root{--u-bg:#0b1220;--u-s1:#111a2d;--u-s2:#17223a;--u-line:rgba(148,163,184,.18);--u-line2:rgba(148,163,184,.3);--u-tx:#e8edf6;--u-mu:#9aa9c2;--u-ac:#5b8cff;--u-ac2:#7aa2ff;--u-acs:rgba(91,140,255,.16);--u-ok:#34d399;--u-bad:#f87171;--u-on:#fff;--u-font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--u-r:12px}
+:root[data-theme="light"]{--u-bg:#f4f6fb;--u-s1:#fff;--u-s2:#eef2f9;--u-line:rgba(15,23,42,.1);--u-line2:rgba(15,23,42,.2);--u-tx:#0f1b33;--u-mu:#56657f;--u-ac:#2a5bd7;--u-ac2:#1f49b3;--u-acs:rgba(42,91,215,.1);--u-ok:#0f9b6c;--u-bad:#d1344a}
+/* Rank mode */
+html body .rk-ov{background:var(--u-bg)!important}
+html body .rk-wrap,html body .rk-ov button,html body .rk-ov select,html body .rk-ov input{font-family:var(--u-font)!important;letter-spacing:0!important;text-transform:none!important}
+html body .rk-head{background:color-mix(in srgb,var(--u-bg) 88%,transparent)!important;-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--u-line)!important;padding:10px clamp(14px,3vw,32px)!important;gap:8px 16px!important}
+html body .rk-title b{font:700 17px/1.2 var(--u-font)!important;letter-spacing:0!important;text-transform:none!important;color:var(--u-tx)}
+html body .rk-title span{font:500 12.5px/1.3 var(--u-font)!important;text-transform:none!important;color:var(--u-mu)}
+html body .rk-back,html body .rk-mini,html body .rk-theme{background:transparent!important;border:1px solid var(--u-line2)!important;color:var(--u-tx)!important;border-radius:10px!important;min-height:38px;padding:6px 14px!important;font:600 14px var(--u-font)!important;transition:background .15s,border-color .15s}
+html body .rk-back:hover,html body .rk-mini:hover,html body .rk-theme:hover{background:var(--u-acs)!important;border-color:var(--u-ac)!important}
+html body .rk-htabs{gap:4px!important;padding:3px;border-radius:12px;background:var(--u-s1);border:1px solid var(--u-line)}
+html body .rk-pill{background:transparent!important;border:0!important;color:var(--u-mu)!important;border-radius:9px!important;min-height:34px;padding:6px 14px!important;font:600 14px var(--u-font)!important;transition:background .15s,color .15s}
+html body .rk-pill:hover{color:var(--u-tx)!important;background:var(--u-acs)!important}
+html body .rk-htabs .rk-pill[aria-selected=true],html body .rk-viewtog .rk-pill.act{background:var(--u-ac)!important;color:var(--u-on)!important;border:0!important}
+html body .rk-pill.rk-series{background:var(--u-acs)!important;color:var(--u-ac2)!important;border:1px solid var(--u-line2)!important;margin-left:6px}
+html body .rk-pill.rk-series:hover{background:var(--u-ac)!important;color:var(--u-on)!important}
+html body .rk-wrap{max-width:1240px!important;margin:0 auto!important;padding:24px clamp(14px,3vw,32px) 72px!important;color:var(--u-tx)}
+html body .rk-card,html body .rk-subbtn,html body .rk-ch{background:var(--u-s1)!important;border:1px solid var(--u-line)!important;border-radius:var(--u-r)!important;box-shadow:none!important;color:var(--u-tx)!important}
+html body .rk-card{padding:20px!important}
+html body .rk-card h3,html body .rk-sec{font:700 18px/1.35 var(--u-font)!important;letter-spacing:0!important;text-transform:none!important;color:var(--u-tx)!important}
+html body .rk-sec{font-size:20px!important;border:0!important;padding:8px 0 2px!important;margin:12px 0 4px!important}
+html body .rk-lead,html body .rk-steps,html body .rk-list,html body .rk-how,html body .rk-ex{color:var(--u-tx)!important;opacity:.92;font-size:15.5px!important;line-height:1.7!important}
+html body .rk-ch{min-height:52px!important;font:500 15.5px var(--u-font)!important;transition:border-color .15s,background .15s,transform .15s}
+html body .rk-ch:hover,html body .rk-subbtn:hover{border-color:var(--u-ac)!important;background:var(--u-s2)!important}
+html body .rk-ch i{background:var(--u-acs)!important;color:var(--u-ac2)!important;font:700 13px var(--u-font)!important;border-radius:8px!important;width:30px!important;height:30px!important}
+html body .rk-subbtn{min-height:52px!important;font:600 15.5px var(--u-font)!important}
+html body .rk-subbtn b{border:0!important;background:var(--u-acs);color:var(--u-ac2)!important;font:600 12.5px var(--u-font)}
+html body .rk-subbtn::after{color:var(--u-mu)!important}
+html body .rk-subbtn[aria-expanded=true]{border-color:var(--u-ac)!important}
+html body .rk-year{background:var(--u-acs)!important;border:0!important;color:var(--u-ac2)!important;font:600 12.5px var(--u-font)!important;padding:4px 10px!important;border-radius:8px!important}
+html body .rk-qn{color:var(--u-mu)!important;font:600 12.5px var(--u-font)!important}
+html body .rk-q{font:500 16.5px/1.65 var(--u-font)!important;color:var(--u-tx)!important}
+html body .rk-pyqo{font-size:15.5px!important;color:var(--u-tx)!important;opacity:.95}
+html body .rk-pyqo li::marker{color:var(--u-ac2)!important}
+html body .rk-opt,html body .rk-chip{background:var(--u-s2)!important;border:1px solid var(--u-line)!important;border-radius:10px!important;color:var(--u-tx)!important;font:500 15.5px var(--u-font)!important}
+html body .rk-opt:hover:not(:disabled),html body .rk-chip:hover{border-color:var(--u-ac)!important}
+html body .rk-chip.on{background:var(--u-ac)!important;border-color:var(--u-ac)!important;color:var(--u-on)!important}
+html body .rk-opt.right{background:color-mix(in srgb,var(--u-ok) 18%,transparent)!important;border-color:var(--u-ok)!important}
+html body .rk-opt.wrong{background:color-mix(in srgb,var(--u-bad) 18%,transparent)!important;border-color:var(--u-bad)!important}
+html body .rk-btn{background:var(--u-ac)!important;color:var(--u-on)!important;border-radius:10px!important;box-shadow:none!important;min-height:44px;font:600 15px var(--u-font)!important;transition:background .15s}
+html body .rk-btn:hover{background:var(--u-ac2)!important}
+html body .rk-btn.rk-alt{background:transparent!important;color:var(--u-tx)!important;border:1px solid var(--u-line2)!important}
+html body .rk-seltop .rk-seltoggle{font:600 14px var(--u-font)!important;max-width:none!important;white-space:nowrap;border-radius:10px!important;background:var(--u-ac)!important;color:var(--u-on)!important;box-shadow:none!important;border:0!important;padding:8px 18px!important}
+html body .rk-seltop{display:flex;justify-content:flex-end;margin-bottom:6px}
+html body .rk-selhint{color:var(--u-mu)!important;text-align:left!important;font-size:13.5px!important}
+html body .rk-filter>span,html body .rk-filter small,html body .rk-subtools{color:var(--u-mu)!important}
+html body .rk-bar{background:var(--u-line)!important}html body .rk-bar i{background:var(--u-ac)!important}
+html body .rk-ov :focus-visible{outline:2px solid var(--u-ac2);outline-offset:2px}
+html body .rk-htabs .rk-pill.act:not([aria-selected=true]){background:var(--u-acs)!important;color:var(--u-ac2)!important}
+/* Simulation page */
+html body,html body .topbar,html body .sidebar,html body .main,html body .controls-card,html body .observe-card,html body .physics-panel,html body .stage,html body select,html body input,html body textarea{font-family:var(--u-font)!important}
+html body{background:var(--u-bg)!important;color:var(--u-tx)}
+html body .topbar{background:color-mix(in srgb,var(--u-bg) 90%,transparent)!important;-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--u-line)!important;box-shadow:none!important}
+html body .subject-tabs,html body .grade-tabs,html body .mode-switch{background:var(--u-s1)!important;border:1px solid var(--u-line)!important;border-radius:12px!important;box-shadow:none!important;padding:3px!important;gap:3px}
+html body .subject-tab,html body .grade-tab,html body .mode-switch button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--u-mu)!important;border-radius:9px!important;font:600 14px var(--u-font)!important;letter-spacing:0!important;text-transform:none!important;transition:background .15s,color .15s}
+html body .subject-tab:hover,html body .grade-tab:hover,html body .mode-switch button:hover{background:var(--u-acs)!important;color:var(--u-tx)!important}
+html body .subject-tab.active,html body .grade-tab.active,html body .mode-switch button.active,html body .mode-switch button[aria-pressed=true]{background:var(--u-ac)!important;color:var(--u-on)!important}
+html body .sidebar{background:var(--u-bg)!important;border-right:1px solid var(--u-line)!important;box-shadow:none!important}
+html body .search,html body #search,html body .search-box{background:var(--u-s1)!important;border:1px solid var(--u-line)!important;border-radius:10px!important;box-shadow:none!important;color:var(--u-tx)!important}
+html body .chapter-link{border:0!important;border-radius:10px!important;box-shadow:none!important;background:transparent!important;color:var(--u-tx)!important;font:500 14.5px var(--u-font)!important;letter-spacing:0!important;transition:background .15s}
+html body .chapter-link:hover{background:var(--u-s2)!important}
+html body .chapter-link.active{background:var(--u-acs)!important;color:var(--u-ac2)!important;font-weight:600!important}
+html body .chapter-link .num,html body .chapter-link span:first-child{color:var(--u-mu)}
+html body .intro h1,html body #title{font:700 28px/1.2 var(--u-font)!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--u-tx)!important}
+html body #description,html body .intro p{color:var(--u-mu)!important;font-size:15px!important;line-height:1.6}
+html body .tabs-nav button,html body .lab-tool-buttons button,html body .more-menu summary,html body .focus-btn,html body .transport button,html body .rec-quality,html body .defaults,html body #defaults{background:var(--u-s1)!important;border:1px solid var(--u-line2)!important;color:var(--u-tx)!important;border-radius:10px!important;box-shadow:none!important;font:600 14px var(--u-font)!important;letter-spacing:0!important;text-transform:none!important;transition:background .15s,border-color .15s}
+html body .tabs-nav button:hover,html body .lab-tool-buttons button:hover,html body .more-menu summary:hover,html body .focus-btn:hover,html body .transport button:hover{background:var(--u-acs)!important;border-color:var(--u-ac)!important}
+html body .simulation-tabs button{background:var(--u-s1)!important;border:1px solid var(--u-line)!important;color:var(--u-tx)!important;border-radius:999px!important;box-shadow:none!important;font:500 14px var(--u-font)!important;letter-spacing:0!important;transition:border-color .15s,background .15s}
+html body .simulation-tabs button:hover{border-color:var(--u-ac)!important}
+html body .simulation-tabs button.selected,html body .simulation-tabs button[aria-selected=true]{background:var(--u-ac)!important;border-color:var(--u-ac)!important;color:var(--u-on)!important;font-weight:600!important}
+html body .transport .play-button,html body #play{background:var(--u-ac)!important;border-color:var(--u-ac)!important;color:var(--u-on)!important}
+html body .stage,html body .controls-card,html body .observe-card,html body .physics-panel{background:var(--u-s1)!important;border:1px solid var(--u-line)!important;border-radius:14px!important;box-shadow:none!important}
+html body .stage:before{display:none!important}
+html body .stage-top,html body .stage-bottom{background:transparent!important;border-color:var(--u-line)!important}
+html body .controls-card h2,html body .observe-card h2,html body .section-heading h2{font:700 17px var(--u-font)!important;letter-spacing:0!important;text-transform:none!important;color:var(--u-tx)!important}
+html body .control-row{background:var(--u-s2)!important;border:1px solid var(--u-line)!important;border-radius:10px!important;box-shadow:none!important}
+html body input[type=range]{accent-color:var(--u-ac)}
+html body .step-btn{background:var(--u-s1)!important;border:1px solid var(--u-line2)!important;color:var(--u-tx)!important;box-shadow:none!important}
+html body .observe-card h3,html body .observe-card strong{color:var(--u-tx)!important}
+html body .main :focus-visible,html body .sidebar :focus-visible,html body .topbar :focus-visible{outline:2px solid var(--u-ac2);outline-offset:2px}
+html body .subject-tabs,html body .grade-tabs,html body .mode-switch{background-image:none!important;filter:none!important}
+html body .subject-tab,html body .grade-tab,html body .mode-switch button{background-image:none!important;text-shadow:none!important;filter:none!important;min-height:36px}
+html body .subject-tab[aria-pressed=true],html body .grade-tab[aria-pressed=true],html body .mode-switch button[aria-pressed=true],html body #mode-ultra[aria-pressed=true]{background:var(--u-ac)!important;background-image:none!important;color:var(--u-on)!important;box-shadow:none!important;border:0!important}
+html body .search-wrap{background:var(--u-s1)!important;border:1px solid var(--u-line)!important;border-radius:10px!important;box-shadow:none!important}
+html body .control-row select,html body .simulation-playback select,html body .simulation-playback button,html body .rec-quality,html body .control-row .exact-value{background-image:none!important;background-color:var(--u-s1)!important;border:1px solid var(--u-line2)!important;border-radius:10px!important;box-shadow:none!important;color:var(--u-tx)!important}
+html body .step-btn{background-image:none!important;border-radius:50%!important}
+html body input[type=range]::-webkit-slider-thumb{background:var(--u-ac)!important;background-image:none!important;border:2px solid var(--u-s1)!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important}
+html body input[type=range]::-moz-range-thumb{background:var(--u-ac)!important;border:2px solid var(--u-s1)!important}
+html body .chapter-link.active{box-shadow:none!important;border:0!important}
+html body .glass-thumb{display:none!important}
+html body .glass-host>button[aria-pressed=true],html body .glass-host>button.active{background:var(--u-ac)!important;background-image:none!important;color:var(--u-on)!important;box-shadow:none!important}
+html body .subject-tabs.glass-host,html body .topbar .subject-tabs{box-shadow:none!important}
+:root[data-theme="light"] body .glass-host>button[aria-pressed=true],:root[data-theme="light"] body .glass-host>button.active,:root[data-theme="light"] body .subject-tab.active,:root[data-theme="light"] body .grade-tab.active{background:var(--u-ac)!important;color:#fff!important;border:0!important}
+html body .glass-host:has(.glass-thumb[style*="opacity: 1"])>button[aria-pressed=true]{background:var(--u-ac)!important;color:var(--u-on)!important}
+html body #simulation-step,html body #simulation-speed,html body .controls-card button:not(.step-btn):not(.icon-btn){background:var(--u-s1)!important;background-image:none!important;border:1px solid var(--u-line2)!important;border-radius:10px!important;box-shadow:none!important;color:var(--u-tx)!important}
+html body .search-wrap input,html body .search-wrap input:focus{border:0!important;box-shadow:none!important;background:transparent!important;outline:0!important}
+html body .topbar .subject-tabs{box-shadow:none!important;background:var(--u-s1)!important;border:1px solid var(--u-line)!important}
+html body .topbar,html body .subject-tabs{filter:none!important}
+:root[data-theme="light"] body .simulation-tabs button.selected,:root[data-theme="light"] body .simulation-tabs button[aria-selected=true]{background:var(--u-ac)!important;border-color:var(--u-ac)!important;color:#fff!important}
