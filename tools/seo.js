@@ -30,7 +30,7 @@ async function loadSims() {
   } finally { await b.close(); srv.close(); }
 }
 
-const pageTitle = s => { const sub = SUBJECT[s.subject] || s.subject; return [`${s.title} | Class ${s.grade} ${sub} simulation - Physica`, `${s.title} | Class ${s.grade} ${sub} - Physica`, `${s.title} | Class ${s.grade} - Physica`].find(x => x.length <= 66) || `${s.title} | Class ${s.grade} - Physica`; };  /* the longest form that Google shows in full */
+const pageTitle = s => { const sub = SUBJECT[s.subject] || s.subject; return [`${s.title} | Class ${s.grade} ${sub} simulation - Physica`, `${s.title} | Class ${s.grade} ${sub} - Physica`, `${s.title} | Class ${s.grade} - Physica`].find(x => x.length <= 66) || (() => { const tail = ` | Class ${s.grade} - Physica`, room = 66 - tail.length - 1, cut = s.title.slice(0, room), at = cut.lastIndexOf(' '); return `${(at > 20 ? cut.slice(0, at) : cut).replace(/[,;:(\s-]+$/, '')}…${tail}`; })(); };  /* the longest form that Google shows in full */
 /* description = the simulation's own sentence + a short context sentence (class, subject, chapter): never a one-line stub, and two pages (for example the Class 10 and the Class 12 version of one experiment) never share a description */
 const metaDesc = s => { const base = (s.description || `Interactive ${s.title} simulation.`).trim(), ctx = ` Free Class ${s.grade} ${SUBJECT[s.subject] || s.subject} simulation: ${s.chapter}.`; if (base.length + ctx.length <= 160) return base + ctx; return /^c10-/.test(s.id) ? clip(base, 160 - ctx.length) + ctx : clip(base, 160); };
 const num = n => String(+(+n).toFixed(4));
@@ -56,7 +56,7 @@ function shell({ title, desc, url, ld, body }) {
 const crumbLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })) });
 const hubFile = (g, sub) => `class-${g}-${sub}-simulations.html`;
 
-function renderPage(s, siblings) {
+function renderPage(s, siblings, jee) {
   const url = `${SITE}/sim/${s.id}.html`, subj = SUBJECT[s.subject] || s.subject, desc = metaDesc(s), title = pageTitle(s), others = siblings.filter(x => x.id !== s.id);
   const ld = { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.title, description: desc, educationalLevel: `Class ${s.grade}`, about: s.chapter, teaches: s.chapter, inLanguage: 'en',
     learningResourceType: 'Interactive simulation', isAccessibleForFree: true, url };
@@ -68,6 +68,7 @@ function renderPage(s, siblings) {
   if (s.tryText) body.push('<h2>Try this</h2>', `<p>${esc(s.tryText)}</p>`);
   if (ctrls.length) body.push('<h2>What you can change</h2>', '<ul>', ...ctrls.map(c => `<li>${esc(controlText(c))}</li>`), '</ul>');
   if (others.length) body.push(`<h2>More in ${esc(s.chapter)}</h2>`, '<ul class="links">', ...others.map(x => `<li><a href="/sim/${x.id}.html">${esc(x.title)}</a></li>`), '</ul>');
+  if (jee) body.push(`<p>Preparing for JEE Main? Read the <a href="/${jee.file}">${esc(jee.name)} formulas, notes and most-asked questions</a>.</p>`);
   body.push(`<p>See all <a href="${hub}">Class ${s.grade} ${esc(subj)} simulations</a> or <a href="/simulations.html">every Physica simulation</a>.</p>`);
   return shell({ title, desc, url, ld: [ld, crumbLd([['Physica', SITE + '/'], [`Class ${s.grade} ${subj} simulations`, `${SITE}${hub}`], [s.title, url]])], body });
 }
@@ -75,8 +76,9 @@ function renderPage(s, siblings) {
 function render(sims, date) {
   const files = {}, byCh = new Map();
   for (const s of sims) { const k = [s.grade, s.subject, s.chapter].join('|'); (byCh.get(k) || byCh.set(k, []).get(k)).push(s); }
-  for (const s of sims) files[`sim/${s.id}.html`] = renderPage(s, byCh.get([s.grade, s.subject, s.chapter].join('|')));
-  const ex = require('./seo-pages.js').pages({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root }); Object.assign(files, ex.files);
+  const ex = require('./seo-pages.js').pages({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root });
+  for (const s of sims) files[`sim/${s.id}.html`] = renderPage(s, byCh.get([s.grade, s.subject, s.chapter].join('|')), ex.jeeFor(s));
+  Object.assign(files, ex.files);
   const urls = [...STATIC.map(p => `${SITE}/${p}`), ...ex.urls, ...sims.map(s => `${SITE}/sim/${s.id}.html`)];
   files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => `<url><loc>${u}</loc><lastmod>${date}</lastmod></url>`).join('\n') + '\n</urlset>\n';
   files['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
