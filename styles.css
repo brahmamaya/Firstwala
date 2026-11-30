@@ -1430,3 +1430,5 @@ html body .topbar .subject-tabs{box-shadow:none!important;background:var(--u-s1)
 html body .topbar,html body .subject-tabs{filter:none!important}
 :root[data-theme="light"] body .simulation-tabs button.selected,:root[data-theme="light"] body .simulation-tabs button[aria-selected=true]{background:var(--u-ac)!important;border-color:var(--u-ac)!important;color:#fff!important}
 .vec{position:relative;display:inline-block;font-style:inherit}.vec::after{content:'→';position:absolute;left:50%;top:-.7em;transform:translateX(-50%) scale(.62);font-size:.9em;line-height:1;font-style:normal}
+html body .rk-seltop{flex-direction:column;align-items:flex-end;gap:8px}
+html body .rk-dlg label.rk-ropt:has(input[type=text]){display:flex;flex-direction:column;align-items:stretch;gap:6px}html body .rk-dlg input[type=text]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--u-line2);background:var(--u-s2);color:var(--u-tx);font:500 15px var(--u-font)}
