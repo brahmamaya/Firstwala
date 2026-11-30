@@ -2,7 +2,7 @@
 const { chromium } = require(process.env.PW||'playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = '/home/user/firstwala', mt = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp', '.ttf': 'font/ttf' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = path.resolve(root, '.' + u); if (u.endsWith('/')) f = path.join(f, 'index.html'); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': mt[path.extname(f)] || 'application/octet-stream' }); r.end(d) }) }).listen(3274, async () => {
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1100, height: 900 }, acceptDownloads: true }); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args: ['--no-sandbox'] } : {}), p = await b.newPage({ viewport: { width: 1100, height: 900 }, acceptDownloads: true }); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await p.route(/googletagmanager|google-analytics|docs\.google/, r => r.abort());
   await p.goto('http://localhost:3274/'); await p.waitForTimeout(2500); await p.click('.sn-x').catch(() => {});
   await p.click('.land-rank', { force: true }); await p.waitForTimeout(800); await p.click('text=JEE Mains', { force: true }); await p.waitForTimeout(1000);
