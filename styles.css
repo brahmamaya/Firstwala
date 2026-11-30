@@ -1429,3 +1429,4 @@ html body .search-wrap input,html body .search-wrap input:focus{border:0!importa
 html body .topbar .subject-tabs{box-shadow:none!important;background:var(--u-s1)!important;border:1px solid var(--u-line)!important}
 html body .topbar,html body .subject-tabs{filter:none!important}
 :root[data-theme="light"] body .simulation-tabs button.selected,:root[data-theme="light"] body .simulation-tabs button[aria-selected=true]{background:var(--u-ac)!important;border-color:var(--u-ac)!important;color:#fff!important}
+.vec{position:relative;display:inline-block;font-style:inherit}.vec::after{content:'→';position:absolute;left:50%;top:-.7em;transform:translateX(-50%) scale(.62);font-size:.9em;line-height:1;font-style:normal}
