@@ -31,7 +31,7 @@
 - Test/dev servers: `path.resolve(root,'.'+url)` and refuse paths outside root. Temp files: `fs.mkdtempSync` folder, never a fixed name in /tmp. No check-then-read (`existsSync` then `readFileSync`): read and catch ENOENT. Workers: check `e.origin` (empty or our origin) in `onmessage`.
 
 ## Privacy / legal (never invent facts)
-- ga.js: STANDARD by default, `anonymize_ip: true`, privacy.html section 6 lists exactly what Google Analytics receives; keep both in sync. Owner has no lawyer: legal text is unreviewed, say so.
+- (removed 2026-12-01) ga.js: Google Analytics is gone; the site sends no visitor data to any third party.
 
 ## Vector PDF (paper download)
 - A PDF made of page IMAGES is blurry when zoomed, big, slow (JPEG encoding ~260 ms/page) and not copyable. A vector PDF with embedded subset TrueType fonts (Identity-H, ToUnicode map) fixes all four: `ttf.js` (parse + subset), `pdf-vec.js` (PdfDoc/PdfCtx: the same typesetter draws into it), pictures as soft-masked black pixels, `PhysicaFig` specs as vector paths. Layout is measured with the same font metrics that the PDF uses.
