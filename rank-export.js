@@ -17,13 +17,16 @@ let cx=null;const F=(fs,b)=>`${b?'700 ':''}${Math.round(fs*10)/10}px ${FONT}`;
 
 /* ---------- canvas typesetter: text, powers, fractions, radicals ---------- */
 function mNodes(ns,fs,b){let w=0,a=fs*.78,d=fs*.22;for(const x of ns){const m=mNode(x,fs,b);w+=m.w;a=Math.max(a,m.a);d=Math.max(d,m.d)}return{w,a,d}}
+/* Vector arrows: letter + combining arrow (U+20D7) shows as an empty box in fonts that lack the mark, so the slide draws the letter and a small arrow over it itself */
+const VEC=/([^\s\u20d7]\u20d7)/,vparts=t=>t.includes('\u20d7')?t.split(VEC).filter(Boolean):[t];
 function mNode(x,fs,b){
-  if(x.k==='t'){cx.font=F(fs,b);return{w:cx.measureText(x.s).width,a:fs*.78,d:fs*.22}}
+  if(x.k==='t'){cx.font=F(fs,b);return{w:vparts(x.s).reduce((w,p)=>w+cx.measureText(p.length===2&&p[1]==='\u20d7'?p[0]:p).width,0),a:fs*.78,d:fs*.22}}
   if(x.k==='sup'){const m=mNodes(x.c,fs*.68,b);return{w:m.w,a:m.a+fs*.36,d:Math.max(0,m.d-fs*.36)}}
   if(x.k==='fr'){const n=mNodes(x.n,fs*.86,b),d=mNodes(x.d,fs*.86,b);return{w:Math.max(n.w,d.w)+fs*.3,a:fs*.4+n.d+n.a,d:Math.max(0,d.a+d.d+fs*.1-fs*.3)}}
   const c=mNodes(x.c,fs,b);return{w:fs*.6+c.w+fs*.1,a:c.a+fs*.2,d:c.d}}
 function dNodes(ns,fs,x,y,col,b){for(const n of ns){const m=mNode(n,fs,b);
-    if(n.k==='t'){cx.font=F(fs,b);cx.fillStyle=col;cx.textBaseline='alphabetic';cx.fillText(n.s,x,y)}
+    if(n.k==='t'){cx.font=F(fs,b);cx.fillStyle=col;cx.textBaseline='alphabetic';let px=x;for(const p of vparts(n.s)){const v=p.length===2&&p[1]==='\u20d7',tx=v?p[0]:p,w=cx.measureText(tx).width;cx.fillText(tx,px,y);
+      if(v){const ay=y-fs*.86,x0=px+w*.1,x1=px+w*.9,h=fs*.07;cx.strokeStyle=col;cx.lineWidth=Math.max(1.2,fs*.05);cx.beginPath();cx.moveTo(x0,ay);cx.lineTo(x1,ay);cx.moveTo(x1-h*1.6,ay-h);cx.lineTo(x1,ay);cx.lineTo(x1-h*1.6,ay+h);cx.stroke()}px+=w}}
     else if(n.k==='sup')dNodes(n.c,fs*.68,x,y-fs*.36,col,b);
     else if(n.k==='fr'){const nn=mNodes(n.n,fs*.86,b),dd=mNodes(n.d,fs*.86,b),ax=fs*.3,g=fs*.1;
       dNodes(n.n,fs*.86,x+(m.w-nn.w)/2,y-ax-g-nn.d,col,b);dNodes(n.d,fs*.86,x+(m.w-dd.w)/2,y-ax+g+dd.a,col,b);
