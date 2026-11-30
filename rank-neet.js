@@ -43,7 +43,7 @@ function esc(e){if(e.key==='Escape'&&ov)goBack()}
 function setHead(){const back=btn('rk-back','← Back',goBack);back.dataset.testid='rk-back';
   const t=el('div','rk-title');t.append(el('b','',picking()?X.label:(chap||CH())),el('span','',picking()?'Rank mode · choose a subject':'Rank mode · '+X.label+(X.pick?' · '+SN(chap):'')));
   tabsEl=el('div','rk-htabs');tabsEl.setAttribute('role','tablist');
-  for(const [k,l] of picking()?(X.nk?NSUB:SUBJ):TABS.filter(x=>(!NC(chap)?.stub||x[0]==='pyq')&&(x[0]!=='pyq'||(X.pyq&&(X.nk?!!NC(CH()):PYQ_CH.includes(CH()))))&&(x[0]!=='qb'||qbHas())&&(x[0]!=='mock'||!CI(CH())?.nomock))){const b=btn('rk-pill'+(k==='mock'?' act':'')+(k==='papers'?' small':''),l,()=>go(k));b.dataset.k=k;b.dataset.testid=(picking()?'rk-sub-':'rk-tab-')+k;tabsEl.append(b)}
+  for(const [k,l] of picking()?(X.nk?NSUB:SUBJ):TABS.filter(x=>(!NC(chap)?.stub||x[0]==='pyq')&&(x[0]!=='pyq'||(X.pyq&&(X.nk?!!NC(CH()):PYQ_CH.includes(CH()))))&&(x[0]!=='qb'||qbHas())&&(x[0]!=='mock'||!CI(CH())?.nomock))){const b=btn('rk-pill'+(k==='mock'?' act':'')+(k==='papers'?' small':''),k==='pyq'&&!picking()&&CI(CH())?.qb?'PYQs and Question bank':l,()=>go(k));b.dataset.k=k;b.dataset.testid=(picking()?'rk-sub-':'rk-tab-')+k;tabsEl.append(b)}
   const sb=btn('rk-pill rk-series','📝 Test Series',()=>{});sb.dataset.seriesExam=X.bank==='neet'?'NEET':'JEE_MAIN';sb.dataset.testid='rk-series';sb.setAttribute('aria-label','Open the full-length Test Series for '+X.label);
   head.replaceChildren(back,t,tabsEl,sb);window.PhysicaTheme?.mountToggle(head,'rk-theme');ov.setAttribute('aria-label','Rank mode: '+X.label+(chap?', '+chap:''));qbEnsure()}
 function open(cb,ex){X=EX[ex]||EX.neet;if(ov||!U())return;load();window.PhysicaLandingBG?.stop();onClose=cb||null;
@@ -166,7 +166,9 @@ function prefetchPyq(){clearTimeout(pfT);if(!ov||!X.pyq||navigator.connection?.s
     if(nx)loadPqG(nx[1]).then(prefetchPyq,()=>{pqFail.add(nx[1]);prefetchPyq()})};
   window.requestIdleCallback?requestIdleCallback(go,{timeout:5000}):(pfT=setTimeout(go,1500))}
 let exWait=null;const loadExport=()=>window.PhysicaRankExport?Promise.resolve():exWait||(exWait=new Promise((ok,no)=>{const s=document.createElement('script');s.src='__EXPORT_URL__';s.async=true;s.onload=ok;s.onerror=()=>{exWait=null;s.remove();no()};document.head.append(s)}));
-let selOn=false,bankMode=false;const selSet=new Set();
+let selOn=false,bankMode=false;
+/* The ticked questions of the PYQs tab AND the Question bank of one chapter live together (a teacher can tick 5 PYQs, switch to the Question bank, tick more and download them all in one file): each tick is stored under 'p<index>' or 'b<index>' with its question */
+const selSet=(()=>{const m=new Map(),k=i=>(bankMode?'b':'p')+i;return{get size(){return m.size},has:i=>m.has(k(i)),add:i=>m.set(k(i),{q:PQ()[i],o:(bankMode?1e5:0)+i}),delete:i=>m.delete(k(i)),clear:()=>m.clear(),items:()=>[...m.values()].sort((x,y)=>x.o-y.o).map(x=>x.q)}})();
 const ABC='abcde',PTN=n=>n.map(i=>'('+ABC[i]+')').join(' and ');
 /* topic list from the index (no chapter data yet): same headings and sub-topic buttons as the full view; a tap loads the chapter and opens that sub-topic */
 /* PYQ tab: Topic-wise (default) or Year-wise; the choice stays while the page is open */
@@ -183,7 +185,7 @@ function pyqIdx(p,g){const T=PQ_IDX[g]||[],ch=CH(),skel=()=>{const s=el('div','r
 /* openKey: undefined = open the first sub-topic (as before), null = open none, 'topic\u0001sub-topic' = open that one */
 /* Rotational Motion has two sets in the PYQs tab: past-year questions and the practice Question bank (same view, same slides); the switch sits on top */
 const bankSwitch=p=>{const c=CI(CH()),w=el('div','rk-viewtog wide');w.setAttribute('role','group');w.setAttribute('aria-label','Choose the question set');
-  for(const [on,l,g] of [[false,'Previous year questions',c.q],[true,'Question bank',c.qb]]){const n=(PQ_IDX[g]||[]).reduce((a,t)=>a+t[1].reduce((b,x)=>b+x[1],0),0),b=btn('rk-pill small'+(bankMode===on?' act':''),l+(n?' ('+n+')':''),()=>{if(bankMode===on)return;bankMode=on;if(on)pyqView='topic';selOn=false;selSet.clear();p.replaceChildren();p._items=null;pyq(p,null);masonry(p)});b.setAttribute('aria-pressed',String(bankMode===on));b.dataset.testid='rk-set-'+(on?'bank':'pyq');w.append(b)}return w};
+  for(const [on,l,g] of [[false,'Previous year questions',c.q],[true,'Question bank',c.qb]]){const n=(PQ_IDX[g]||[]).reduce((a,t)=>a+t[1].reduce((b,x)=>b+x[1],0),0),b=btn('rk-pill small'+(bankMode===on?' act':''),l+(n?' ('+n+')':''),()=>{if(bankMode===on)return;bankMode=on;if(on)pyqView='topic';p.replaceChildren();p._items=null;pyq(p,null);masonry(p)});b.setAttribute('aria-pressed',String(bankMode===on));b.dataset.testid='rk-set-'+(on?'bank':'pyq');w.append(b)}return w};
 function pyq(p,openKey){if(CI(CH())?.qb){pyqMain(p,openKey);p.prepend(bankSwitch(p));return}pyqMain(p,openKey)}
 function pyqMain(p,openKey){const L=PQ();prefetchPyq();
   if(!L&&(pyqView==='year'||!PQ_IDX[PQG()])){const g0=PQG(),sk=el('div','rk-skel');sk.setAttribute('role','status');sk.append(el('span','rk-sr','Loading questions…'),el('i'),el('i'),el('i'));p.append(pyqToggle(()=>{p.replaceChildren();p._items=null;pyq(p,null);masonry(p)}),sk);loadPqG(g0).then(()=>{if(p.isConnected&&ov&&tab==='pyq'&&view.className==='rk-view'&&window[g0])(p.replaceChildren(),p._items=null,pyq(p,null),masonry(p))},()=>{});return}
@@ -214,7 +216,7 @@ function pyqMain(p,openKey){const L=PQ();prefetchPyq();
   p.append(sbar);refresh()}
 /* Download dialog: what to include and which file, both required */
 const PAPERS=['JEE Main','JEE Advanced','IIT-JEE','AIEEE','NEET'];
-function dialog(L){const idx=[...selSet].sort((a,b)=>a-b),items=idx.map(i=>({q:L[i],topic:tname(L[i].tp)+' · '+L[i].st}));if(!items.length)return;
+function dialog(L){const items=selSet.items().map(q=>({q,topic:tname(q.tp)+' · '+q.st}));if(!items.length)return;
   const m=el('div','rk-modal'),box=el('div','rk-dlg');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Download slides');m.append(box);ov.append(m);
   let inc='q',fmt='pdf',per=1,stop=false,blank=false,bgc='dark';const done=()=>{stop=true;m.remove()};
   /* one compact row per choice (no explanations): the defaults are already ticked, so Download works at once */
@@ -233,7 +235,7 @@ function dialog(L){const idx=[...selSet].sort((a,b)=>a-b),items=idx.map(i=>({q:L
       for(const x of items){let t=tps.find(z=>z.tp===x.q.tp);if(!t)tps.push(t={tp:x.q.tp,name:tname(x.q.tp),n:0,subs:[]});t.n++;const s2=t.subs.find(z=>z[0]===x.q.st);s2?s2[1]++:t.subs.push([x.q.st,1])}
       const meta={chapter:CH(),exam:X.label,subject:SN(CH()),cls:NC(CH())?.cls||([...JEE_CH,...JEE_MATH].find(c=>c[1].includes(CH()))||['Class 11'])[0],papers,topics:tps};
       const blob=await window.PhysicaRankExport.make({items,withSol:inc==='qs',blank,format:fmt,meta,theme:bgc,perSlide:per,cancelled:()=>stop,onProgress:(i,n,j,t)=>{const v=j?(n+j)/(n+t):i/(n+t);fill.style.width=Math.round(v*100)+'%';pr.textContent=j?'Saving page '+j+' of '+t+'…':'Making slide '+i+' of '+n+'…'}});
-      if(stop)return;const nm=['Physica',X.label,CH(),bankMode?'Question-bank':'PYQs',inc==='qs'?'with-solutions':'questions',stamp()].join('-').replace(/[^A-Za-z0-9-]+/g,'-')+(fmt==='ppt'?'.pptx':'.pdf'),url=URL.createObjectURL(blob),
+      if(stop)return;const nm=['Physica',X.label,CH(),items.every(x=>x.q.y==='Question bank')?'Question-bank':items.some(x=>x.q.y==='Question bank')?'PYQs-and-Question-bank':'PYQs',inc==='qs'?'with-solutions':'questions',stamp()].join('-').replace(/[^A-Za-z0-9-]+/g,'-')+(fmt==='ppt'?'.pptx':'.pdf'),url=URL.createObjectURL(blob),
         /* iPad / iPhone: a blob download there can be saved as a .txt file, so never use a download link on them.
            Instead the file opens in its own viewer (share button there saves it to Files), or the share sheet opens. */
         touch=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
