@@ -206,7 +206,7 @@ async function makePPTX(slides,logo){const files=[],N=slides.length,png=async c=
       if(e.t==='rect'&&e.w===W&&e.h===H)continue;sp+=shape(e,id++,rel)}
     rels.push('<Relationship Id="rId2" Type="'+REL+'image" Target="../media/logo.png"/>');
     slideXml.push(XH+'<p:sld '+NS+'><p:cSld>'+bgXml()+'<p:spTree>'+GRP+sp+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>');slideRels.push(XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels.join('')+'</Relationships>')}
-  const out=[{name:'[Content_Types].xml',data:XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'+slides.map((_,i)=>'<Override PartName="/ppt/slides/slide'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>').join('')+'</Types>'},
+  const out=[{name:'[Content_Types].xml',data:XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'+slides.map((_,i)=>'<Override PartName="/ppt/slides/slide'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>').join('')+'</Types>'},
     {name:'_rels/.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+REL+'officeDocument" Target="ppt/presentation.xml"/></Relationships>'},
     {name:'ppt/presentation.xml',data:XH+'<p:presentation '+NS+'><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>'+slides.map((_,i)=>'<p:sldId id="'+(256+i)+'" r:id="rId'+(3+i)+'"/>').join('')+'</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>'},
     {name:'ppt/_rels/presentation.xml.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+REL+'slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rId2" Type="'+REL+'theme" Target="theme/theme1.xml"/>'+slides.map((_,i)=>'<Relationship Id="rId'+(3+i)+'" Type="'+REL+'slide" Target="slides/slide'+(i+1)+'.xml"/>').join('')+'</Relationships>'},
@@ -285,12 +285,13 @@ async function vecStart(opt){
     return new window.PhysicaPdf.PdfDoc(FONTS,opt)}catch{FONTS=null;return null}}
 const nm=y=>({'2026r':'Re-NEET 2026','2022r':'Re-NEET 2022','2016':'AIPMT 2016 (1 May)','2016b':'AIPMT 2016 (24 Jul)'})[y]||'NEET '+y;   /* title of a paper: the Re-NEET 2026 re-exam has its own year code */
 /* title/cols/pageNum make it a general question paper: any title, 1 or 2 columns (left and right) and page numbers on or off; the NEET year papers keep the defaults */
-async function makePaper({items,year,withSol,onProgress,cancelled,raster,title,cols=1,pageNum=true}){
+/* logoCv: undefined = the Physica logo (default), false = no logo, a canvas = the teacher's own logo (made in the browser, never uploaded) */
+async function makePaper({items,year,withSol,onProgress,cancelled,raster,title,cols=1,pageNum=true,logoCv}){
   FONT='Arial,"Liberation Sans",Helvetica,sans-serif';setPalette('paper');
   try{
     const V=raster?null:await vecStart(),SC=1,AW=1240,AH=1754,M=90,TOP=170,BOT=AH-110,GUT=60,colW=(AW-M*2-(cols-1)*GUT)/cols,NW=cols>1?46:64,CW=colW-NW,TT=title||nm(year),c0=document.createElement('canvas');c0.width=AW;c0.height=AH;cx=V?V.meter():c0.getContext('2d');   /* the vector fonts measure the text, so lines break exactly where the PDF draws them */
     try{await document.fonts.load('800 40px Orbitron')}catch{}
-    const logo=await logoCanvas(),QF=23,OF=22,SF=20,blocks=[];
+    const logo=logoCv===false?null:logoCv||await logoCanvas(),own=!!logoCv,QF=23,OF=22,SF=20,blocks=[];
     const list=[...items].sort((a,b)=>(a.pn||0)-(b.pn||0));
     const fig1=async sp=>V?(sp?{spec:sp,ar:(sp.w||240)/(sp.h||140),w:sp.w||240}:null):figSpecCanvas(sp),drawFg=(g,x,y,w,h)=>g.spec?cx.drawFig(g.spec,x,y,w):cx.drawImage(g.c,x,y,w,h);   /* vector: the figure spec is drawn as PDF lines and text */
     const figs=await Promise.all(list.map(q=>Promise.all([fig1(q.fig),withSol?fig1(q.sfig):null])));   /* all pictures decode at the same time */
@@ -308,7 +309,7 @@ async function makePaper({items,year,withSol,onProgress,cancelled,raster,title,c
     for(let pi=0;pi<pages.length;pi++){if(cancelled?.())throw new Error('cancelled');
       if(V)cx=V.page();else{cx=cv.getContext('2d');cx.setTransform(SC,0,0,SC,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,AW,AH)}cx.textBaseline='alphabetic';cx.textAlign='left';
       cx.fillStyle='#000';cx.font=F(TT.length>34?32:40,1);cx.fillText(TT,M,96);cx.font=F(20,0);cx.fillText(withSol?'Questions and solutions':'Questions',M,126);
-      cx.drawImage(logo,AW-M-LOGO.w*.8,40,LOGO.w*.8,LOGO.h*.8);cx.fillStyle='#000';cx.fillRect(M,146,AW-M*2,2);for(let k=1;k<cols;k++)cx.fillRect(M+k*colW+(k-1)*GUT+GUT/2-1,TOP-10,2,BOT-TOP+10);
+      if(logo){const k=own?Math.min(260/logo.width,70/logo.height):.8*LOGO.w/logo.width,lw=logo.width*k,lh=logo.height*k;cx.drawImage(logo,AW-M-lw,own?40+(70-lh)/2:40,lw,lh)}cx.fillStyle='#000';cx.fillRect(M,146,AW-M*2,2);for(let k=1;k<cols;k++)cx.fillRect(M+k*colW+(k-1)*GUT+GUT/2-1,TOP-10,2,BOT-TOP+10);
       for(const {b,y:by,col:bc} of pages[pi]){const X0=M+bc*(colW+GUT);let yy=by;cx.fillStyle='#000';cx.font=F(QF,1);cx.fillText(b.n+'.',X0,yy+QF*.8);
         drawLay(b.ql,X0+NW,yy,CW,'#000');yy+=b.ql.h;
         if(b.fg){yy+=b.gap;drawFg(b.fg,X0+NW,yy,b.fw,b.fh);yy+=b.fh}
@@ -321,40 +322,42 @@ async function makePaper({items,year,withSol,onProgress,cancelled,raster,title,c
 const oh2=b=>Math.ceil(b.opl.length/2)*(Math.max(...b.opl.map(l=>l.h))+8);
 
 /* ---------- the same past-year paper as a Word file (.docx): editable text in Arial, figures as pictures, year and logo in the page header ---------- */
-async function makeDocx({items,year,withSol,onProgress,cancelled}){
+async function makeDocx({items,year,withSol,onProgress,cancelled,title,cols=1,pageNum=true,logoCv}){
   setPalette('paper');
   try{
     const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),png=async c=>new Uint8Array(await new Promise(r=>c.toBlob(r,'image/png')).then(b=>b.arrayBuffer()));
     const rp=(sz,b,va)=>'<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'+(b?'<w:b/>':'')+'<w:sz w:val="'+sz+'"/>'+(va?'<w:vertAlign w:val="'+va+'"/>':'')+'</w:rPr>';
     const run=(t,sz,b,va)=>t?'<w:r>'+rp(sz,b,va)+'<w:t xml:space="preserve">'+esc(t)+'</w:t></w:r>':'';
-    const runs=(t,sz,b)=>{const s=String(t),re=/(?<!_)([_^])(?!_)(\(([^()]*)\)|[A-Za-z0-9′'+\-−]+)/g;let out='',i=0,m;while((m=re.exec(s))){out+=run(s.slice(i,m.index),sz,b)+run(m[3]!=null?m[3]:m[2],sz,b,m[1]==='_'?'subscript':'superscript');i=re.lastIndex}return out+run(s.slice(i),sz,b)};
+    /* the site writes fractions as {a;b}: in Word they become a/b (or (a)/(b) when a part has several terms) */
+    const fx=t=>{let u=String(t);for(let i=0;i<4;i++)u=u.replace(/\{([^{}]*);([^{}]*)\}/g,(m,n,d)=>(/^[\w.′]+$/.test(n)?n:'('+n+')')+'/'+(/^[\w.′]+$/.test(d)?d:'('+d+')'));return u.replace(/｛/g,'{').replace(/｝/g,'}')};
+    const runs=(t,sz,b)=>{const s=fx(t),re=/(?<!_)([_^])(?!_)(\(([^()]*)\)|[A-Za-z0-9′'+\-−]+)/g;let out='',i=0,m;while((m=re.exec(s))){out+=run(s.slice(i,m.index),sz,b)+run(m[3]!=null?m[3]:m[2],sz,b,m[1]==='_'?'subscript':'superscript');i=re.lastIndex}return out+run(s.slice(i),sz,b)};
     const para=(inner,ppr)=>'<w:p><w:pPr>'+(ppr||'')+'</w:pPr>'+inner+'</w:p>';
     const imgs=[];let did=0;
     const pic=(rid,w,h)=>{const cx=Math.round(w*9525),cy=Math.round(h*9525),id=++did;return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+id+'" name="Picture '+id+'"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+id+'" name="figure'+id+'.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'};
-    const figPara=async spec=>{const g=await figSpecCanvas(spec);if(!g)return '';const w=Math.min(330,g.c.width/3),h=w/g.ar,rid='rIdI'+(imgs.length+1);imgs.push({name:'media/figure'+(imgs.length+1)+'.png',rid,data:await png(g.c)});return para(pic(rid,w,h),'<w:ind w:left="567"/><w:spacing w:before="80" w:after="80"/>')};
+    const figPara=async spec=>{const g=await figSpecCanvas(spec);if(!g)return '';const w=Math.min(cols>1?250:330,g.c.width/3),h=w/g.ar,rid='rIdI'+(imgs.length+1);imgs.push({name:'media/figure'+(imgs.length+1)+'.png',rid,data:await png(g.c)});return para(pic(rid,w,h),'<w:keepNext/><w:ind w:left="567"/><w:spacing w:before="80" w:after="80"/>')};
     try{await document.fonts.load('800 40px Orbitron')}catch{}
     const c0=document.createElement('canvas');c0.width=300;c0.height=100;cx=c0.getContext('2d');
-    const lg=await logoCanvas(),logoPng=await png(lg),list=[...items].sort((a,b)=>(a.pn||0)-(b.pn||0));let body='';
+    const lg=logoCv===false?null:logoCv||await logoCanvas(),logoPng=lg?await png(lg):null,list=[...items].sort((a,b)=>(a.pn||0)-(b.pn||0));let body='';
     for(let i=0;i<list.length;i++){if(cancelled?.())throw new Error('cancelled');const q=list[i],n=q.pn||i+1;
       body+=para('<w:r>'+rp(22,1)+'<w:t>'+n+'.</w:t></w:r><w:r>'+rp(22)+'<w:tab/></w:r>'+runs(q.q,22),'<w:keepNext/><w:tabs><w:tab w:val="left" w:pos="567"/></w:tabs><w:spacing w:before="260" w:after="80"/><w:ind w:left="567" w:hanging="567"/>');
       body+=await figPara(q.fig);
-      (q.o||[]).forEach((o,k)=>{body+=para(runs('('+(k+1)+') '+o,22),'<w:ind w:left="567"/><w:spacing w:after="30"/>')});
-      if(withSol){const cs=[].concat(q.c??[]),at=q.o&&cs.length?'Answer: '+cs.map(k=>'('+(k+1)+') '+q.o[k]).join('; '):'Answer: '+(q.n!=null?q.n:q.a||'');
+      (q.o||[]).forEach((o,k)=>{body+=para(runs('('+(title?'abcdefgh'[k]:k+1)+') '+o,22),(k<q.o.length-1?'<w:keepNext/>':'')+'<w:ind w:left="567"/><w:spacing w:after="30"/>')});
+      if(withSol){const cs=[].concat(q.c??[]),at=q.o&&cs.length?'Answer: '+cs.map(k=>'('+(title?'abcdefgh'[k]:k+1)+') '+q.o[k]).join('; '):'Answer: '+(q.n!=null?q.n:q.a||'');
         body+=para(runs(at,22,1),'<w:ind w:left="567"/><w:spacing w:before="100" w:after="40"/>');
         for(const l of String(q.s||'').split('\n').filter(Boolean))body+=para(runs(l,20),'<w:ind w:left="567"/><w:spacing w:after="30"/>');
         body+=await figPara(q.sfig)}
       onProgress?.(i+1,list.length);if(i%10===9)await yld()}
     const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
-    const doc=XH+'<w:document '+NS+'><w:body>'+body+'<w:sectPr><w:headerReference w:type="default" r:id="rIdH"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1700" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>';
-    const lw=LOGO.w*.6,lh=LOGO.h*.6,hdr=XH+'<w:hdr '+NS+'>'+para('<w:r>'+rp(40,1)+'<w:t>'+nm(year)+'</w:t></w:r><w:r>'+rp(20)+'<w:t xml:space="preserve">   '+(withSol?'Questions and solutions':'Questions')+'</w:t></w:r><w:r><w:tab/></w:r>'+pic('rIdL',lw,lh),'<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="4" w:color="000000"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9906"/></w:tabs>')+'</w:hdr>';
+    const doc=XH+'<w:document '+NS+'><w:body>'+body+'<w:sectPr><w:headerReference w:type="default" r:id="rIdH"/>'+(pageNum?'<w:footerReference w:type="default" r:id="rIdF"/>':'')+'<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1700" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/>'+(cols>1?'<w:cols w:num="2" w:space="500" w:sep="1"/>':'')+'</w:sectPr></w:body></w:document>';
+    const kk=lg?(logoCv?Math.min(150/lg.width,44/lg.height):.6*LOGO.w/lg.width):0,lw=lg?lg.width*kk:0,lh=lg?lg.height*kk:0,TT=title||nm(year),hdr=XH+'<w:hdr '+NS+'>'+para('<w:r>'+rp(TT.length>34?30:40,1)+'<w:t>'+esc(TT)+'</w:t></w:r><w:r>'+rp(20)+'<w:t xml:space="preserve">   '+(withSol?'Questions and solutions':'Questions')+'</w:t></w:r>'+(lg?'<w:r><w:tab/></w:r>'+pic('rIdL',lw,lh):''),'<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="4" w:color="000000"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9906"/></w:tabs>')+'</w:hdr>';
     const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
     return zip([
       {name:'[Content_Types].xml',data:XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>'},
       {name:'_rels/.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'officeDocument" Target="word/document.xml"/></Relationships>'},
       {name:'word/document.xml',data:doc},{name:'word/header1.xml',data:hdr},
-      {name:'word/_rels/document.xml.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdH" Type="'+R+'header" Target="header1.xml"/>'+imgs.map(m=>'<Relationship Id="'+m.rid+'" Type="'+R+'image" Target="'+m.name+'"/>').join('')+'</Relationships>'},
-      {name:'word/_rels/header1.xml.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdL" Type="'+R+'image" Target="media/logo.png"/></Relationships>'},
-      {name:'word/media/logo.png',data:logoPng},...imgs.map(m=>({name:'word/'+m.name,data:m.data}))],'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
+      {name:'word/_rels/document.xml.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdH" Type="'+R+'header" Target="header1.xml"/><Relationship Id="rIdF" Type="'+R+'footer" Target="footer1.xml"/>'+imgs.map(m=>'<Relationship Id="'+m.rid+'" Type="'+R+'image" Target="'+m.name+'"/>').join('')+'</Relationships>'},
+      {name:'word/footer1.xml',data:XH+'<w:ftr '+NS+'>'+para('<w:r>'+rp(18)+'<w:t xml:space="preserve">physica.in  ·  page </w:t></w:r><w:r>'+rp(18)+'<w:fldChar w:fldCharType="begin"/></w:r><w:r>'+rp(18)+'<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r>'+rp(18)+'<w:fldChar w:fldCharType="separate"/></w:r><w:r>'+rp(18)+'<w:t>1</w:t></w:r><w:r>'+rp(18)+'<w:fldChar w:fldCharType="end"/></w:r>','<w:jc w:val="center"/>')+'</w:ftr>'},
+      ...(lg?[{name:'word/_rels/header1.xml.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdL" Type="'+R+'image" Target="media/logo.png"/></Relationships>'},{name:'word/media/logo.png',data:logoPng}]:[]),...imgs.map(m=>({name:'word/'+m.name,data:m.data}))],'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
   finally{FONT=FONT0}}
 window.PhysicaRankExport={make,makeSheet,makePaper,makeDocx};
 })();
