@@ -1433,3 +1433,55 @@ html body .topbar,html body .subject-tabs{filter:none!important}
 html body .rk-seltop{flex-direction:column;align-items:flex-end;gap:8px}
 html body .rk-dlg label.rk-ropt:has(input[type=text]){display:flex;flex-direction:column;align-items:stretch;gap:6px}html body .rk-dlg input[type=text]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--u-line2);background:var(--u-s2);color:var(--u-tx);font:500 15px var(--u-font)}
 .lc-vid{display:block;text-align:center;border:1px solid #7cc0ff;background:transparent;color:#cfe6ff;text-decoration:none}
+/* ===== Smooth, touch-first layer (owner, 2026-12-01: "like ShareSpace-style apps: smooth, interactive, lag-free"). Only look and feel: no content or logic changes. ===== */
+html{-webkit-tap-highlight-color:transparent;text-size-adjust:100%}
+button,a,summary,select,label.rk-ropt,.rk-card,.rk-subbtn,.rk-ch,.lc-card,.land-mode{touch-action:manipulation}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  html body button,html body .rk-subbtn,html body .rk-ch,html body .chapter-link,html body .lc-card,html body .land-mode{transition:transform .14s ease,background-color .18s,border-color .18s,box-shadow .18s,color .18s}
+  html body button:active:not(:disabled),html body .rk-subbtn:active,html body .rk-ch:active,html body .chapter-link:active,html body .lc-card:active,html body .land-mode:active{transform:scale(.97)}
+  html body .rk-pane,html body .rk-view>.rk-cols,html body .rk-lead{animation:rkIn .24s ease both}
+  html body .rk-subbody:not([hidden]){animation:rkIn .2s ease both}
+  @keyframes rkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  html body .rk-modal .rk-dlg{animation:rkPop .22s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes rkPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+}
+html body .rk-ov,html body .sidebar,html body .chapter-list,html body .simulation-tabs,html body .rk-htabs{overscroll-behavior:contain;scrollbar-width:none}
+html body .simulation-tabs::-webkit-scrollbar,html body .rk-htabs::-webkit-scrollbar{display:none}
+html body .rk-viewtog{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--u-s1);border:1px solid var(--u-line);width:100%;max-width:520px}
+html body .rk-viewtog .rk-pill{flex:1;text-align:center;border:0!important}
+@media(max-width:760px){
+  /* simulation page: no empty gap, one scrolling row of simulations, compact heading */
+  html body .intro>.intro-text{flex:0 0 auto!important;min-width:0!important}
+  html body .intro{margin:6px 0 8px!important}
+  html body .intro h1,html body #title{font-size:23px!important;margin:2px 0!important}
+  html body #description{font-size:13.5px!important;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html body .main{padding:12px 14px 96px!important}
+  html body .tabs-nav{margin:0 0 6px}
+  html body .simulation-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -14px 8px;padding:2px 14px 6px;scroll-snap-type:x proximity}
+  html body .simulation-tabs button{flex:none;scroll-snap-align:start;min-height:40px;padding:8px 16px}
+  html body .lab-tools{margin:0 0 8px}
+  html body .lab-tool-buttons{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap}
+  html body .lab-tool-buttons>*{flex:none}
+  html body .stage,html body .controls-card,html body .observe-card{border-radius:16px!important}
+  /* Rank mode: header in two quiet rows, tabs scroll sideways, switch and action buttons span the width */
+  html body .rk-head{padding:8px 12px!important;gap:6px 10px!important;flex-wrap:wrap}
+  html body .rk-htabs{order:3;flex:0 0 100%;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity;margin:0!important;padding:3px;width:100%}
+  html body .rk-htabs .rk-pill{flex:none;scroll-snap-align:start;min-height:38px}
+  html body .rk-title{flex:1}html body .rk-title b{font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body .rk-pill.rk-series{margin-left:0;min-height:36px}
+  html body .rk-wrap{padding:14px 12px 110px!important}
+  html body .rk-seltop{flex-direction:row!important;gap:8px;width:100%;margin:0 0 6px}
+  html body .rk-seltop .rk-seltoggle{flex:1;min-width:0;white-space:normal!important;font-size:13px!important;padding:8px 10px!important;line-height:1.25;text-align:center}
+  html body .rk-selhint{display:none}
+  html body .rk-card{padding:16px!important}
+  html body .rk-selbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45);background:var(--u-s1)!important}
+  html body .rk-selbar .rk-pill{min-height:40px}
+  html body .rk-dlg{width:calc(100vw - 20px)!important;max-height:86vh;overflow:auto;border-radius:18px}
+}
+@media(max-width:760px){
+  html body .rk-pill.rk-series{font-size:0!important;padding:6px 12px!important;order:2}html body .rk-pill.rk-series::before{content:'📝 Tests';font-size:13px}
+  html body .rk-title{order:1}html body .rk-back{order:0}html body .rk-theme{order:2}
+  html body .rk-filter>span{flex:1 0 100%}html body .rk-filter .rk-pill{flex:1;text-align:center;border:1px solid var(--u-line2)!important}
+}
+@media(max-width:760px){html body .rk-pill.rk-series{flex:none!important}html body .rk-title{min-width:90px}}
