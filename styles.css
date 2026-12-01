@@ -1485,3 +1485,41 @@ html body .rk-viewtog .rk-pill{flex:1;text-align:center;border:0!important}
   html body .rk-filter>span{flex:1 0 100%}html body .rk-filter .rk-pill{flex:1;text-align:center;border:1px solid var(--u-line2)!important}
 }
 @media(max-width:760px){html body .rk-pill.rk-series{flex:none!important}html body .rk-title{min-width:90px}}
+/* ===== Landing page, bold version (owner, 2026-12-01: "the UI did not improve"): bright brand colours, big rounded cards, system font, no neon glow ===== */
+html body .landing{background:radial-gradient(900px 520px at 50% -8%,#27449e 0%,rgba(39,68,158,0) 70%),radial-gradient(700px 420px at 90% 105%,rgba(255,106,61,.28) 0%,rgba(255,106,61,0) 70%),linear-gradient(180deg,#0a1226 0%,#0d1a36 100%)!important;font-family:var(--u-font)!important}
+html body .landing-bg{opacity:.28}
+html body .landing-inner:before{display:none}
+html body #landing-title{font:800 clamp(30px,7vw,54px)/1.08 var(--u-font)!important;letter-spacing:-.02em!important;text-transform:none!important;text-shadow:none!important;margin:6px 0 10px!important}
+html body .landing-grad{animation:none!important;filter:none!important;background:linear-gradient(90deg,#8fb0ff,#5eead4)!important;-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html body .landing-sub .ls-words{font:700 15px var(--u-font)!important;letter-spacing:.14em!important;text-transform:uppercase;color:#ffb27a!important;text-shadow:none!important}
+html body .landing-sub .ls-words b{font:inherit!important;letter-spacing:inherit!important;color:inherit!important;text-shadow:none!important;animation:none!important;opacity:1!important}
+html body .landing-sub .ls-line{font:400 16px/1.55 var(--u-font)!important;color:#c3d0ea!important;text-shadow:none!important}
+html body .land-mode{border-radius:22px!important;border:0!important;min-height:112px;padding:18px 22px!important;color:#fff!important;font-family:var(--u-font)!important;text-shadow:none!important;box-shadow:0 18px 36px -16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22)!important;background:linear-gradient(135deg,#2f63e6 0%,#5b8cff 100%)!important}
+html body .land-mode.land-rank{background:linear-gradient(135deg,#ff5a2c 0%,#ff9a3d 100%)!important}
+html body .land-mode b{font:800 20px var(--u-font)!important;letter-spacing:-.005em!important;text-transform:none!important;color:#fff!important}
+html body .land-mode small{font:500 13.5px/1.4 var(--u-font)!important;color:rgba(255,255,255,.88)!important;text-transform:none!important;letter-spacing:0!important}
+html body .land-mode:hover{transform:translateY(-3px);box-shadow:0 24px 40px -16px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.28)!important}
+html body .land-grade,html body .land-subject{border-radius:18px!important;border:1px solid rgba(143,176,255,.35)!important;background:rgba(255,255,255,.07)!important;color:#fff!important;font-family:var(--u-font)!important;text-shadow:none!important;box-shadow:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body .land-grade b,html body .land-subject b{font:700 17px var(--u-font)!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important}
+html body .land-grade small,html body .land-subject small{font:500 12.5px var(--u-font)!important;color:#c3d0ea!important;text-transform:none!important;letter-spacing:0!important}
+html body .land-grade:hover,html body .land-subject:hover{background:rgba(255,255,255,.14)!important;border-color:#8fb0ff!important}
+html body .landing-links{font-family:var(--u-font)!important}
+html body .landing-links a{display:inline-block;padding:7px 14px;margin:4px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#c3d0ea!important;font:500 13.5px var(--u-font);text-decoration:none!important;transition:background .18s,color .18s}
+html body .landing-links a:hover{background:rgba(255,255,255,.16);color:#fff!important}
+html body .landing-ic{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important}
+html body .landing .land-mode.land-sim,html body .landing .land-mode.land-sim:not([aria-expanded=true]){background:linear-gradient(135deg,#2f63e6 0%,#5b8cff 100%)!important}
+html body .landing .land-mode.land-rank,html body .landing .land-mode.land-rank[aria-expanded=true]{background:linear-gradient(135deg,#ff5a2c 0%,#ff9a3d 100%)!important}
+html body .landing .land-mode[aria-pressed=true],html body .landing .land-mode[aria-expanded=true]{outline:3px solid rgba(255,255,255,.85);outline-offset:3px}
+html body .landing .land-sim[aria-expanded=true]{box-shadow:0 18px 36px -16px rgba(0,0,0,.6)!important;border:0!important}
+@media(max-width:760px){
+  html body .land-cards{position:static!important;transform:none!important;flex-direction:row!important;justify-content:center;margin:4px 0 8px;gap:12px}
+  html body .lc-card{width:min(44vw,170px)!important;height:min(44vw,170px)!important}
+  html body .landing{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  html body .land-mode{min-height:96px}
+}
+html body .landing *,html body .landing button{font-family:var(--u-font)!important;letter-spacing:normal}
+html body .landing .landing-step{font-weight:700;letter-spacing:.12em;color:#9fb4de;text-transform:uppercase;font-size:12.5px}
+html body .landing .land-mode svg,html body .landing .land-mode img,html body .landing .land-mode canvas{filter:brightness(0) invert(1);opacity:.95}
+html body .landing .land-grade *,html body .landing .land-subject *{text-transform:none!important}
+html body .landing .land-grade{min-height:78px}
+html body .landing .land-grade b,html body .landing .land-grade span:first-child{font-size:17px;font-weight:800}
