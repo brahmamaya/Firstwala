@@ -9,6 +9,21 @@ const ch=(no,chapter,group)=>({grade:12,chapterNo:no,chapter,group});
 // Deterministic pseudo-random stream for reproducible samples.
 const rng=seed=>{let x=Math.floor(seed*9973+7)>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}};
 const along=(path,q)=>{const i=Math.min(path.length-2,Math.floor(q*(path.length-1))),fr=q*(path.length-1)-i;return V.add(path[i],V.mul(V.sub(path[i+1],path[i]),fr))};
+// Soft rounded backdrop shared by these biology scenes (kind: sky = meadow, micro = stained microscope field, med = medical plate, board = chalkboard in a wooden frame, wood = woodland light); t drifts clouds and light gently. Drawn first, under the 3D scene and labels.
+const plate=(c,kind,t=0)=>{const X=26,Y=82,W=636,H=332,rg=(x,y,r,a,b)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(X,Y,W,H)},lg=(a,b,m)=>{const g=c.createLinearGradient(0,Y,0,Y+H);g.addColorStop(0,a);if(m)g.addColorStop(.55,m);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(X,Y,W,H)};
+  c.save();c.shadowColor='#0007';c.shadowBlur=14;c.shadowOffsetY=4;c.fillStyle='#0b1622';c.beginPath();c.roundRect(X,Y,W,H,12);c.fill();c.shadowColor='transparent';c.clip();
+  if(kind==='sky'){lg('#1b4a74','#9fd0d4','#5a98b4');rg(560,150,190,'#ffe9a888','#ffe9a800');c.fillStyle='rgba(255,255,255,.13)';for(let i=0;i<3;i++){const x=((i*260+t*7)%820)-90,y=118+i*34;for(const [dx,dy,r] of [[0,0,24],[26,-8,30],[56,0,22],[28,8,26]]){c.beginPath();c.ellipse(x+dx,y+dy,r*1.5,r*.6,0,0,TAU);c.fill()}}
+   for(const [col,y,a] of [['#2d6a49',316,.0],['#3e8a4f',334,.5]]){c.fillStyle=col;c.beginPath();c.moveTo(X,y+40);c.bezierCurveTo(X+160,y-30+a*20,X+330,y+30,X+W,y-12);c.lineTo(X+W,Y+H);c.lineTo(X,Y+H);c.fill()}
+   const g=c.createLinearGradient(0,350,0,Y+H);g.addColorStop(0,'#4f9d4b');g.addColorStop(1,'#2c6a33');c.fillStyle=g;c.fillRect(X,350,W,Y+H-350);c.strokeStyle='#2a7a35';c.lineWidth=1.4;c.beginPath();for(let x=X+6;x<X+W;x+=9){const h=7+5*Math.sin(x*1.7),sw=2*Math.sin(t*1.3+x*.2);c.moveTo(x,352);c.quadraticCurveTo(x+sw,352-h*.6,x+sw*1.5,352-h)}c.stroke()}
+  else if(kind==='micro'){rg(330,255,430,'#3a5588','#0d1730');c.fillStyle='rgba(190,210,255,.05)';for(let i=0;i<14;i++){c.beginPath();c.arc(X+hash(i)*W,Y+((hash(i+9)*H+t*(3+i%4))%H),10+hash(i+3)*26,0,TAU);c.fill()}rg(330,250,380,'#0000','#000a')}
+  else if(kind==='med'){lg('#2f4561','#14213a');rg(210,255,200,'#e0707a40','#e0707a00');const b=.5+.5*Math.sin(t*.8);rg(210,255,120+10*b,'#f0909a22','#f0909a00')}
+  else if(kind==='board'){lg('#355648','#1f362d');c.fillStyle='rgba(255,255,255,.035)';for(let i=0;i<6;i++){c.beginPath();c.ellipse(X+hash(i+20)*W,Y+hash(i+30)*H,80+hash(i)*60,10+hash(i+5)*14,hash(i)*.8,0,TAU);c.fill()}
+   c.restore();c.save();c.lineJoin='round';c.strokeStyle='#8a5a33';c.lineWidth=8;c.beginPath();c.roundRect(X,Y,W,H,12);c.stroke();c.strokeStyle='#c28e58';c.lineWidth=1.5;c.beginPath();c.roundRect(X+3,Y+3,W-6,H-6,9);c.stroke();c.strokeStyle='#4a2f19';c.lineWidth=1.5;c.beginPath();c.roundRect(X-4,Y-4,W+8,H+8,15);c.stroke();c.restore();return}
+  else{lg('#16301f','#2a4a31');c.fillStyle='rgba(255,243,190,.045)';for(let i=0;i<4;i++){const x=X+80+i*160+20*Math.sin(t*.25+i);c.beginPath();c.moveTo(x,Y);c.lineTo(x+60,Y);c.lineTo(x-90,Y+H);c.lineTo(x-170,Y+H);c.fill()}}
+  c.restore()};
+
+// Draws one Punnett cell as a soft slate tile (tinted gradient, light top edge, small shadow) so the grids look like squares on a chalkboard, not flat boxes.
+const tile=(c,x,y,w,h,a,b)=>{c.save();c.shadowColor='#0006';c.shadowBlur=6;c.shadowOffsetY=2;const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(x+1,y+1,w-2,h-2);c.shadowColor='transparent';c.strokeStyle='#ffffff40';c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);c.fillStyle='#ffffff14';c.fillRect(x+1,y+1,w-2,3);c.restore()};
 
 /* ---------- Chapter 1: Sexual Reproduction in Flowering Plants ---------- */
 const DF=[['Pollination','Pollen grain lands on the stigma'],['Pollen tube growth','Tube grows through the style towards the ovule'],['Entry into ovule','Tube enters through the micropyle into a synergid'],['Double fertilisation','Male gamete + egg → zygote (2n); male gamete + 2 polar nuclei → PEN (3n)'],['Result','Zygote → embryo; PEN → endosperm']];
@@ -19,7 +34,7 @@ add({...ch(1,'Sexual Reproduction in Flowering Plants',U6),id:'bio-double-fertil
  tryText:'Pause at triple fusion. Which three nuclei fuse?',
  controls:[R('speed','Speed',.3,2,.1,1,'×',1)],
  metrics:(p,t)=>{const k=Math.min(4,Math.floor(cycle(t*p.speed,15)/3));return[N('Stage',DF[k][0]),N('What happens',DF[k][1]),N('Zygote','Diploid (2n)'),N('Primary endosperm nucleus','Triploid (3n)')]},
- draw:(c,p,t)=>{const T=cycle(t*p.speed,15),k=Math.min(4,Math.floor(T/3)),q=(T%3)/3,s=P3.scene(c,{scale:56,cx:305,cy:248,pitch:.02}),AX=-2.5,E=[2.1,-.15,0],E3=(a,b)=>[E[0]+a,E[1]+b,0.12];
+ draw:(c,p,t)=>{plate(c,'micro',t);const T=cycle(t*p.speed,15),k=Math.min(4,Math.floor(T/3)),q=(T%3)/3,s=P3.scene(c,{scale:56,cx:305,cy:248,pitch:.02}),AX=-2.5,E=[2.1,-.15,0],E3=(a,b)=>[E[0]+a,E[1]+b,0.12];
   /* A: whole pistil, ovary cut open to show an ovule */
   s.mesh([AX,-1.05,0],[.78,.8,.3],'#bfe38a',{alpha:.5,rings:12,segs:18,spec:.3});s.mesh([AX,-1.1,0],[.62,.62,.28],'#e8f6c8',{alpha:.5,rings:10,segs:14});s.mesh([AX,-.95,.05],[.2,.28,.12],'#f3e2a6',{rings:8,segs:12});
   s.tube([[AX,-.35,0],[AX,.95,0]],.12,'#cdeea0',{alpha:.7,segs:10});s.mesh([AX,1.12,0],[.34,.14,.2],'#ffd43b',{rings:8,segs:12,spec:.4});
@@ -85,7 +100,7 @@ add({...ch(1,'Sexual Reproduction in Flowering Plants',U6),id:'bio-pollination',
  tryText:'Switch to wind and see how much pollen misses.',
  controls:[S('type','Type','xeno',Object.keys(POLL).map(k=>[k,POLL[k][0]])),S('agent','Agent','insect',[['insect','Insect (bee)'],['wind','Wind']])],
  metrics:p=>{const d=POLL[p.type];return[N('Type',d[0]),N('Pollen goes to',d[1]),N('Genetics',d[2]),N('Agent features',p.agent==='wind'?'Light pollen, feathery stigma, often no nectar':'Colour, scent, nectar; sticky pollen')]},
- draw:(c,p,t)=>{const s=P3.scene(c,{scale:54,cx:330,cy:262,pitch:.02}),wind=p.agent==='wind',F1=[-2.4,.9,0],F2=[-1.35,1.45,0],F3=[2.2,1.15,0];
+ draw:(c,p,t)=>{plate(c,'sky',t);const s=P3.scene(c,{scale:54,cx:330,cy:262,pitch:.02}),wind=p.agent==='wind',F1=[-2.4,.9,0],F2=[-1.35,1.45,0],F3=[2.2,1.15,0];
   /* ground and two plants with leaves */
   s.poly([[-3.6,-1.75,-.2],[3.6,-1.75,-.2],[3.6,-2.1,-.2],[-3.6,-2.1,-.2]],'#6d4c2f',{cull:false});
   const stem=(pts)=>s.tube(pts,.055,'#5b8f3a',{segs:8}),lf=(q,dir,len)=>leafShape(s,q,dir,len),leafShape=(S,q,d,len)=>{S.mesh(V.add(q,V.mul(d,len*.5)),[len*.5,len*.17,.05],'#4ea24a',{rings:6,segs:10,rot:[0,0,Math.atan2(d[1],d[0])],spec:.3})};
@@ -112,7 +127,7 @@ add({...ch(2,'Human Reproduction',U6),id:'bio-menstrual-cycle',title:'Menstrual 
  tryText:'Move to day 14. Which hormone peaks?',
  controls:[R('day','Day of cycle',1,28,1,14,'day')],
  metrics:p=>{const r=mens(p.day);return[N('Phase',r.phase),N('Ovary',r.ovary),N('Uterus (endometrium)',r.uterus),N('Hormone in the lead',r.lead)]},
- draw:(c,p,t)=>{const r=mens(p.day),s=P3.scene(c,{scale:52,cx:205,cy:255,pitch:.02}),d=p.day,U=[0,-1.25,0],O=[-1.95,1.0,0],th=d<=5?.35*(1-d/5)+.08:d<=14?.08+.32*(d-5)/9:.4+.15*Math.min(1,(d-14)/7)*(d<26?1:.4),f=Math.min(.8,th*1.6),
+ draw:(c,p,t)=>{plate(c,'med',t);const r=mens(p.day),s=P3.scene(c,{scale:52,cx:205,cy:255,pitch:.02}),d=p.day,U=[0,-1.25,0],O=[-1.95,1.0,0],th=d<=5?.35*(1-d/5)+.08:d<=14?.08+.32*(d-5)/9:.4+.15*Math.min(1,(d-14)/7)*(d<26?1:.4),f=Math.min(.8,th*1.6),
   W=[[.05,0],[.2,.05],[.24,.5],[.3,.8],[.55,1.2],[.8,1.6],[.88,1.9],[.7,2.15],[.4,2.28],[.05,2.3]];
   /* uterus: muscular wall, endometrium, lumen (thickness follows the day of the cycle) */
   s.lathe(U,W,'#ef9a9a',{alpha:.45,segs:28,spec:.3});const side=(k)=>W.map(([rr,y])=>[U[0]+k*rr,U[1]+y,.3]),ring=(k,m)=>W.map(([rr,y],i)=>[U[0]+k*(i<2?rr*.2:rr*m),U[1]+y,.3]);
@@ -211,15 +226,15 @@ add({...ch(4,'Principles of Inheritance and Variation',U7),id:'bio-monohybrid-cr
  tryText:'Increase the number of offspring and watch the observed ratio approach 3 : 1.',
  controls:[S('p1','Parent 1','Tt',MONO),S('p2','Parent 2','Tt',MONO),R('n','Offspring grown',4,200,4,40),R('seed','Sample number',1,20,1,1)],
  metrics:p=>{const g=cross1(p.p1,p.p2),tall=g.TT+g.Tt,obs=sample1(p);return[N('Expected genotypes',`TT ${g.TT*4}/4 · Tt ${g.Tt*4}/4 · tt ${g.tt*4}/4`),N('Expected phenotypes',`${tall*100}% tall, ${g.tt*100}% dwarf`),N('Observed in sample',`${obs.tall} tall : ${obs.dwarf} dwarf`),N('Observed ratio',obs.dwarf?f(obs.tall/obs.dwarf,2)+' : 1':'All tall')]},
- draw:(c,p,t)=>{const g1=p.p1.split(''),g2=p.p2.split(''),obs=sample1(p),GX=122,GY=168,CW=88,CH=86,
+ draw:(c,p,t)=>{plate(c,'board',t);const g1=p.p1.split(''),g2=p.p2.split(''),obs=sample1(p),GX=122,GY=168,CW=88,CH=86,
   txt=(s2,x,y,col,sz,al)=>{c.save();c.font='600 '+sz+'px system-ui,sans-serif';c.fillStyle=col;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s2,x,y);c.restore()},
   /* a pea plant icon: tall (long stem, 4 leaf pairs) or dwarf (short stem, 2 leaf pairs) */
-  plant=(x,y,tall,sc)=>{const h=(tall?44:19)*sc,nl=tall?4:2,col=tall?'#37b24d':'#94d82d';c.save();c.lineCap='round';c.strokeStyle='#2b8a3e';c.lineWidth=Math.max(1.4,2.2*sc);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h);c.stroke();c.fillStyle=col;for(let i=0;i<nl;i++){const yy=y-h*(.25+.7*i/nl),w=(7-(i>1&&tall?1:0))*sc;for(const sg of[-1,1]){c.beginPath();c.ellipse(x+sg*w*.9,yy-w*.25*(sg>0?1:.2),w,w*.42,sg*-.5,0,TAU);c.fill()}}c.fillStyle=tall?'#ffe066':'#fcc2d7';c.beginPath();c.arc(x,y-h-2*sc,3.2*sc,0,TAU);c.fill();c.restore()},
+  plant=(x,y,tall,sc)=>{const h=(tall?44:19)*sc,nl=tall?4:2,fl=tall;c.save();c.translate(x,y);c.rotate(.045*Math.sin(t*1.2+x*.07));c.fillStyle='#0004';c.beginPath();c.ellipse(0,1,8*sc,2.2*sc,0,0,TAU);c.fill();c.lineCap='round';c.strokeStyle='#2b8a3e';c.lineWidth=Math.max(1.4,2.2*sc);c.beginPath();c.moveTo(0,0);c.lineTo(0,-h);c.stroke();c.fillStyle=tall?'#46c25a':'#a4de3c';c.strokeStyle='#1f6f2e';c.lineWidth=.6;c.beginPath();for(let i=0;i<nl;i++){const yy=-h*(.25+.7*i/nl),w=(7-(i>1&&tall?1:0))*sc;for(const sg of[-1,1]){const ex=sg*w*.9,ey=yy-w*.25*(sg>0?1:.2);c.moveTo(ex+w,ey);c.ellipse(ex,ey,w,w*.42,sg*-.5,0,TAU)}}c.fill();c.stroke();c.fillStyle=fl?'#fff3bf':'#fbd0e0';c.beginPath();for(let k=0;k<5;k++){const a=TAU*k/5;c.moveTo(Math.cos(a)*2.6*sc+2*sc,-h-2*sc+Math.sin(a)*2.6*sc);c.arc(Math.cos(a)*2.6*sc,-h-2*sc+Math.sin(a)*2.6*sc,2*sc,0,TAU)}c.fill();c.fillStyle=fl?'#f2b705':'#e8618c';c.beginPath();c.arc(0,-h-2*sc,1.9*sc,0,TAU);c.fill();c.restore()},
   gam=(a,x,y)=>{c.save();c.beginPath();c.arc(x,y,13,0,TAU);c.fillStyle=a==='T'?'#ffd43b':'#4dabf7';c.fill();c.restore();txt(a,x,y+1,'#10243a',15)};
   /* Punnett square: gametes of parent 1 across the top, of parent 2 down the side */
-  txt('gametes of parent 1 ('+p.p1+')',GX+CW,GY-48,C.muted,11);txt('parent 2',GX-70,GY+CH-10,C.muted,11);txt('('+p.p2+')',GX-72,GY+CH+6,C.muted,11);
+  txt('gametes of parent 1 ('+p.p1+')',GX+CW,GY-48,C.muted,11);txt('parent 2',GX-58,GY+CH-10,C.muted,11);txt('('+p.p2+')',GX-58,GY+CH+6,C.muted,11);
   for(let i=0;i<2;i++){gam(g1[i],GX+CW*(i+.5),GY-26);gam(g2[i],GX-28,GY+CH*(i+.5))}
-  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const geno=[g1[i],g2[j]].sort().join(''),tall=geno.includes('T'),x=GX+i*CW,y=GY+j*CH;c.save();c.fillStyle=tall?'rgba(55,178,77,.18)':'rgba(148,216,45,.16)';c.strokeStyle='rgba(180,200,215,.5)';c.lineWidth=1.2;c.beginPath();c.rect(x,y,CW,CH);c.fill();c.stroke();c.restore();plant(x+CW/2,y+CH-24,tall,.95);txt(geno,x+CW/2,y+CH-10,C.white,13)}
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const geno=[g1[i],g2[j]].sort().join(''),tall=geno.includes('T'),x=GX+i*CW,y=GY+j*CH;tile(c,x,y,CW,CH,tall?'#3f7f55':'#6f8a3a',tall?'#2a5a3c':'#4d6428');plant(x+CW/2,y+CH-24,tall,.95);txt(geno,x+CW/2,y+CH-10,C.white,13)}
   txt('green: tall (TT, Tt)   lime: dwarf (tt)',GX+CW,GY+2*CH+14,C.muted,10);
   /* random offspring sample */
   const n=Math.min(p.n,120),FX=350,FY=140,FW=290,FH=190,cols=Math.ceil(Math.sqrt(n*FW/FH)),rows=Math.ceil(n/cols),dx=FW/cols,dy=FH/rows,sc=Math.min(dx/22,dy/50,1.05);
@@ -238,13 +253,13 @@ add({...ch(4,'Principles of Inheritance and Variation',U7),id:'bio-dihybrid-cros
  tryText:'Make a test cross (RrYy × rryy). What ratio appears?',
  controls:[S('p1','Parent 1','RrYy',DIH),S('p2','Parent 2','RrYy',DIH)],
  metrics:p=>{const r=cross2(p.p1,p.p2);return[N('Round yellow',r.RY,'/16',0),N('Round green',r.Ry,'/16',0),N('Wrinkled yellow',r.rY,'/16',0),N('Wrinkled green',r.ry,'/16',0)]},
- draw:(c,p,t)=>{const g1=gam(p.p1),g2=gam(p.p2),r=cross2(p.p1,p.p2),GX=150,GY=150,CS=54,
+ draw:(c,p,t)=>{plate(c,'board',t);const g1=gam(p.p1),g2=gam(p.p2),r=cross2(p.p1,p.p2),GX=150,GY=150,CS=54,
   txt=(s2,x,y,col,sz,al)=>{c.save();c.font='600 '+sz+'px system-ui,sans-serif';c.fillStyle=col;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s2,x,y);c.restore()},
   /* seed icon: round = smooth disc, wrinkled = dented outline; yellow or green cotyledons */
-  seed=(x,y,round,yel,rad)=>{c.save();c.beginPath();for(let i=0;i<=36;i++){const a=TAU*i/36,k=round?1:1-.14*Math.abs(Math.sin(a*3+.6))-.05*Math.sin(a*5);const px=x+Math.cos(a)*rad*k,py=y+Math.sin(a)*rad*k;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();const gr=c.createRadialGradient(x-rad*.35,y-rad*.4,rad*.1,x,y,rad*1.1);gr.addColorStop(0,yel?'#fff0a0':'#c3f0b0');gr.addColorStop(.6,yel?'#ffd43b':'#69db7c');gr.addColorStop(1,yel?'#d6a50f':'#2f9e44');c.fillStyle=gr;c.fill();c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.25)';c.stroke();c.restore()};
+  seed=(x,y,round,yel,rad)=>{c.save();c.beginPath();for(let i=0;i<=36;i++){const a=TAU*i/36,k=round?1:1-.14*Math.abs(Math.sin(a*3+.6))-.05*Math.sin(a*5);const px=x+Math.cos(a)*rad*k,py=y+Math.sin(a)*rad*k;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();const gr=c.createRadialGradient(x-rad*.35,y-rad*.4,rad*.1,x,y,rad*1.1);gr.addColorStop(0,yel?'#fff0a0':'#c3f0b0');gr.addColorStop(.6,yel?'#ffd43b':'#69db7c');gr.addColorStop(1,yel?'#d6a50f':'#2f9e44');c.shadowColor='#0007';c.shadowBlur=6;c.shadowOffsetY=3;c.fillStyle=gr;c.fill();c.shadowColor='transparent';c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.25)';c.stroke();if(!round){c.strokeStyle='rgba(90,60,0,.3)';c.beginPath();for(let k=0;k<3;k++){c.moveTo(x-rad*.5+k*rad*.35,y-rad*.5);c.quadraticCurveTo(x-rad*.2+k*rad*.3,y,x-rad*.5+k*rad*.4,y+rad*.55)}c.stroke()}c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(x-rad*.35,y-rad*.4,rad*.28,rad*.16,-.6,0,TAU);c.fill();c.restore()};
   txt('gametes of parent 1 ('+p.p1+')',GX+2*CS,GY-48,C.gold,11);txt('parent 2',GX-70,GY+2*CS-8,C.blue,11);txt('('+p.p2+')',GX-70,GY+2*CS+8,C.blue,11);
   for(let i=0;i<4;i++){txt(g1[i],GX+CS*(i+.5),GY-22,C.gold,13);txt(g2[i],GX-26,GY+CS*(i+.5),C.blue,13)}
-  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const a=g1[i],b=g2[j],round=a[0]==='R'||b[0]==='R',yel=a[1]==='Y'||b[1]==='Y',x=GX+i*CS,y=GY+j*CS;c.save();c.fillStyle=(i+j)%2?'rgba(28,58,79,.9)':'rgba(33,68,91,.9)';c.fillRect(x,y,CS,CS);c.strokeStyle='rgba(180,200,215,.25)';c.strokeRect(x,y,CS,CS);c.restore();seed(x+CS/2,y+CS/2-4,round,yel,15);txt(a[0]+b[0]!==''?[a[0],b[0]].sort().join('')+[a[1],b[1]].sort().join(''):'',x+CS/2,y+CS-6,C.muted,9)}
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const a=g1[i],b=g2[j],round=a[0]==='R'||b[0]==='R',yel=a[1]==='Y'||b[1]==='Y',x=GX+i*CS,y=GY+j*CS;tile(c,x,y,CS,CS,(i+j)%2?'#3b6a63':'#427369','#294a45');seed(x+CS/2,y+CS/2-4,round,yel,15);txt(a[0]+b[0]!==''?[a[0],b[0]].sort().join('')+[a[1],b[1]].sort().join(''):'',x+CS/2,y+CS-6,C.muted,9)}
   /* phenotype key with expected counts */
   const key=[['round yellow',true,true,r.RY],['round green',true,false,r.Ry],['wrinkled yellow',false,true,r.rY],['wrinkled green',false,false,r.ry]];txt('phenotypes (out of 16)',420,GY-12,C.muted,11,'left');
   key.forEach((k,i)=>{const y=GY+26+i*46;seed(432,y,k[1],k[2],14);txt(k[0],458,y,C.white,13,'left');txt(k[3]+' / 16',600,y,C.gold,14,'right')})},
@@ -289,20 +304,21 @@ add({...ch(4,'Principles of Inheritance and Variation',U7),id:'bio-sex-linked',t
  tryText:'What happens with a normal mother and an affected father?',
  controls:[S('m','Mother','XXc',XL.mother),S('f','Father','XY',XL.father),S('trait','Trait','haem',[['haem','Haemophilia'],['cb','Colour blindness']])],
  metrics:p=>{const r=xcross(p);return[N('Daughters affected',r.dA,'%',0),N('Daughters carriers',r.dC,'%',0),N('Sons affected',r.sA,'%',0),N('Chance child is a son',50,'%',0)]},
- draw:(c,p,t)=>{const kids=xkids(p),mx=p.m==='XX'?['X','X']:p.m==='XXc'?['X','Xc']:['Xc','Xc'],fx=p.f==='XY'?'X':'Xc',GX=215,GY=170,CW=92,CH=84,
+ draw:(c,p,t)=>{plate(c,'board',t);const kids=xkids(p),mx=p.m==='XX'?['X','X']:p.m==='XXc'?['X','Xc']:['Xc','Xc'],fx=p.f==='XY'?'X':'Xc',GX=215,GY=170,CW=92,CH=84,
   txt=(s2,x,y,col,sz,al)=>{c.save();c.font='600 '+sz+'px system-ui,sans-serif';c.fillStyle=col;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s2,x,y);c.restore()},
   /* chromosomes: X (with the recessive allele marked in red), Y */
-  chrom=(x,y,kind,sc)=>{c.save();c.lineCap='round';c.lineWidth=4.2*sc;c.strokeStyle='#b9c6d2';c.beginPath();if(kind==='Y'){c.moveTo(x-5*sc,y-9*sc);c.lineTo(x,y);c.lineTo(x+5*sc,y-9*sc);c.moveTo(x,y);c.lineTo(x,y+10*sc)}else{c.moveTo(x-6*sc,y-10*sc);c.lineTo(x+6*sc,y+10*sc);c.moveTo(x+6*sc,y-10*sc);c.lineTo(x-6*sc,y+10*sc)}c.stroke();if(kind==='Xc'){c.fillStyle='#ff4d4d';c.beginPath();c.arc(x+5*sc,y-8.5*sc,3.4*sc,0,TAU);c.fill()}c.restore()},
+  /* each chromosome arm is a rounded rod with a dark edge, a light core and a pinched centromere */
+  chrom=(x,y,kind,sc)=>{const arm=(a,b,d,e)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.strokeStyle='#6f7f8e';c.lineWidth=5.6*sc;c.stroke();c.strokeStyle='#e3e9ee';c.lineWidth=3.4*sc;c.stroke();c.strokeStyle='#ffffffb0';c.lineWidth=1*sc;c.stroke()};c.save();c.lineCap='round';if(kind==='Y'){arm(x-5*sc,y-9*sc,x,y);arm(x+5*sc,y-9*sc,x,y);arm(x,y,x,y+10*sc)}else{arm(x-6*sc,y-10*sc,x+6*sc,y+10*sc);arm(x+6*sc,y-10*sc,x-6*sc,y+10*sc)}c.fillStyle='#9aa8b5';c.beginPath();c.arc(x,kind==='Y'?y:y,2.2*sc,0,TAU);c.fill();if(kind==='Xc'){c.fillStyle='#ff4d4d';c.shadowColor='#ff4d4d';c.shadowBlur=5;c.beginPath();c.arc(x+5*sc,y-8.5*sc,3.4*sc,0,TAU);c.fill()}c.restore()},
   chromLabel=k=>k==='Xc'?'Xᶜ':k,
   /* pedigree symbol: circle = female, square = male; solid red = affected, yellow dot = carrier */
-  sym=(x,y,female,state,r)=>{c.save();c.lineWidth=2;c.strokeStyle=state==='affected'?'#ff6b6b':state==='carrier'?'#ffd43b':'#69db7c';c.fillStyle=state==='affected'?'#fa5252':'rgba(16,36,58,.9)';c.beginPath();if(female)c.arc(x,y,r,0,TAU);else c.rect(x-r,y-r,2*r,2*r);c.fill();c.stroke();if(state==='carrier'){c.fillStyle='#ffd43b';c.beginPath();c.arc(x,y,r*.32,0,TAU);c.fill()}c.restore()};
+  sym=(x,y,female,state,r)=>{c.save();const aff=state==='affected',gr=c.createRadialGradient(x-r*.4,y-r*.4,r*.1,x,y,r*1.3);gr.addColorStop(0,aff?'#ff8a8a':'#2c4f6e');gr.addColorStop(1,aff?'#c92a2a':'#10243a');c.shadowColor='#0008';c.shadowBlur=6;c.shadowOffsetY=3;c.lineWidth=2;c.strokeStyle=aff?'#ff6b6b':state==='carrier'?'#ffd43b':'#69db7c';c.fillStyle=gr;c.beginPath();if(female)c.arc(x,y,r,0,TAU);else c.rect(x-r,y-r,2*r,2*r);c.fill();c.shadowColor='transparent';c.stroke();if(state==='carrier'){c.fillStyle='#ffd43b';c.beginPath();c.arc(x,y,r*.32,0,TAU);c.fill()}c.restore()};
   /* parents */
   txt('mother',62,GY-8,'#f783ac',11);sym(62,GY+22,true,p.m==='XX'?'normal':p.m==='XXc'?'carrier':'affected',17);mx.forEach((k,i)=>chrom(40+i*44,GY+66,k,1));txt(p.m.replace(/Xc/g,'Xᶜ'),62,GY+94,C.muted,11);
   txt('father',62,GY+120,C.blue,11);sym(62,GY+148,false,p.f==='XY'?'normal':'affected',16);chrom(40,GY+190,p.f==='XY'?'X':'Xc',1);chrom(84,GY+190,'Y',1);
   /* Punnett grid: mother's gametes across, father's gametes down */
   txt("mother's gametes",GX+CW,GY-40,C.muted,11);txt("father's",GX-62,GY+CH-12,C.muted,11);txt('gametes',GX-62,GY+CH+4,C.muted,11);
   mx.forEach((k,i)=>{chrom(GX+CW*(i+.5),GY-20,k,1)});chrom(GX-24,GY+CH*.5,fx,1);chrom(GX-24,GY+CH*1.5,'Y',1);
-  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const k=kids[i*2+j],x=GX+i*CW,y=GY+j*CH;c.save();c.fillStyle='rgba(33,68,91,.8)';c.strokeStyle='rgba(180,200,215,.5)';c.lineWidth=1.2;c.beginPath();c.rect(x,y,CW,CH);c.fill();c.stroke();c.restore();sym(x+CW/2,y+34,k.sex==='daughter',k.state,19);txt(k.sex+' · '+k.state,x+CW/2,y+CH-12,k.state==='affected'?'#ff8787':k.state==='carrier'?'#ffd43b':'#8ce99a',11)}
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const k=kids[i*2+j],x=GX+i*CW,y=GY+j*CH;tile(c,x,y,CW,CH,'#3d6a66','#294a47');sym(x+CW/2,y+34,k.sex==='daughter',k.state,19);txt(k.sex+' · '+k.state,x+CW/2,y+CH-12,k.state==='affected'?'#ff8787':k.state==='carrier'?'#ffd43b':'#8ce99a',11)}
   /* key */
   txt('key',470,GY-14,C.muted,11,'left');sym(480,GY+16,true,'normal',11);txt('female',500,GY+16,C.white,12,'left');sym(480,GY+46,false,'normal',10);txt('male',500,GY+46,C.white,12,'left');sym(480,GY+78,true,'carrier',11);txt('carrier (female)',500,GY+78,C.white,12,'left');sym(480,GY+110,true,'affected',11);txt('affected',500,GY+110,C.white,12,'left');
   txt((p.trait==='haem'?'Haemophilia':'Colour blindness')+' · X-linked recessive',470,GY+146,C.gold,12,'left')},
@@ -502,11 +518,11 @@ add({...ch(6,'Evolution',U7),id:'bio-natural-selection',title:'Natural selection
  tryText:'Choose directional selection and run 20 generations.',
  controls:[S('type','Selection','dir',Object.keys(SEL).map(k=>[k,SEL[k][0]])),R('gen','Generations',0,30,1,10)],
  metrics:p=>{const d=selDist(p);return[N('Type',SEL[p.type][0]),N('Effect',SEL[p.type][1]),N('Mean trait value',d.mean,'',2),N('Spread (s.d.)',d.sd,'',2)]},
- draw:(c,p,t)=>{const d=selDist(p),PX=46,PY=118,PW=350,PH=214,cols=8,
+ draw:(c,p,t)=>{plate(c,'wood',t);const d=selDist(p),PX=46,PY=118,PW=350,PH=214,cols=8,
   mix=(v)=>{const k=clamp(v,0,1),a=Math.round(232-196*k),b=Math.round(226-196*k),e=Math.round(214-190*k);return'rgb('+a+','+b+','+e+')'},
   /* bark panel with vertical grain and lichen patches */
-  bark=()=>{c.save();const g=c.createLinearGradient(PX,0,PX+PW,0);g.addColorStop(0,'#aaa291');g.addColorStop(.5,'#b9b19f');g.addColorStop(1,'#a49b8a');c.fillStyle=g;c.beginPath();c.roundRect?c.roundRect(PX,PY,PW,PH,10):c.rect(PX,PY,PW,PH);c.fill();c.clip();c.strokeStyle='rgba(50,44,36,.35)';c.lineWidth=1.4;for(let i=0;i<22;i++){const x=PX+i*PW/22+hash(i)*10;c.beginPath();c.moveTo(x,PY);for(let y=PY;y<PY+PH;y+=26)c.lineTo(x+(hash(i*7+y)-.5)*7,y+26);c.stroke()}c.fillStyle='rgba(190,205,160,.35)';for(let i=0;i<9;i++){c.beginPath();c.ellipse(PX+hash(i+40)*PW,PY+hash(i+50)*PH,10+hash(i)*16,6+hash(i+9)*9,hash(i)*3,0,TAU);c.fill()}c.restore()},
-  moth=(x,y,v,r,i)=>{c.save();c.translate(x,y);c.rotate(r);const wc=mix(v),dark=v>.5;c.fillStyle=wc;c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=.8;for(const sg of[-1,1]){c.beginPath();c.moveTo(0,-3);c.bezierCurveTo(sg*8,-14,sg*21,-9,sg*19,2);c.bezierCurveTo(sg*16,9,sg*6,9,0,6);c.closePath();c.fill();c.stroke();c.fillStyle=dark?'rgba(255,255,255,.35)':'rgba(40,36,32,.55)';for(let m=0;m<7;m++){c.beginPath();c.arc(sg*(4+hash(i*13+m)*14),-6+hash(i*7+m+3)*13,.9+hash(m+i)*.8,0,TAU);c.fill()}c.fillStyle=wc}
+  bark=()=>{c.save();const g=c.createLinearGradient(PX,0,PX+PW,0);g.addColorStop(0,'#aaa291');g.addColorStop(.5,'#b9b19f');g.addColorStop(1,'#a49b8a');c.fillStyle=g;c.shadowColor='#000a';c.shadowBlur=14;c.shadowOffsetY=5;c.beginPath();c.roundRect?c.roundRect(PX,PY,PW,PH,10):c.rect(PX,PY,PW,PH);c.fill();c.shadowColor='transparent';c.clip();c.strokeStyle='rgba(50,44,36,.35)';c.lineWidth=1.4;for(let i=0;i<22;i++){const x=PX+i*PW/22+hash(i)*10;c.beginPath();c.moveTo(x,PY);for(let y=PY;y<PY+PH;y+=26)c.lineTo(x+(hash(i*7+y)-.5)*7,y+26);c.stroke()}c.fillStyle='rgba(190,205,160,.35)';for(let i=0;i<9;i++){c.beginPath();c.ellipse(PX+hash(i+40)*PW,PY+hash(i+50)*PH,10+hash(i)*16,6+hash(i+9)*9,hash(i)*3,0,TAU);c.fill()}c.restore()},
+  moth=(x,y,v,r,i)=>{c.save();c.translate(x,y);c.rotate(r+.05*Math.sin(t*1.5+i));c.shadowColor='#0007';c.shadowBlur=4;c.shadowOffsetX=2;c.shadowOffsetY=3;const wc=mix(v),dark=v>.5;c.fillStyle=wc;c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=.8;for(const sg of[-1,1]){c.beginPath();c.moveTo(0,-3);c.bezierCurveTo(sg*8,-14,sg*21,-9,sg*19,2);c.bezierCurveTo(sg*16,9,sg*6,9,0,6);c.closePath();c.fill();c.stroke();c.fillStyle=dark?'rgba(255,255,255,.35)':'rgba(40,36,32,.55)';for(let m=0;m<7;m++){c.beginPath();c.arc(sg*(4+hash(i*13+m)*14),-6+hash(i*7+m+3)*13,.9+hash(m+i)*.8,0,TAU);c.fill()}c.fillStyle=wc}
    c.fillStyle='#3a2f28';c.beginPath();c.ellipse(0,1.5,2.6,8,0,0,TAU);c.fill();c.beginPath();c.arc(0,-8,2.4,0,TAU);c.fill();c.strokeStyle='#3a2f28';c.lineWidth=.8;c.beginPath();c.moveTo(-1,-9.5);c.lineTo(-5,-15);c.moveTo(1,-9.5);c.lineTo(5,-15);c.stroke();c.restore()};
   bark();for(let i=0;i<40;i++)moth(PX+30+(i%cols)*(PW-52)/(cols-1)+(hash(i)-.5)*8,PY+28+Math.floor(i/cols)*(PH-56)/4+(hash(i+5)-.5)*8,d.sample[i],(hash(i+11)-.5)*1.6,i);
   tag(c,'40 moths sampled from the population · lighter ↔ darker wings',PX,PY-12,C.muted,11);

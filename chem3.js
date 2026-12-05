@@ -8,6 +8,49 @@ const PH='PHYSICAL CHEMISTRY',IN='INORGANIC CHEMISTRY',OR='ORGANIC CHEMISTRY';
 const bars=(s,list,sel,col,k,fmt)=>{list.forEach(([lab,v],i)=>{const h=Math.max(.05,v*k),x=-3+i*6/Math.max(1,list.length-1),on=i===sel;s.box([x,h/2,0],[.6,h,.6],on?'#ffd43b':col);s.label([x,-.3-(i%3)*.4,.3],lab,on?'#ffd43b':'#cfe6f5',on?12:11);if(on)s.callout([x,h,0],fmt(v),'#ffd43b',40,-50)})};
 
 /* 1 Some Basic Concepts */
+// 2D drawing helpers (copied from class10-new.js; packs are separate files): colour mix, line, ball, caption plaque with leader, dark stage
+const Lmix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*clamp(k,0,1)).toString(16).padStart(2,'0')).join('')};
+function Lln(c,x1,y1,x2,y2,col,w=2,dash=[]){c.save();c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function Lball(c,x,y,r,col){c.save();const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,Lmix(col,'#ffffff',.7));g.addColorStop(.5,col);g.addColorStop(1,Lmix(col,'#000000',.45));c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.restore()}
+function Lplaque(c,s,x,y,al='left',size=13,ink='#1f3b57'){c.save();c.font='700 '+size+'px system-ui,sans-serif';const tw=c.measureText(s).width,bx=al==='center'?x-tw/2:al==='right'?x-tw:x;c.fillStyle='#fffffff0';c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;c.beginPath();c.roundRect(bx-7,y-size/2-5,tw+14,size+10,6);c.fill();c.shadowColor='transparent';c.fillStyle=ink;c.textBaseline='middle';c.fillText(s,bx,y+1);c.restore()}
+// a caption plaque; with a target (tx, ty) a thin white leader with a dot joins it to the labelled thing
+function Lnote(c,s,x,y,tx,ty,ink='#1f3b57',al='left',size=13){if(tx!=null){c.save();c.font='700 '+size+'px system-ui,sans-serif';const tw=c.measureText(s).width,bx=al==='center'?x-tw/2:al==='right'?x-tw:x,ox=al==='center'?x:tx<bx+tw/2?bx-7:bx+tw+7,oy=al==='center'?y+size/2+5:y;c.restore();Lln(c,ox,oy,tx,ty,'#0008',3);Lln(c,ox,oy,tx,ty,'#fff',1.3);c.save();c.fillStyle='#fff';c.strokeStyle='#0008';c.beginPath();c.arc(tx,ty,3,0,TAU);c.fill();c.stroke();c.restore()}Lplaque(c,s,x,y,al,size,ink)}
+function Lstage(c){c.save();const g=c.createRadialGradient(345,230,40,345,250,380);g.addColorStop(0,'#1f4560');g.addColorStop(1,'#0a1b2a');c.fillStyle=g;c.fillRect(20,12,650,480);c.restore()}
+// wooden lab table top (gradient + grain) over the stage area; shared by the circuit and chemistry sims
+function Lbench(c,y0=12,y1=492,a='#7a5434',b='#5b3c22'){c.save();const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(20,y0,650,y1-y0);c.globalAlpha=.08;c.strokeStyle='#000';for(let y=y0+8;y<y1;y+=7){c.beginPath();c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1);c.stroke()}c.restore()}
+// a metal bar: light-to-dark gradient across its thickness (vert = across x)
+function Lbar(c,x,y,w,h,col,vert=true){const g=vert?c.createLinearGradient(x,0,x+w,0):c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,Lmix(col,'#ffffff',.45));g.addColorStop(.45,col);g.addColorStop(1,Lmix(col,'#000000',.45));c.save();c.fillStyle=g;c.fillRect(x,y,w,h);c.restore()}
+// an insulated cable along a path of points: dark outline, coloured insulation, one highlight
+function Lcable(c,pts,col,w=6){c.save();c.lineCap='round';c.lineJoin='round';for(const [lw,s] of [[w+2,'#000a'],[w,col],[w*.3,'#ffffff55']]){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=lw;c.strokeStyle=s;c.stroke()}c.restore()}
+// a glass beaker: faint tinted glass, liquid with a meniscus, rim and highlights; returns the liquid surface y
+function Lbeaker(c,x,y,w,h,liquid,level=.7){const ly=y+h*(1-level),L=liquid.slice(0,7),cr=8;c.save();
+  const body=()=>{c.beginPath();c.moveTo(x,y);c.lineTo(x,y+h-cr);c.quadraticCurveTo(x,y+h,x+cr,y+h);c.lineTo(x+w-cr,y+h);c.quadraticCurveTo(x+w,y+h,x+w,y+h-cr);c.lineTo(x+w,y)};
+  c.shadowColor='#0005';c.shadowBlur=12;c.shadowOffsetX=4;c.shadowOffsetY=6;body();c.fillStyle='#e8f6f822';c.fill();c.shadowColor='transparent';
+  c.save();body();c.clip();const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,Lmix(L,'#000000',.3)+'dd');g.addColorStop(.35,L+'cc');g.addColorStop(1,Lmix(L,'#000000',.2)+'dd');c.fillStyle=g;c.fillRect(x,ly,w,y+h-ly);
+  c.fillStyle=Lmix(L,'#ffffff',.35)+'cc';c.beginPath();c.ellipse(x+w/2,ly,w/2,4,0,0,TAU);c.fill();c.restore();
+  c.strokeStyle='#d6eef0cc';c.lineWidth=2.5;body();c.stroke();c.beginPath();c.ellipse(x+w/2,y,w/2,4.5,0,0,TAU);c.strokeStyle='#e9f8fbaa';c.lineWidth=2;c.stroke();
+  c.globalAlpha=.4;c.fillStyle='#fff';c.fillRect(x+8,y+14,4,h-34);c.globalAlpha=.7;c.fillRect(x+w-12,y+20,2,h*.35);c.restore();return ly}
+// rising bubbles (rate = how fast) between top and bot, spread over width w from x
+function Lbubbles(c,x,top,bot,w,t,n,rate){c.save();c.strokeStyle='#ffffffcc';c.fillStyle='#ffffff40';c.lineWidth=1;for(let i=0;i<n;i++){const u=cycle(t*rate+i*.37,1),bx=x+((i*53)%100)/100*w+Math.sin(t*3+i)*2,by=bot-u*(bot-top);c.beginPath();c.arc(bx,by,1.8+i%3,0,TAU);c.fill();c.stroke()}c.restore()}
+// the point a fraction u (0-1) along a 2D polyline
+function Lalong(pts,u){const ls=pts.slice(1).map((q,i)=>Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]));let d=u*ls.reduce((a,b)=>a+b,0);for(let i=0;i<ls.length;i++){if(d<=ls[i]||i===ls.length-1){const q=ls[i]?Math.min(1,d/ls[i]):0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*q,pts[i][1]+(pts[i+1][1]-pts[i][1])*q]}d-=ls[i]}}
+// 2D stand-in for a 3D scene: rotates points (yaw about y, pitch about x), queues shaded balls, cylinder sticks, orbital lobes and dashed lines with their depth, then paints back to front
+function Lscene(c,{cx,cy,k,yaw=0,pitch=.3}){const cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch),q=[],add=(z,fn)=>q.push([z,fn]);
+  const P=v=>{const z0=-v[0]*sY+v[2]*cY;return[cx+(v[0]*cY+v[2]*sY)*k,cy-(v[1]*cP-z0*sP)*k,v[1]*sP+z0*cP]};
+  const drop=(x,y,ang,L,w,col,al,back)=>{const h=Math.round(al*255).toString(16).padStart(2,'0');c.save();c.translate(x,y);c.rotate(ang);const g=c.createRadialGradient(L*.55,-w*.35,w*.1,L*.55,0,L*.7);g.addColorStop(0,Lmix(col,'#ffffff',.6)+h);g.addColorStop(1,col+h);c.fillStyle=g;c.strokeStyle=Lmix(col,'#ffffff',.5)+'cc';c.lineWidth=1.2;
+    c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*.2,-w,L*.95,-w*1.15,L,0);c.bezierCurveTo(L*.95,w*1.15,L*.2,w,0,0);c.fill();c.stroke();
+    if(back){c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-L*.08,-w*.5,-L*.2,-w*.4,-L*.22,0);c.bezierCurveTo(-L*.2,w*.4,-L*.08,w*.5,0,0);c.fillStyle=col+Math.round(al*150).toString(16).padStart(2,'0');c.fill()}c.restore()};
+  return{P,
+  ball(v,r,col){const [x,y,z]=P(v);add(z,()=>Lball(c,x,y,r*(1+.05*z),col))},
+  stick(a,b,w,ca,cb,order=1){const A=P(a),B=P(b),L=Math.hypot(B[0]-A[0],B[1]-A[1])||1,ang=Math.atan2(B[1]-A[1],B[0]-A[0]),ww=order>1?w*.62:w;add((A[2]+B[2])/2-.01,()=>{c.save();c.translate(A[0],A[1]);c.rotate(ang);for(let o=0;o<order;o++){const off=(o-(order-1)/2)*w*.9;for(const [x0,x1,col] of [[0,L/2,ca],[L/2,L,cb]]){const g=c.createLinearGradient(0,off-ww/2,0,off+ww/2);g.addColorStop(0,Lmix(col,'#000000',.4));g.addColorStop(.35,Lmix(col,'#ffffff',.5));g.addColorStop(1,Lmix(col,'#000000',.5));c.fillStyle=g;c.fillRect(x0,off-ww/2,x1-x0+.5,ww)}}c.restore()})},
+  lobe(v,u,len,wid,col,al=.55,back=true){const A=P(v),B=P([v[0]+u[0]*len,v[1]+u[1]*len,v[2]+u[2]*len]),w=wid*k*.7;add((A[2]+B[2])/2,()=>drop(A[0],A[1],Math.atan2(B[1]-A[1],B[0]-A[0]),Math.max(Math.hypot(B[0]-A[0],B[1]-A[1]),w*1.3),w,col,al,back))},
+  dash(a,b,col,w=2){const A=P(a),B=P(b);add((A[2]+B[2])/2,()=>Lln(c,A[0],A[1],B[0],B[1],col,w,[5,4]))},
+  run(){q.sort((a,b)=>a[0]-b[0]);for(const [,fn] of q)fn()}}}
+// a glass dropper (rubber bulb, tube, tapered tip holding some liquid); (x, y) is the tip
+function Ldropper(c,x,y,liquid){c.save();c.fillStyle='#e6f4f7bb';c.strokeStyle='#8fb4be';c.lineWidth=1.5;c.beginPath();c.moveTo(x-5,y-78);c.lineTo(x-5,y-8);c.lineTo(x-1.5,y);c.lineTo(x+1.5,y);c.lineTo(x+5,y-8);c.lineTo(x+5,y-78);c.closePath();c.fill();c.stroke();
+  c.fillStyle=liquid;c.beginPath();c.moveTo(x-3.5,y-26);c.lineTo(x-3.5,y-8);c.lineTo(x-1,y-2);c.lineTo(x+1,y-2);c.lineTo(x+3.5,y-8);c.lineTo(x+3.5,y-26);c.fill();
+  const g=c.createLinearGradient(x-9,0,x+9,0);g.addColorStop(0,'#e86b5a');g.addColorStop(.4,'#b5271b');g.addColorStop(1,'#6d120c');c.fillStyle=g;c.beginPath();c.roundRect(x-9,y-116,18,40,9);c.fill();c.fillStyle='#2a2a2a';c.fillRect(x-7,y-80,14,5);c.restore()}
+
 add({...ch(1,'Some Basic Concepts of Chemistry',PH),id:'chem-dilution',title:'Molarity and dilution',
  description:'Dissolve a solute, then add water and see the molarity fall while the moles of solute stay the same.',
  formula:'M = n / V(L) ;  M₁V₁ = M₂V₂',
@@ -68,10 +111,10 @@ add({...ch(4,'Chemical Bonding and Molecular Structure',PH),id:'chem-hybridisati
  tryText:'Which hybrid has the greatest s-character?',
  controls:[S('h','Hybridisation','sp3',[['sp','sp'],['sp2','sp²'],['sp3','sp³']])],
  metrics:p=>{const d=HYB[p.h];return[N('Hybridisation',d[0]),N('Example',d[1]),N('Bond angle',`${d[2]}°`),N('s-character',d[3],'%',1),N('Unhybridised p orbitals',p.h==='sp'?2:p.h==='sp2'?1:0,'',0)]},
- draw:(c,p,t)=>{const s=P3.scene(c,{scale:66,cx:260,yaw:t*.3,pitch:.3}),dirs={sp:[[1,0,0],[-1,0,0]],sp2:[[1,0,0],[-.5,0,.866],[-.5,0,-.866]],sp3:[[0,1,0],[.943,-.333,0],[-.471,-.333,.816],[-.471,-.333,-.816]]}[p.h];atom(s,[0,0,0],'C',1.1);
-  dirs.forEach((u,i)=>{PC.lobe(s,[0,0,0],u,1.2,.43,'#4dabf7',.4,{rings:8,segs:12});const q=V.mul(u,1.35),cc=p.h!=='sp3'&&i===0;PC.stick(s,[0,0,0],q,cc?(p.h==='sp'?3:2):1,{ca:'C',cb:cc?'C':'H',side:[0,1,0]});atom(s,q,cc?'C':'H')});
-  const pz=p.h==='sp'?[[0,1,0],[0,0,1]]:p.h==='sp2'?[[0,1,0]]:[];for(const u of pz)for(const sg of[1,-1])PC.lobe(s,[0,0,0],V.mul(u,sg),.95,.3,sg>0?'#ff8787':'#ffc9c9',.42,{rings:8,segs:12});
-  s.callout(V.mul(dirs[0],.7),`${HYB[p.h][0]} hybrid orbital`,'#74c0fc',50,-60);if(p.h!=='sp3')s.callout([0,.8,0],'unhybridised p (forms π bond)','#ff8787',-60,-50);s.render();tag(c,`${HYB[p.h][0]}: bond angle ${HYB[p.h][2]}°`,44,98,C.gold,15)},
+ draw:(c,p,t)=>{const sc=Lscene(c,{cx:330,cy:262,k:70,yaw:t*.3,pitch:.3}),dirs={sp:[[1,0,0],[-1,0,0]],sp2:[[1,0,0],[-.5,0,.866],[-.5,0,-.866]],sp3:[[0,1,0],[.943,-.333,0],[-.471,-.333,.816],[-.471,-.333,-.816]]}[p.h],CL={C:'#6b7480',H:'#f1f3f5'};Lstage(c);sc.ball([0,0,0],22,CL.C);
+  dirs.forEach((u,i)=>{sc.lobe([0,0,0],u,1.2,.43,'#339af0',.75);const q=[u[0]*1.35,u[1]*1.35,u[2]*1.35],cc=p.h!=='sp3'&&i===0;sc.stick([0,0,0],q,9,CL.C,cc?CL.C:CL.H,cc?(p.h==='sp'?3:2):1);sc.ball(q,cc?18:11,cc?CL.C:CL.H)});
+  const pz=p.h==='sp'?[[0,1,0],[0,0,1]]:p.h==='sp2'?[[0,1,0]]:[];for(const u of pz)for(const sg of[1,-1])sc.lobe([0,0,0],[u[0]*sg,u[1]*sg,u[2]*sg],.95,.3,sg>0?'#ff6b6b':'#ffa8a8',.55,false);
+  const m=sc.P(dirs[0].map(v=>v*.7));Lnote(c,`${HYB[p.h][0]} hybrid orbital`,440,140,m[0],m[1],'#1864ab');if(p.h!=='sp3'){const q=sc.P([0,.8,0]);Lnote(c,'unhybridised p (forms π bond)',40,150,q[0],q[1],'#c92a2a')}sc.run();Lplaque(c,`${HYB[p.h][0]}: bond angle ${HYB[p.h][2]}°`,44,98,'left',14,'#7a5a00')},
  assumption:'Hybrid lobes drawn schematically; one carbon of ethyne (C≡C) or ethene (C=C) is shown with the other carbon at the first position; sp³ is methane.'});
 
 const DIP=[['CO₂','linear',[['O',1],['O',-1]],0],['H₂O','bent',[['H',104.5]],1.85],['NH₃','pyramidal',[['H',107]],1.47],['NF₃','pyramidal',[['F',102]],.23],['BF₃','trigonal planar',[['F',120]],0],['CH₄','tetrahedral',[['H',109.5]],0],['CHCl₃','tetrahedral',[['Cl',109.5]],1.04]];
@@ -108,9 +151,13 @@ add({...ch(6,'Equilibrium',PH),id:'chem-buffer',title:'Buffer solutions (Henders
  tryText:'Add 0.01 mol of HCl to the buffer and to pure water. Compare the pH changes.',
  controls:[R('ha','Acetic acid',.01,.2,.01,.1,'mol',2),R('a','Sodium acetate',.01,.2,.01,.1,'mol',2),R('add','Strong acid (+) / base (−) added',-.05,.05,.005,0,'mol',3)],
  metrics:p=>{const HA=p.ha+p.add,A=p.a-p.add,ok=HA>0&&A>0,pH=ok?4.76+Math.log10(A/HA):NaN,water=p.add>0?-Math.log10(p.add):p.add<0?14+Math.log10(-p.add):7;return[N('pH of buffer',ok?pH:'capacity exceeded','',2),N('pH if added to 1 L water',water,'',2),N('[A⁻]/[HA]',ok?A/HA:'—','',2)]},
- draw:(c,p,t)=>{const HA=Math.max(0,p.ha+p.add),A=Math.max(0,p.a-p.add),pH=4.76+Math.log10(Math.max(1e-6,A)/Math.max(1e-6,HA)),s=P3.scene(c,{scale:50,cx:250,cy:268});glassBeaker(s,[0,-1.7,0],1.3,2.8,pH<4.5?'#ffa94d':pH<5?'#fab005':'#94d82d',.75,{alpha:.3});
-  const w=(i,k)=>.05*Math.sin(t*1.4+i*2.1+k);
-  for(let i=0;i<Math.round(HA*80);i++)s.ball([(hash(i)-.5)*2+w(i,0),-1.5+hash(i+5)*1.7+w(i,1),(hash(i+9)-.5)*1.4+w(i,2)],.09,'#ff8787',{spec:.6});for(let i=0;i<Math.round(A*80);i++)s.ball([(hash(i+70)-.5)*2+w(i,3),-1.5+hash(i+75)*1.7+w(i,4),(hash(i+79)-.5)*1.4+w(i,5)],.09,'#74c0fc',{spec:.6});s.callout([.8,-.5,.5],'HA (acetic acid)','#ff8787',70,-30);s.callout([-.8,-1,.5],'A⁻ (acetate)','#74c0fc',-70,10);s.render();tag(c,`pH = 4.76 + log(${f(A,3)}/${f(HA,3)}) = ${f(pH,2)}`,44,98,C.gold,15)},
+ draw:(c,p,t)=>{const HA=Math.max(0,p.ha+p.add),A=Math.max(0,p.a-p.add),pH=4.76+Math.log10(Math.max(1e-6,A)/Math.max(1e-6,HA)),bx=245,by=215,bw=170,bh=170,bot=by+bh;Lbench(c);const ly=Lbeaker(c,bx,by,bw,bh,pH<4.5?'#ffa94d':pH<5?'#fab005':'#94d82d',.75);
+  // acetic acid molecules HA (red) and acetate ions A⁻ (blue) drifting in the solution
+  const ion=(i,s,cl,K)=>{const x=bx+bw/2+(hash(i+s)-.5)*(bw-40)+4*Math.sin(t*1.4+i*2.1),y=ly+16+hash(i+s+5)*(bot-ly-38)+4*Math.cos(t*1.2+i);if(!i)K.push([x,y]);Lball(c,x,y,5.5,cl);c.strokeStyle='#ffffffcc';c.lineWidth=1;c.beginPath();c.arc(x,y,5.5,0,TAU);c.stroke()},ka=[],kb=[];
+  for(let i=0;i<Math.round(HA*80);i++)ion(i,0,'#ff6b6b',ka);for(let i=0;i<Math.round(A*80);i++)ion(i,70,'#4dabf7',kb);
+  // dropper adding strong acid (red) or base (blue), one drop falling
+  if(p.add){Ldropper(c,355,196,p.add>0?'#ff8787':'#74c0fc');const u=cycle(t*.8,1);c.save();c.fillStyle=p.add>0?'#ff8787':'#74c0fc';c.globalAlpha=1-u*.4;c.beginPath();c.arc(355,198+u*(ly-206),3,0,TAU);c.fill();c.restore()}
+  Lnote(c,'HA (acetic acid)',432,268,(ka[0]||[bx+bw/2,ly+40])[0],(ka[0]||[0,ly+40])[1],'#c92a2a');Lnote(c,'A⁻ (acetate)',432,330,(kb[0]||[bx+bw/2,ly+60])[0],(kb[0]||[0,ly+60])[1],'#1864ab');Lplaque(c,`pH = 4.76 + log(${f(A,3)}/${f(HA,3)}) = ${f(pH,2)}`,44,98,'left',14,'#1f3b57')},
  assumption:'1 L of solution; added acid or base reacts completely with the conjugate base or acid.'});
 
 add({...ch(6,'Equilibrium',PH),id:'chem-solubility-product',title:'Solubility product and common ion effect',
@@ -140,7 +187,15 @@ add({...ch(7,'Redox Reactions',IN),id:'chem-oxidation-number',title:'Finding oxi
  tryText:'Work out the oxidation number of Cr in K₂Cr₂O₇ before checking.',
  controls:[R('i','Compound',1,9,1,1)],
  metrics:p=>{const [cmp,el,v]=OXN[p.i-1];return[N('Compound',cmp),N('Element',el),N('Oxidation number',cmp==='Na₂S₂O₃'?'+2 (average of the two S)':Number.isInteger(v)?(v>0?'+':'')+v:'+8/3 (average)')]},
- draw:(c,p,t)=>{const cm=P3.cam,fl=P3.flat,s=P3.scene(c,{scale:48,cx:262,cy:292,pitch:fl?0:.1-cm.pitch,yaw:fl?0:-cm.yaw,boost:1});s.plate([0,0,0],[8,2],'#1a2a3a',0);bars(s,OXN.map(([cmp,el,v])=>[cmp,v+3]),p.i-1,'#b197fc',.3,v=>`ox. no. ${f(v-3,2)}`);s.seg([-3.6,3*.3,.5],[3.6,3*.3,.5],'#ffd43b',1.5,[4,4]);s.label([-3.75,3*.3,.5],'0','#ffd43b',12);s.render();tag(c,'bar height = oxidation number (dashed line = zero)',44,98,C.muted,13)},
+ draw:(c,p,t)=>{const z0=292,u=20,d=9,bw=34;Lstage(c);
+  // gridlines every unit, gold dashed zero line, glossy 3D bars (front, side, top faces)
+  for(let v=-3;v<=8;v++){const y=z0-v*u;Lln(c,52,y,654,y,v?'#ffffff14':'#ffd43b',v?1:1.5,v?[]:[5,4])}Lplaque(c,'0',44,z0,'center',11,'#7a5a00');
+  OXN.forEach(([cmp,el,v],i)=>{const x=75+i*64,on=i===p.i-1,col=on?'#ffd43b':'#b197fc',yt=Math.min(z0,z0-v*u),yb=Math.max(z0,z0-v*u),h=yb-yt;c.save();c.shadowColor='#0008';c.shadowBlur=8;c.shadowOffsetX=3;c.shadowOffsetY=4;
+   let g=c.createLinearGradient(x,0,x+bw,0);g.addColorStop(0,Lmix(col,'#ffffff',.5));g.addColorStop(.4,col);g.addColorStop(1,Lmix(col,'#000000',.35));c.fillStyle=g;c.fillRect(x,yt,bw,h);c.shadowColor='transparent';
+   c.fillStyle=Lmix(col,'#000000',.45);c.beginPath();c.moveTo(x+bw,yt);c.lineTo(x+bw+d,yt-d*.6);c.lineTo(x+bw+d,yb-d*.6);c.lineTo(x+bw,yb);c.fill();c.fillStyle=Lmix(col,'#ffffff',.55);c.beginPath();c.moveTo(x,yt);c.lineTo(x+d,yt-d*.6);c.lineTo(x+bw+d,yt-d*.6);c.lineTo(x+bw,yt);c.fill();c.restore();
+   c.save();c.font=(on?'700 13px':'600 12px')+' system-ui,sans-serif';c.textAlign='center';c.fillStyle=on?'#ffd43b':'#cfe6f5';c.fillText(cmp,x+bw/2,382);c.restore();
+   if(on){const px=clamp(x+bw/2,95,600);Lnote(c,`ox. no. ${f(v,2)}`,px,130,x+bw/2+d/2,yt-d*.3,'#1f3b57','center',13)}});
+  Lplaque(c,'bar height = oxidation number (dashed line = zero)',44,98,'left',13,'#1f3b57')},
  assumption:'Standard IUPAC rules for assigning oxidation numbers.'});
 
 /* 8 Organic basics */
@@ -167,10 +222,10 @@ add({...ch(8,'Organic Chemistry – Some Basic Principles and Techniques','ORGAN
  tryText:'Which isomer is a gas just above room temperature?',
  controls:[R('i','Isomer',1,3,1,1)],
  metrics:p=>[N('Isomer',PENT[p.i-1][0]),N('Formula','C₅H₁₂'),N('Boiling point',PENT[p.i-1][1],'°C',1)],
- draw:(c,p,t)=>{const s=P3.scene(c,{scale:70,cx:250,cy:245,yaw:.3+t*.25,pitch:.28}),m=pentMol(p.i);
-  m.hh.forEach(([a,b])=>PC.stick(s,m.pos[a],m.pos[b],1,{r:.045,ca:m.el[a],cb:m.el[b]}));m.cc.forEach(([a,b])=>PC.stick(s,m.pos[a],m.pos[b],1,{r:.075,ca:'C',cb:'C'}));
-  m.pos.forEach((q,i)=>atom(s,q,m.el[i],m.el[i]==='H'?.95:1.05));
-  s.callout(m.pos[m.lab],`${PENT[p.i-1][0]} — b.p. ${PENT[p.i-1][1]} °C`,'#ffd43b',60,-70);s.render();tag(c,'grey: carbon · white: hydrogen (C₅H₁₂)',44,98,C.muted,13)},
+ draw:(c,p,t)=>{const sc=Lscene(c,{cx:300,cy:262,k:70,yaw:.3+t*.25,pitch:.28}),m=pentMol(p.i),CL={C:'#6b7480',H:'#f1f3f5'};Lstage(c);
+  m.hh.forEach(([a,b])=>sc.stick(m.pos[a],m.pos[b],6,CL[m.el[a]],CL[m.el[b]]));m.cc.forEach(([a,b])=>sc.stick(m.pos[a],m.pos[b],10,CL.C,CL.C));
+  m.pos.forEach((q,i)=>sc.ball(q,m.el[i]==='H'?11:19.5,CL[m.el[i]]));sc.run();const l=sc.P(m.pos[m.lab]);
+  Lnote(c,`${PENT[p.i-1][0]} — b.p. ${PENT[p.i-1][1]} °C`,666,140,l[0],l[1],'#7a5a00','right');Lplaque(c,'grey: carbon · white: hydrogen (C₅H₁₂)',44,98,'left',13,'#1f3b57')},
  assumption:'Boiling points at 1 atm.'});
 
 /* 9 Hydrocarbons */

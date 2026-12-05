@@ -74,5 +74,8 @@ function heart(s,p,k=1,o={}){const ry=o.rotY||0,cy=Math.cos(ry),sy=Math.sin(ry),
   s.tube([A(-.18,.25,.38),A(-.12,.95,.4),A(.05,1.1,.25)],.15*k,db,{segs:12});for(const sg of[-1,1])s.tube([A(.05,1.1,.25),A(.55*sg+.05,1.12,.05)],.1*k,db,{segs:10});
   s.tube([A(-.68,1.55,-.05),A(-.62,.75,.02)],.14*k,db,{segs:10});s.tube([A(-.6,-.05,-.15),A(-.6,-.9,-.15)],.15*k,db,{segs:10});
   for(const y of[.48,.66])s.tube([A(1.0,y,-.3),A(.72,y,-.28)],.07*k,dk,{segs:8});return s}
-window.PhysicaBio={BC,hash,capsule,chromosome,helix,cell,leaf,petal,soil,critter,heart};
+// Soft studio backdrop for a 3D scene: a tinted glow behind the subject and a blurred contact shadow under it, so objects sit in a lit space instead of floating on the grid (cheap: two gradients per frame).
+function stage(c,x,y,rx,ry,col='#3b6a8f',shy=ry*.9){c.save();c.translate(x,y);c.scale(1,ry/rx);const g=c.createRadialGradient(0,0,rx*.1,0,0,rx);g.addColorStop(0,col+'55');g.addColorStop(.6,col+'1c');g.addColorStop(1,col+'00');c.fillStyle=g;c.beginPath();c.arc(0,0,rx,0,TAU);c.fill();c.restore();
+  c.save();c.translate(x,y+shy);c.scale(1,.16);const s=c.createRadialGradient(0,0,0,0,0,rx*.62);s.addColorStop(0,'#000a');s.addColorStop(1,'#0000');c.fillStyle=s;c.beginPath();c.arc(0,0,rx*.62,0,TAU);c.fill();c.restore()}
+window.PhysicaBio={stage,BC,hash,capsule,chromosome,helix,cell,leaf,petal,soil,critter,heart};
 })();

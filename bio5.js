@@ -14,7 +14,7 @@ const E={
  pose(c,x,y,s,d){c.save();c.translate(x,y);c.scale(s*(d||1),s)},
  legs(c,L,col,w){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();for(let i=0;i<L.length;i+=4){c.moveTo(L[i],L[i+1]);c.lineTo(L[i+2],L[i+3])}c.stroke()},
  panel(c,x,y,w,h,top,bot,gy){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,top);g.addColorStop(1,bot);c.save();c.beginPath();c.roundRect(x,y,w,h,10);c.fillStyle=g;c.fill();c.clip();if(gy!=null){c.fillStyle='#2f7d3a';c.fillRect(x,gy,w,y+h-gy);c.fillStyle='#3f9d4a';c.fillRect(x,gy,w,4)}c.restore();c.strokeStyle='#294358';c.lineWidth=1;c.beginPath();c.roundRect(x,y,w,h,10);c.stroke()},
- tree(c,x,y,s,col){col=col||'#2f9e44';c.fillStyle='#7a5230';c.fillRect(x-2.5*s,y-15*s,5*s,15*s);E.el(c,x,y-27*s,13*s,12*s,col);E.el(c,x-9*s,y-20*s,9*s,8*s,col);E.el(c,x+9*s,y-20*s,9*s,8*s,col);E.el(c,x-4*s,y-32*s,7*s,5*s,'rgba(255,255,255,.2)')},
+ tree(c,x,y,s,col){col=col||'#2f9e44';c.fillStyle='#7a5230';c.fillRect(x-2.5*s,y-15*s,5*s,15*s);E.el(c,x,y-27*s,13*s,12*s,col);E.el(c,x-9*s,y-20*s,9*s,8*s,col);E.el(c,x+9*s,y-20*s,9*s,8*s,col);E.el(c,x+3*s,y-21*s,11*s,6*s,'rgba(0,45,10,.24)');E.el(c,x-4*s,y-32*s,7*s,5*s,'rgba(255,255,255,.24)')},
  grass(c,x,y,s,col){c.strokeStyle=col||'#69db7c';c.lineWidth=2.2*s;c.lineCap='round';c.beginPath();for(let i=0;i<5;i++){const dx=(i-2)*3.4*s,h=[11,17,22,16,10][i]*s,b=(i-2)*2.2*s;c.moveTo(x+dx,y);c.quadraticCurveTo(x+dx,y-h*.6,x+dx+b,y-h)}c.stroke()},
  deer(c,x,y,s,d,col){col=col||'#c98d52';E.pose(c,x,y,s,d);E.legs(c,[-12,-17,-13,0,-8,-17,-8,0,10,-17,11,0,14,-17,15,0],'#7d4f27',2.6);E.el(c,0,-21,18,8,col);E.el(c,0,-17,14,4,'#f0d9b5');c.fillStyle=col;c.beginPath();c.moveTo(11,-24);c.lineTo(19,-40);c.lineTo(25,-37);c.lineTo(19,-19);c.fill();E.el(c,26,-38,7,3.8,col,.45);E.el(c,32,-35.5,2,1.6,'#3a2a1c');E.el(c,21,-42,2.2,4,col,-.5);E.el(c,-18,-24,3,4.5,'#fff',.5);c.strokeStyle='#8a6a3a';c.lineWidth=1.6;c.beginPath();c.moveTo(24,-42);c.lineTo(22,-54);c.moveTo(23,-48);c.lineTo(28,-52);c.moveTo(22,-54);c.lineTo(18,-57);c.moveTo(26,-42);c.lineTo(31,-53);c.stroke();E.el(c,28,-38,.9,.9,'#1b1b1b');c.restore()},
  wolf(c,x,y,s,d,col){col=col||'#8f9aa6';E.pose(c,x,y,s,d);E.legs(c,[-12,-15,-13,0,-7,-15,-7,0,9,-15,10,0,14,-15,15,0],'#5f6a75',2.8);c.strokeStyle=col;c.lineWidth=7;c.beginPath();c.moveTo(-15,-20);c.quadraticCurveTo(-27,-19,-29,-8);c.stroke();E.el(c,0,-19,18,7.5,col);E.el(c,2,-15.5,13,3.5,'#d5dbe0');c.fillStyle=col;c.beginPath();c.moveTo(11,-23);c.lineTo(19,-31);c.lineTo(22,-20);c.fill();c.beginPath();c.moveTo(16,-33);c.lineTo(34,-27);c.lineTo(35,-23);c.lineTo(24,-19);c.lineTo(16,-23);c.fill();c.beginPath();c.moveTo(17,-33);c.lineTo(18,-41);c.lineTo(23,-32);c.moveTo(22,-33);c.lineTo(26,-40);c.lineTo(27,-30);c.fill();E.el(c,35,-25.5,1.8,1.5,'#1b1b1b');E.el(c,25,-28,1.3,1.1,'#f2d34f');c.restore()},
@@ -31,6 +31,17 @@ const E={
  cx(x,w,xmin,xmax,v){return x+8+(v-xmin)/(xmax-xmin)*(w-16)},
  cy(y,h,lo,hi,v){return y+h-8-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(h-30)}
 };
+// Lightens (k>0) or darkens (k<0) a #rrggbb colour by the fraction k, so shaded fills come from one base colour.
+const tone=(h,k)=>{const n=parseInt(h.slice(1),16),m=k<0?0:255,a=Math.abs(k);return'rgb('+[16,8,0].map(q=>Math.round(((n>>q)&255)*(1-a)+m*a)).join()+')'};
+// Horizontal "cylinder" gradient (dark edges, light core) for bars, so flat blocks read as solid objects.
+const cyl=(c,x,w,col)=>{const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,tone(col,-.3));g.addColorStop(.35,tone(col,.28));g.addColorStop(1,tone(col,-.35));return g};
+// Painted outdoor panel for the ecosystem sims: sky with a sun glow at (sx,sy) and drifting clouds (t), far hills, then meadow (or layered soil when soil is set) from y=gy. Clipped to its own rounded box; callers draw on top.
+const land=(c,x,y,w,h,gy,t,soil,sx,sy)=>{c.save();c.shadowColor='#0007';c.shadowBlur=12;c.shadowOffsetY=4;c.fillStyle='#0b1622';c.beginPath();c.roundRect(x,y,w,h,10);c.fill();c.shadowColor='transparent';c.clip();
+  let g=c.createLinearGradient(0,y,0,gy);g.addColorStop(0,'#1b4a74');g.addColorStop(.7,'#5a9ab6');g.addColorStop(1,'#a5d2d6');c.fillStyle=g;c.fillRect(x,y,w,gy-y);
+  g=c.createRadialGradient(sx,sy,0,sx,sy,150);g.addColorStop(0,'#ffe9a8aa');g.addColorStop(1,'#ffe9a800');c.fillStyle=g;c.fillRect(x,y,w,gy-y);
+  c.fillStyle='rgba(255,255,255,.13)';for(let i=0;i<2;i++){const cx=x+((i*210+t*6)%(w+120))-60,cy=y+40+i*30;for(const [dx,r] of [[0,18],[22,24],[46,17]]){c.beginPath();c.ellipse(cx+dx,cy,r*1.5,r*.55,0,0,TAU);c.fill()}}
+  c.fillStyle='#3a7a52';c.beginPath();c.moveTo(x,gy);c.bezierCurveTo(x+w*.25,gy-46,x+w*.5,gy-8,x+w,gy-34);c.lineTo(x+w,gy);c.fill();
+  g=c.createLinearGradient(0,gy,0,y+h);if(soil){g.addColorStop(0,'#7a5636');g.addColorStop(1,'#432a19')}else{g.addColorStop(0,'#58a64f');g.addColorStop(1,'#2a6633')}c.fillStyle=g;c.fillRect(x,gy,w,y+h-gy);c.fillStyle='#4aa04a';c.fillRect(x,gy,w,4);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x,gy,w,1.5);c.restore();c.strokeStyle='#294358';c.lineWidth=1;c.beginPath();c.roundRect(x,y,w,h,10);c.stroke()};
 function antibody(s,p,k,col='#74c0fc',rot=0){const A=(x,y)=>V.add(p,[(x*Math.cos(rot)-y*Math.sin(rot))*k,(x*Math.sin(rot)+y*Math.cos(rot))*k,0]);s.tube([A(0,-.6),A(0,0)],.06*k,col,{segs:6});for(const sg of[-1,1]){s.tube([A(0,0),A(sg*.45,.5)],.06*k,col,{segs:6});s.tube([A(sg*.12,.05),A(sg*.55,.45)],.04*k,'#ffd43b',{segs:6})}}
 
 /* ---------- Chapter 7: Human Health and Disease ---------- */
@@ -395,14 +406,14 @@ add({...ch(12,'Ecosystem',U10),id:'bio-energy-pyramid',title:'Pyramid of energy 
  tryText:'With 10% efficiency, how much of the producers’ energy reaches the fourth level?',
  controls:[R('E','Energy fixed by producers',1000,100000,1000,10000,'kJ'),R('eff','Transfer efficiency',5,20,1,10,'%'),R('levels','Trophic levels',2,5,1,4)],
  metrics:p=>Array.from({length:p.levels},(_,i)=>N(['Producers','Primary consumers','Secondary consumers','Tertiary consumers','Top carnivores'][i],p.E*(p.eff/100)**i,'kJ',1)),
- draw:(c,p,t)=>{const L=p.levels,RH=Math.min(80,282/L),BH=RH-16,CX=300,YB=396,cols=['#40c057','#fab005','#fd7e14','#e03131','#ae3ec9'],NM=['Producers','Primary consumers','Secondary consumers','Tertiary consumers','Top carnivores'],IC=[(x,y)=>E.grass(c,x,y+14,1.3,'#8ce99a'),(x,y)=>E.hopper(c,x+1,y+14,1.35,1),(x,y)=>E.frog(c,x,y+12,1.7,1),(x,y)=>E.snake(c,x,y+14,.85,1),(x,y)=>E.hawk(c,x,y+16,.7,1)];
+ draw:(c,p,t)=>{land(c,28,84,634,330,392,t,0,560,130);const L=p.levels,RH=Math.min(80,282/L),BH=RH-16,CX=300,YB=396,cols=['#40c057','#fab005','#fd7e14','#e03131','#ae3ec9'],NM=['Producers','Primary consumers','Secondary consumers','Tertiary consumers','Top carnivores'],IC=[(x,y)=>E.grass(c,x,y+14,1.3,'#8ce99a'),(x,y)=>E.hopper(c,x+1,y+14,1.35,1),(x,y)=>E.frog(c,x,y+12,1.7,1),(x,y)=>E.snake(c,x,y+14,.85,1),(x,y)=>E.hawk(c,x,y+16,.7,1)];
   tag(c,'lost as heat at each level',600,108,'#ff8787',12,'center');
   for(let i=0;i<L;i++){const e=p.E*(p.eff/100)**i,w=Math.max(10,Math.sqrt(e/p.E)*290),yt=YB-(i+1)*RH+8,cy=yt+BH/2;
-   c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.arc(66,cy,25,0,TAU);c.fill();IC[i](66,cy);
-   c.fillStyle=cols[i];c.beginPath();c.roundRect(CX-w/2,yt,w,BH,Math.min(6,w/2));c.fill();c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.roundRect(CX-w/2,yt,w,BH*.35,Math.min(6,w/2));c.fill();
+   c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.arc(66,cy,25,0,TAU);c.fill();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.2;c.stroke();IC[i](66,cy);
+   c.save();c.shadowColor='#0008';c.shadowBlur=10;c.shadowOffsetX=3;c.shadowOffsetY=5;c.fillStyle=cyl(c,CX-w/2,w,cols[i]);c.beginPath();c.roundRect(CX-w/2,yt,w,BH,Math.min(6,w/2));c.fill();c.restore();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.roundRect(CX-w/2,yt,w,BH*.35,Math.min(6,w/2));c.fill();
    const lx=Math.max(CX+w/2+10,CX+30);tag(c,NM[i],lx,cy-8,'#e9f6ff',12);tag(c,f(e,1)+' kJ',lx,cy+8,cols[i],13);
    E.arrow(c,568,cy,650,cy,'#ff6b6b',2+4*(1-p.eff/100)*(i<L?1:0));
-   if(i<L-1)E.arrow(c,CX,yt-1,CX,yt-15,'#ffd43b',2.5)}
+   if(i<L-1){E.arrow(c,CX,yt-1,CX,yt-15,'#ffd43b',2.5);E.el(c,CX,yt-3-((t*16+i*5)%12),2.2,2.2,'#fff3bf')}}
   for(let i=0;i<L-1;i++){const yt=YB-(i+1)*RH+8;tag(c,'×'+p.eff+'%',CX+8,yt-8,'#ffd43b',11)}
   tag(c,'bar width ∝ √energy · gold arrows: energy passed up',44,108,C.muted,11)},
  assumption:'Lindeman’s 10% rule as a default; real efficiencies vary (≈ 5–20%). Box area ∝ energy.'});
@@ -415,12 +426,12 @@ add({...ch(12,'Ecosystem',U10),id:'bio-productivity',title:'Gross and net primar
  controls:[R('gpp','Gross primary productivity',500,5000,50,2000,'g/m²/yr'),R('rr','Respiration losses',20,80,1,45,'%')],
  metrics:p=>{const npp=p.gpp*(1-p.rr/100);return[N('NPP',npp,'g/m²/yr',0),N('Respiration losses',p.gpp-npp,'g/m²/yr',0),N('Biosphere NPP','≈ 170 billion tons/yr (dry weight)'),N('Oceans','≈ 55 billion tons/yr')]},
  draw:(c,p,t)=>{const npp=p.gpp*(1-p.rr/100),R=p.gpp-npp,fr=p.rr/100,BX=470,BW=60,BT=124,BH=252,hn=BH*(1-fr),GY=334;
-  E.panel(c,44,96,334,310,'#1e5278','#2a6e8f',GY);E.el(c,100,148,22,22,'#ffd43b');c.strokeStyle='#ffd43b';c.lineWidth=2.5;c.lineCap='round';c.beginPath();for(let i=0;i<12;i++){const a=i*TAU/12+t*.15;c.moveTo(100+Math.cos(a)*29,148+Math.sin(a)*29);c.lineTo(100+Math.cos(a)*38,148+Math.sin(a)*38)}c.stroke();
-  for(let i=0;i<9;i++)E.grass(c,66+i*35,GY+4+(i%2)*10,.9,'#69db7c');for(let i=0;i<3;i++)E.tree(c,150+i*66,GY+2,1.7,i===1?'#2b8a3e':'#37a14a');
+  land(c,44,96,334,310,GY,t,0,100,148);E.el(c,100,148,22,22,'#ffd43b');c.strokeStyle='#ffd43b';c.lineWidth=2.5;c.lineCap='round';c.beginPath();for(let i=0;i<12;i++){const a=i*TAU/12+t*.15;c.moveTo(100+Math.cos(a)*29,148+Math.sin(a)*29);c.lineTo(100+Math.cos(a)*38,148+Math.sin(a)*38)}c.stroke();
+  for(let i=0;i<3;i++)E.el(c,150+i*66,GY+3,24,4,'rgba(0,0,0,.28)');E.el(c,334,GY+3,24,3.6,'rgba(0,0,0,.28)');for(let i=0;i<9;i++)E.grass(c,66+i*35,GY+4+(i%2)*10,.9,'#69db7c');for(let i=0;i<3;i++)E.tree(c,150+i*66,GY+2,1.7,i===1?'#2b8a3e':'#37a14a');
   c.setLineDash([5,5]);for(let i=0;i<3;i++)E.arrow(c,128+i*10,184+i*3,158+i*62,250,'rgba(255,212,59,.75)',2);c.setLineDash([]);
   E.arrow(c,262,220,340,126,'#ff6b6b',2+9*fr);E.arrow(c,286,296,324,304,'#69db7c',2+8*(1-fr));E.deer(c,334,GY+2,1.0,-1);
   tag(c,'sunlight',50,190,'#ffd43b',12);tag(c,'R: respiration',284,118,'#ff8787',12);tag(c,'NPP: food for consumers',58,392,'#8ce99a',12);tag(c,'producers (plants)',58,372,'#e9f6ff',12);tag(c,'herbivore',316,372,'#e9f6ff',11);
-  c.fillStyle='#ff6b6b';c.beginPath();c.roundRect(BX,BT,BW,BH-hn,[6,6,0,0]);c.fill();c.fillStyle='#51cf66';c.beginPath();c.roundRect(BX,BT+BH-hn,BW,hn,[0,0,6,6]);c.fill();c.strokeStyle='#0b2030';c.lineWidth=2;c.beginPath();c.moveTo(BX,BT+BH-hn);c.lineTo(BX+BW,BT+BH-hn);c.stroke();
+  c.save();c.shadowColor='#0007';c.shadowBlur=10;c.shadowOffsetX=3;c.shadowOffsetY=4;c.fillStyle=cyl(c,BX,BW,'#ff6b6b');c.beginPath();c.roundRect(BX,BT,BW,BH-hn,[6,6,0,0]);c.fill();c.fillStyle=cyl(c,BX,BW,'#51cf66');c.beginPath();c.roundRect(BX,BT+BH-hn,BW,hn,[0,0,6,6]);c.fill();c.restore();c.strokeStyle='#0b2030';c.lineWidth=2;c.beginPath();c.moveTo(BX,BT+BH-hn);c.lineTo(BX+BW,BT+BH-hn);c.stroke();
   c.strokeStyle='#ffd43b';c.lineWidth=2;c.beginPath();c.moveTo(BX-8,BT);c.lineTo(BX-14,BT);c.lineTo(BX-14,BT+BH);c.lineTo(BX-8,BT+BH);c.stroke();tag(c,'GPP',BX-20,BT+BH/2-8,'#ffd43b',14,'right');tag(c,f(p.gpp,0),BX-20,BT+BH/2+9,'#ffd43b',13,'right');
   tag(c,'R  '+f(R,0),BX+BW+10,BT+(BH-hn)/2,'#ff8787',14);tag(c,'NPP  '+f(npp,0),BX+BW+10,BT+BH-hn/2,'#8ce99a',14);tag(c,'g/m²/yr',BX+BW/2,BT-12,C.muted,11,'center');tag(c,'NPP = GPP − R',BX+BW/2,BT+BH+16,'#e9f6ff',13,'center')},
  assumption:'Single plant community; values per unit area per year.'});
@@ -433,15 +444,14 @@ add({...ch(12,'Ecosystem',U10),id:'bio-decomposition',title:'Decomposition of de
  controls:[R('T','Temperature',0,40,1,25,'°C'),R('moist','Moisture',0,100,1,60,'%'),R('lig','Lignin / chitin content',0,60,1,20,'%'),R('m','Time',0,24,1,6,'months')],
  metrics:p=>{const k=decK(p),rem=Math.exp(-k*p.m);return[N('Litter remaining',rem*100,'%',0),N('Decay rate',k,'per month',2),N('Main step now',p.m<2?'Fragmentation by detritivores':p.m<6?'Catabolism by bacteria and fungi':'Humification and mineralisation'),N('Product','Humus — dark, amorphous, slow to decay')]},
  draw:(c,p,t)=>{const k=decK(p),rem=Math.exp(-k*p.m),GY=206,hh=8+44*(1-rem),n=Math.round(30*rem),cur=p.m<2?[0]:p.m<6?[2]:[3,4];
-  c.save();c.beginPath();c.roundRect(44,96,290,310,10);c.clip();const g=c.createLinearGradient(0,96,0,GY);g.addColorStop(0,'#22567a');g.addColorStop(1,'#4a8db5');c.fillStyle=g;c.fillRect(44,96,290,GY-96);
-  c.fillStyle='#6b4a2f';c.fillRect(44,GY,290,190);c.fillStyle='#3a2217';c.fillRect(44,GY,290,hh);
+  land(c,44,96,290,310,GY,t,1,250,140);c.save();c.beginPath();c.roundRect(44,96,290,310,10);c.clip();const g=c.createLinearGradient(0,GY,0,GY+hh);g.addColorStop(0,'#2a1810');g.addColorStop(1,'#4a2f1c');c.fillStyle=g;c.fillRect(44,GY,290,hh);
   c.fillStyle='rgba(255,255,255,.1)';for(let i=0;i<26;i++)E.el(c,52+hash(i+70)*274,GY+hh+8+hash(i+90)*(180-hh),2.4,1.6,'#a68a64');
   c.fillStyle='#d9c9a8';for(let i=0;i<Math.round((1-rem)*18);i++)E.el(c,52+hash(i+40)*274,GY+4+hash(i+55)*(hh-6),1.8,1.8,'#d9c9a8');
-  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;c.beginPath();for(let i=0;i<7;i++){const x=70+i*38,y=GY+hh+30+(i%3)*28;c.moveTo(x,y);c.bezierCurveTo(x+14,y-12,x+22,y+12,x+36,y-4)}c.stroke();
+  c.strokeStyle='rgba(255,255,255,'+(.45+.15*Math.sin(t*1.5))+')';c.lineWidth=1;c.beginPath();for(let i=0;i<7;i++){const x=70+i*38,y=GY+hh+30+(i%3)*28;c.moveTo(x,y);c.bezierCurveTo(x+14,y-12,x+22,y+12,x+36,y-4)}c.stroke();
   c.fillStyle='#ffe066';for(let i=0;i<10;i++)c.fillRect(60+hash(i+5)*260,GY+hh+10+hash(i+9)*(120-hh),3,2);
   c.restore();
-  E.tree(c,90,GY+1,2.7,'#37a14a');const wx=200+34*Math.sin(t*.3);c.strokeStyle='#e599a8';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(wx-40,GY+hh+22);for(let i=1;i<=16;i++){const q=i/16;c.lineTo(wx-40+q*80,GY+hh+22+5*Math.sin(q*9+t*3))}c.stroke();E.el(c,wx+40,GY+hh+22+5*Math.sin(9+t*3),4,3.4,'#f1b0bd');
-  for(let i=0;i<n;i++){const a=hash(i)*3-1.5,x=124+hash(i+3)*196,s=.5+rem*.5,y=GY-3-(hash(i+6)<.5?0:5);E.el(c,x,y,13*s,4.6*s,LC[i%3],a*.35)}
+  E.tree(c,90,GY+1,2.7,'#37a14a');const wx=200+34*Math.sin(t*.3);c.strokeStyle='#e599a8';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(wx-40,GY+hh+22);for(let i=1;i<=16;i++){const q=i/16;c.lineTo(wx-40+q*80,GY+hh+22+5*Math.sin(q*9+t*3))}c.stroke();c.strokeStyle='#f4c2cc';c.lineWidth=2.4;c.stroke();E.el(c,wx+40,GY+hh+22+5*Math.sin(9+t*3),4,3.4,'#f1b0bd');
+  for(let i=0;i<n;i++){const a=hash(i)*3-1.5,x=124+hash(i+3)*196,s=.5+rem*.5,y=GY-3-(hash(i+6)<.5?0:5);E.el(c,x,y,13*s,4.6*s,LC[i%3],a*.35);c.strokeStyle='rgba(50,25,8,.55)';c.lineWidth=.8;c.beginPath();c.moveTo(x-12*s*Math.cos(a*.35),y-12*s*Math.sin(a*.35));c.lineTo(x+12*s*Math.cos(a*.35),y+12*s*Math.sin(a*.35));c.stroke()}
   if(rem>.4)E.el(c,150+20*Math.sin(t*.6),120+((t*14)%100),5,2.6,'#cd853f',t);
   c.strokeStyle='rgba(233,246,255,.6)';c.lineWidth=1;const lb=(x0,y0,x1,y1,s,al)=>{c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();tag(c,s,x1+(al==='right'?-3:3),y1,'#e9f6ff',11,al||'left')};
   lb(260,GY-4,284,150,'detritus (litter)','right');lb(wx,GY+hh+22,wx,GY+hh+54,'earthworm (detritivore)','center');if(rem<.97)lb(250,GY+hh/2,284,GY+hh+110,'humus + minerals','right');lb(100,GY+hh+34,100,GY+hh+84,'fungal hyphae, bacteria','left');

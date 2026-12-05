@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const {R,S,N,f,clamp,rad,deg,cycle,tag,chart,pack,PI,TAU,C}=window.PhysicaLab;
-const P3=window.Physica3D,V=P3.vec,{BC,hash,critter,leaf,cell,capsule}=window.PhysicaBio,{add,done}=pack();
+const P3=window.Physica3D,V=P3.vec,{stage,BC,hash,critter,leaf,cell,capsule}=window.PhysicaBio,{add,done}=pack();
 const U1='DIVERSITY IN THE LIVING WORLD',U2='STRUCTURAL ORGANISATION IN PLANTS AND ANIMALS';
 const ch=(no,chapter,group)=>({grade:11,chapterNo:no,chapter,group});
 const lines=(c,rows,x=44,y=98)=>rows.forEach((r,i)=>tag(c,r[0],x,y+i*21,r[1]||C.white,r[2]||13));
@@ -57,7 +57,7 @@ add({...ch(2,'Biological Classification',U1),id:'bio-bacterial-growth',title:'Ba
  tryText:'Set g = 20 min (E. coli in rich medium). How many cells after 4 hours from one cell?',
  controls:[S('shape','Shape','bacillus',[['coccus','Coccus (spherical)'],['bacillus','Bacillus (rod)'],['vibrio','Vibrio (comma)'],['spirillum','Spirillum (spiral)']]),R('g','Generation time g',10,120,5,20,'min'),R('h','Time elapsed',0,8,.1,2,'h',1),R('N0','Starting cells N₀',1,100,1,1)],
  metrics:p=>{const n=p.h*60/p.g,Nn=p.N0*2**n;return[N('Generations',n,'',2),N('Population',Nn,'cells',3),N('Doubling time',p.g,'min',0)]},
- draw:(c,p,t)=>{const s=P3.scene(c,{scale:56}),n=p.h*60/p.g,Nn=p.N0*2**n,cnt=Math.min(60,Math.max(1,Math.round(Nn))),split=cycle(t*.5,1);
+ draw:(c,p,t)=>{stage(c,348,262,270,150,'#8bd17c');const s=P3.scene(c,{scale:56}),n=p.h*60/p.g,Nn=p.N0*2**n,cnt=Math.min(60,Math.max(1,Math.round(Nn))),split=cycle(t*.5,1);
   for(let i=0;i<cnt;i++){const y=1-2*(i+.5)/cnt,r=Math.sqrt(1-y*y),a=i*2.4,R0=.35*Math.cbrt(cnt),q=[R0*r*Math.cos(a),R0*y,R0*r*Math.sin(a)],rot=hash(i)*PI;shapeCell(s,p.shape,q,rot,i===0?split:0,t)}s.render();
   tag(c,cnt<Nn?`Showing 60 of ${f(Nn,0)} cells`:`${f(Nn,0)} cells`,44,98,C.gold,14)},
  assumption:'Exponential phase only (unlimited nutrients and space); generation times vary with species and conditions.'});
@@ -396,7 +396,7 @@ add({...ch(6,'Anatomy of Flowering Plants',U2),id:'bio-stomata',title:'Stomata: 
  tryText:'Compare the bean-shaped dicot guard cells with the dumb-bell shaped grass guard cells.',
  controls:[S('type','Guard cells','bean',[['bean','Bean-shaped (dicot)'],['dumb','Dumb-bell shaped (grasses)']]),R('turgor','Guard-cell turgor',0,100,1,70,'%')],
  metrics:p=>{const open=p.turgor/100;return[N('Pore state',open>.25?'Open':'Closed'),N('Relative aperture',open*100,'%',0),N('Water vapour loss (transpiration)',open>.25?'Possible':'Minimal'),N('Guard-cell type',p.type==='bean'?'Bean-shaped, with chloroplasts':'Dumb-bell shaped (grasses)')]},
- draw:(c,p,t)=>{const s=P3.scene(c,{scale:52,pitch:-1.2,yaw:.4,cy:250,cx:320}),o=p.turgor/100,gap=.04+.32*o,bean=p.type==='bean',fl=P3.flat,A=leafModel(s,o,gap,bean,fl),Z=A.ZF,F=fl?[4.15,-.1,-.88]:A.F,k=.62,GP=fl?[F[0]+.2,F[1]+gap*k+(bean?.35:.1),F[2]]:bean?[F[0]+.2,F[1],F[2]-(gap*k+.35)]:[F[0]+.2,F[1],F[2]-(gap*k+.1)],SP=fl?[F[0],F[1]+gap*k+.55*k,F[2]]:[F[0],F[1],F[2]-(gap*k+.55*k)],EP=fl?[3.3,.7,-.88]:[-2.7,-1,-.9];
+ draw:(c,p,t)=>{stage(c,320,262,270,150,'#4fb06b');const s=P3.scene(c,{scale:52,pitch:-1.2,yaw:.4,cy:250,cx:320}),o=p.turgor/100,gap=.04+.32*o,bean=p.type==='bean',fl=P3.flat,A=leafModel(s,o,gap,bean,fl),Z=A.ZF,F=fl?[4.15,-.1,-.88]:A.F,k=.62,GP=fl?[F[0]+.2,F[1]+gap*k+(bean?.35:.1),F[2]]:bean?[F[0]+.2,F[1],F[2]-(gap*k+.35)]:[F[0]+.2,F[1],F[2]-(gap*k+.1)],SP=fl?[F[0],F[1]+gap*k+.55*k,F[2]]:[F[0],F[1],F[2]-(gap*k+.55*k)],EP=fl?[3.3,.7,-.88]:[-2.7,-1,-.9];
   const LB=(q,tx,col,dx,dy)=>s.callout(q,tx,col,dx,dy);
   LB(GP,p.type==='bean'?'guard cell (bean-shaped)':'guard cell (dumb-bell shaped)','#8ce99a',-40,60);LB(F,o>.04?'stomatal pore':'pore closed','#e9f6ff',60,70);LB(EP,'epidermal cells','#96f2d7',-20,50);LB([-2.18,.27,Z-.02],'chloroplasts','#8ce99a',-60,-50);
   if(p.type==='dumb')LB(SP,'subsidiary cell','#b2f2bb',-80,70);

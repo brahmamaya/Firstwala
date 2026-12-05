@@ -12,6 +12,45 @@ const orbs=(s,n,box,col,r=.09,seed=0,t=0)=>{for(let i=0;i<n;i++)s.ball([box[0]+(
 // point at fraction u (0..1) along a polyline
 const along=(pts,u)=>{let L=0;const ls=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]);ls.push(l);L+=l}let d=u*L;for(let i=0;i<ls.length;i++){if(d<=ls[i]||i===ls.length-1){const k=Math.min(1,d/ls[i]),a=pts[i],b=pts[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}d-=ls[i]}};
 /* ---------- 1 Solutions ---------- */
+// 2D drawing helpers (copied from class10-new.js; packs are separate files): colour mix, line, ball, caption plaque with leader, dark stage
+const Lmix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*clamp(k,0,1)).toString(16).padStart(2,'0')).join('')};
+function Lln(c,x1,y1,x2,y2,col,w=2,dash=[]){c.save();c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function Lball(c,x,y,r,col){c.save();const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,Lmix(col,'#ffffff',.7));g.addColorStop(.5,col);g.addColorStop(1,Lmix(col,'#000000',.45));c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.restore()}
+function Lplaque(c,s,x,y,al='left',size=13,ink='#1f3b57'){c.save();c.font='700 '+size+'px system-ui,sans-serif';const tw=c.measureText(s).width,bx=al==='center'?x-tw/2:al==='right'?x-tw:x;c.fillStyle='#fffffff0';c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;c.beginPath();c.roundRect(bx-7,y-size/2-5,tw+14,size+10,6);c.fill();c.shadowColor='transparent';c.fillStyle=ink;c.textBaseline='middle';c.fillText(s,bx,y+1);c.restore()}
+// a caption plaque; with a target (tx, ty) a thin white leader with a dot joins it to the labelled thing
+function Lnote(c,s,x,y,tx,ty,ink='#1f3b57',al='left',size=13){if(tx!=null){c.save();c.font='700 '+size+'px system-ui,sans-serif';const tw=c.measureText(s).width,bx=al==='center'?x-tw/2:al==='right'?x-tw:x,ox=al==='center'?x:tx<bx+tw/2?bx-7:bx+tw+7,oy=al==='center'?y+size/2+5:y;c.restore();Lln(c,ox,oy,tx,ty,'#0008',3);Lln(c,ox,oy,tx,ty,'#fff',1.3);c.save();c.fillStyle='#fff';c.strokeStyle='#0008';c.beginPath();c.arc(tx,ty,3,0,TAU);c.fill();c.stroke();c.restore()}Lplaque(c,s,x,y,al,size,ink)}
+function Lstage(c){c.save();const g=c.createRadialGradient(345,230,40,345,250,380);g.addColorStop(0,'#1f4560');g.addColorStop(1,'#0a1b2a');c.fillStyle=g;c.fillRect(20,12,650,480);c.restore()}
+// wooden lab table top (gradient + grain) over the stage area; shared by the circuit and chemistry sims
+function Lbench(c,y0=12,y1=492,a='#7a5434',b='#5b3c22'){c.save();const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(20,y0,650,y1-y0);c.globalAlpha=.08;c.strokeStyle='#000';for(let y=y0+8;y<y1;y+=7){c.beginPath();c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1);c.stroke()}c.restore()}
+// a metal bar: light-to-dark gradient across its thickness (vert = across x)
+function Lbar(c,x,y,w,h,col,vert=true){const g=vert?c.createLinearGradient(x,0,x+w,0):c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,Lmix(col,'#ffffff',.45));g.addColorStop(.45,col);g.addColorStop(1,Lmix(col,'#000000',.45));c.save();c.fillStyle=g;c.fillRect(x,y,w,h);c.restore()}
+// an insulated cable along a path of points: dark outline, coloured insulation, one highlight
+function Lcable(c,pts,col,w=6){c.save();c.lineCap='round';c.lineJoin='round';for(const [lw,s] of [[w+2,'#000a'],[w,col],[w*.3,'#ffffff55']]){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=lw;c.strokeStyle=s;c.stroke()}c.restore()}
+// a glass beaker: faint tinted glass, liquid with a meniscus, rim and highlights; returns the liquid surface y
+function Lbeaker(c,x,y,w,h,liquid,level=.7){const ly=y+h*(1-level),L=liquid.slice(0,7),cr=8;c.save();
+  const body=()=>{c.beginPath();c.moveTo(x,y);c.lineTo(x,y+h-cr);c.quadraticCurveTo(x,y+h,x+cr,y+h);c.lineTo(x+w-cr,y+h);c.quadraticCurveTo(x+w,y+h,x+w,y+h-cr);c.lineTo(x+w,y)};
+  c.shadowColor='#0005';c.shadowBlur=12;c.shadowOffsetX=4;c.shadowOffsetY=6;body();c.fillStyle='#e8f6f822';c.fill();c.shadowColor='transparent';
+  c.save();body();c.clip();const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,Lmix(L,'#000000',.3)+'dd');g.addColorStop(.35,L+'cc');g.addColorStop(1,Lmix(L,'#000000',.2)+'dd');c.fillStyle=g;c.fillRect(x,ly,w,y+h-ly);
+  c.fillStyle=Lmix(L,'#ffffff',.35)+'cc';c.beginPath();c.ellipse(x+w/2,ly,w/2,4,0,0,TAU);c.fill();c.restore();
+  c.strokeStyle='#d6eef0cc';c.lineWidth=2.5;body();c.stroke();c.beginPath();c.ellipse(x+w/2,y,w/2,4.5,0,0,TAU);c.strokeStyle='#e9f8fbaa';c.lineWidth=2;c.stroke();
+  c.globalAlpha=.4;c.fillStyle='#fff';c.fillRect(x+8,y+14,4,h-34);c.globalAlpha=.7;c.fillRect(x+w-12,y+20,2,h*.35);c.restore();return ly}
+// rising bubbles (rate = how fast) between top and bot, spread over width w from x
+function Lbubbles(c,x,top,bot,w,t,n,rate){c.save();c.strokeStyle='#ffffffcc';c.fillStyle='#ffffff40';c.lineWidth=1;for(let i=0;i<n;i++){const u=cycle(t*rate+i*.37,1),bx=x+((i*53)%100)/100*w+Math.sin(t*3+i)*2,by=bot-u*(bot-top);c.beginPath();c.arc(bx,by,1.8+i%3,0,TAU);c.fill();c.stroke()}c.restore()}
+// the point a fraction u (0-1) along a 2D polyline
+function Lalong(pts,u){const ls=pts.slice(1).map((q,i)=>Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]));let d=u*ls.reduce((a,b)=>a+b,0);for(let i=0;i<ls.length;i++){if(d<=ls[i]||i===ls.length-1){const q=ls[i]?Math.min(1,d/ls[i]):0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*q,pts[i][1]+(pts[i+1][1]-pts[i][1])*q]}d-=ls[i]}}
+// 2D stand-in for a 3D scene: rotates points (yaw about y, pitch about x), queues shaded balls, cylinder sticks, orbital lobes and dashed lines with their depth, then paints back to front
+function Lscene(c,{cx,cy,k,yaw=0,pitch=.3}){const cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch),q=[],add=(z,fn)=>q.push([z,fn]);
+  const P=v=>{const z0=-v[0]*sY+v[2]*cY;return[cx+(v[0]*cY+v[2]*sY)*k,cy-(v[1]*cP-z0*sP)*k,v[1]*sP+z0*cP]};
+  const drop=(x,y,ang,L,w,col,al,back)=>{const h=Math.round(al*255).toString(16).padStart(2,'0');c.save();c.translate(x,y);c.rotate(ang);const g=c.createRadialGradient(L*.55,-w*.35,w*.1,L*.55,0,L*.7);g.addColorStop(0,Lmix(col,'#ffffff',.6)+h);g.addColorStop(1,col+h);c.fillStyle=g;c.strokeStyle=Lmix(col,'#ffffff',.5)+'cc';c.lineWidth=1.2;
+    c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*.2,-w,L*.95,-w*1.15,L,0);c.bezierCurveTo(L*.95,w*1.15,L*.2,w,0,0);c.fill();c.stroke();
+    if(back){c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-L*.08,-w*.5,-L*.2,-w*.4,-L*.22,0);c.bezierCurveTo(-L*.2,w*.4,-L*.08,w*.5,0,0);c.fillStyle=col+Math.round(al*150).toString(16).padStart(2,'0');c.fill()}c.restore()};
+  return{P,
+  ball(v,r,col){const [x,y,z]=P(v);add(z,()=>Lball(c,x,y,r*(1+.05*z),col))},
+  stick(a,b,w,ca,cb,order=1){const A=P(a),B=P(b),L=Math.hypot(B[0]-A[0],B[1]-A[1])||1,ang=Math.atan2(B[1]-A[1],B[0]-A[0]),ww=order>1?w*.62:w;add((A[2]+B[2])/2-.01,()=>{c.save();c.translate(A[0],A[1]);c.rotate(ang);for(let o=0;o<order;o++){const off=(o-(order-1)/2)*w*.9;for(const [x0,x1,col] of [[0,L/2,ca],[L/2,L,cb]]){const g=c.createLinearGradient(0,off-ww/2,0,off+ww/2);g.addColorStop(0,Lmix(col,'#000000',.4));g.addColorStop(.35,Lmix(col,'#ffffff',.5));g.addColorStop(1,Lmix(col,'#000000',.5));c.fillStyle=g;c.fillRect(x0,off-ww/2,x1-x0+.5,ww)}}c.restore()})},
+  lobe(v,u,len,wid,col,al=.55,back=true){const A=P(v),B=P([v[0]+u[0]*len,v[1]+u[1]*len,v[2]+u[2]*len]),w=wid*k*.7;add((A[2]+B[2])/2,()=>drop(A[0],A[1],Math.atan2(B[1]-A[1],B[0]-A[0]),Math.max(Math.hypot(B[0]-A[0],B[1]-A[1]),w*1.3),w,col,al,back))},
+  dash(a,b,col,w=2){const A=P(a),B=P(b);add((A[2]+B[2])/2,()=>Lln(c,A[0],A[1],B[0],B[1],col,w,[5,4]))},
+  run(){q.sort((a,b)=>a[0]-b[0]);for(const [,fn] of q)fn()}}}
+
 add({...ch(1,'Solutions',PH),id:'chem-raoult',title:'Raoult’s law: vapour pressure of a mixture',
  description:'Mix benzene and toluene and see how the total and partial vapour pressures depend on the mole fraction.',
  formula:'p_A = x_A p°_A ;  p_total = x_A p°_A + x_B p°_B',
@@ -75,17 +114,19 @@ add({...ch(2,'Electrochemistry',PH),id:'chem-faraday-electrolysis',title:'Electr
  tryText:'Pass 2 A for 30 minutes through CuSO₄. How much copper is deposited?',
  controls:[S('met','Metal ion','Cu',Object.keys(MET).map(k=>[k,MET[k][0]+(k==='Al'?' (from molten Al₂O₃, not aqueous)':'')])),R('I','Current',.1,5,.1,2,'A',1),R('t','Time',1,120,1,30,'min')],
  metrics:p=>{const [n0,M,n]=MET[p.met],Q=p.I*p.t*60;return[N('Charge passed',Q,'C',0),N('Moles of electrons',Q/96485,'mol',4),N('Mass deposited',M*Q/(n*96485),'g',3)]},
- draw:(c,p,t)=>{const [n0,M,n]=MET[p.met],m=M*p.I*p.t*60/(n*96485),s=P3.scene(c,{scale:56,cx:260,cy:300}),q=cycle(t*.5,1),cu=p.met==='Cu',mc=cu?'#d9844a':p.met==='Ag'?'#dee2e6':'#ced4da',col=cu?'#339af0':p.met==='Al'?'#ffd8a8':'#e9ecef';
-  glassBeaker(s,[0,-2,0],1.6,2.6,col,.7,{alpha:cu?.4:.3});
-  // inert anode (graphite rod, +) and cathode (steel plate that gets coated with metal)
-  s.cyl([-.9,-.65,0],[0,1,0],.12,2.3,'#343a40',{seg:10});const th=clamp(m*.05,0,.4)+.01;s.box([.9,-.8,0],[.3,2.4,.06],'#868e96');s.box([.9,-.8,0],[.3+th,2.4+th,.06+th],mc);
-  const wa=[[-.9,.5,0],[-.9,1.3,0],[-.5,1.3,0]],wc=[[.9,.5,0],[.9,1.3,0],[.5,1.3,0]];s.box([0,1.3,0],[1,.5,.5],'#212529');s.box([-.5,1.3,0],[.1,.18,.18],'#e03131');s.box([.5,1.3,0],[.1,.18,.18],'#868e96');s.engrave([-.28,1.3,.26],'+','#ff8787',13,9e5);s.engrave([.28,1.3,.26],'−','#e9ecef',13,9e5);
-  s.tube(wa,.03,'#e03131',{segs:5});s.tube(wc,.03,'#343a40',{segs:5});
-  for(let k=0;k<4;k++){const u=(q+k/4)%1,pa=along([wa[0],wa[1],wa[2]],u*.5+.0);if(u<.5)s.ball(along(wa,u*2),.055,'#ffd43b',{flat:true,glow:true});else s.ball(along([wc[2],wc[1],wc[0]],(u-.5)*2),.055,'#ffd43b',{flat:true,glow:true})}
-  // bubbles of O₂ rising from the anode; cations drift to the cathode, anions to the anode
-  for(let k=0;k<7;k++){const u=cycle(t*.4+hash(k),1);s.ball([-.9+(hash(k+5)-.5)*.35+.05*Math.sin(t*3+k),-1.2+u*1.8,(hash(k+8)-.5)*.3+.15],.045+.03*hash(k+2),'#f1f3f5',{alpha:.7})}
-  for(let k=0;k<8;k++){const u=cycle(t*.35+k/8,1),y=-1.4+hash(k)*1.4,z=(hash(k+4)-.5)*.6;s.ball([-.7+u*1.4,y,z],.07,'#ffa94d',{flat:true,glow:true});s.ball([.7-cycle(t*.35+k/8+.3,1)*1.4,-1.35+hash(k+20)*1.4,(hash(k+24)-.5)*.6],.07,'#69db7c',{flat:true})}
-  s.callout([-.9,-.2,.1],'anode (+)','#ff8787',-50,-50);s.callout([.9,-.2,.1],`cathode (−): ${f(m,3)} g ${n0.toLowerCase()} deposited`,'#e9f6ff',40,-60);s.callout([0,-1.3,.5],`${p.met}${['','⁺','²⁺','³⁺'][n]} ions move to the cathode`,'#ffa94d',50,50);s.render();tag(c,`m = ${M} × ${p.I} × ${p.t*60} / (${n} × 96485) = ${f(m,3)} g`,44,98,C.gold,14)},
+ draw:(c,p,t)=>{const [n0,M,n]=MET[p.met],m=M*p.I*p.t*60/(n*96485),cu=p.met==='Cu',mc=cu?'#d9844a':p.met==='Ag'?'#dee2e6':'#ced4da',col=cu?'#339af0':p.met==='Al'?'#ffd8a8':'#e9ecef',bx=200,by=205,bw=230,bh=160,ax=255,kx=375,eb=345,sp=.12+.1*p.I;Lbench(c);
+  // DC supply with a red (+) and black (−) terminal
+  c.save();c.shadowColor='#0007';c.shadowBlur=10;c.shadowOffsetY=5;let g=c.createLinearGradient(0,112,0,165);g.addColorStop(0,'#59626b');g.addColorStop(1,'#2a3036');c.fillStyle=g;c.beginPath();c.roundRect(40,112,130,53,7);c.fill();c.restore();
+  Lball(c,70,160,7,'#e03131');Lball(c,140,160,7,'#2b2f33');c.save();c.font='700 15px system-ui,sans-serif';c.textAlign='center';c.fillStyle='#ff8787';c.fillText('+',70,145);c.fillStyle='#e9ecef';c.fillText('−',140,145);c.restore();
+  const wa=[[70,164],[70,182],[ax,182],[ax,198]],wc=[[140,164],[140,170],[kx+8,170],[kx+8,198]];Lcable(c,wa,'#e03131',5);Lcable(c,wc,'#343a40',5);
+  const ly=Lbeaker(c,bx,by,bw,bh,col,.72);
+  // graphite anode (+) and steel cathode (−) coated by the deposit
+  Lbar(c,ax-6,192,12,eb-192,'#3b4048');Lbar(c,kx,192,16,eb-192,'#adb5bd');const th=clamp(m*2.8,0,18)+1,gd=c.createLinearGradient(kx-th,0,kx+16+th,0);gd.addColorStop(0,Lmix(mc,'#ffffff',.35));gd.addColorStop(.5,mc);gd.addColorStop(1,Lmix(mc,'#000000',.4));c.save();c.fillStyle=gd;c.fillRect(kx-th,ly+2,16+2*th,eb-ly-2);c.restore();
+  // O₂ bubbles at the anode; cations drift to the cathode, anions to the anode
+  Lbubbles(c,ax-9,ly+4,eb-6,18,t,7,.4);for(let k=0;k<8;k++){const u=cycle(t*.35+k/8,1),y=ly+14+hash(k)*(eb-ly-34);Lball(c,ax+14+u*(kx-ax-28),y,4.5,'#ffa94d');Lball(c,kx-10-cycle(t*.35+k/8+.3,1)*(kx-ax-28),ly+14+hash(k+20)*(eb-ly-34),4.5,'#69db7c')}
+  // electrons (gold) leave the anode through the + wire and return through the − wire; speed follows the current
+  for(let k=0;k<4;k++){for(const [w,rev] of [[wa,1],[wc,0]]){const u=(t*sp+k/4)%1,[x,y]=Lalong(w,rev?1-u:u);Lball(c,x,y,3.4,'#ffd43b')}}
+  Lnote(c,'anode (+)',40,300,ax-6,300,'#c92a2a');Lnote(c,`cathode (−): ${f(m,3)} g ${n0.toLowerCase()} deposited`,658,126,kx+8,196,'#1f3b57','right');Lplaque(c,`${p.met}${['','⁺','²⁺','³⁺'][n]} ions move to the cathode`,315,394,'center',13,'#a64b00');Lplaque(c,`m = ${M} × ${p.I} × ${p.t*60} / (${n} × 96485) = ${f(m,3)} g`,44,92,'left',13,'#7a5a00')},
  assumption:'100 % current efficiency; only metal deposition occurs at the cathode. Aluminium is never deposited from aqueous solution (water is reduced instead); it is made by electrolysis of molten Al₂O₃ in cryolite.'});
 
 /* ---------- 3 Chemical Kinetics ---------- */
@@ -175,8 +216,9 @@ add({...ch(7,'Alcohols, Phenols and Ethers',OR),id:'chem-alcohol-hbond',title:'H
  tryText:'How many carbons give an alcohol boiling above 100 °C?',
  controls:[R('n','Carbon atoms in the alcohol',1,4,1,2)],
  metrics:p=>{const [a,ba,k,bk]=BP[p.n-1];return[N(a,ba,'°C',1),N(`${k} (similar mass)`,bk,'°C',1),N('Difference',ba-bk,'°C',1)]},
- draw:(c,p,t)=>{const s=P3.scene(c,{scale:58,cx:270,cy:275,pitch:.25,yaw:t*.15}),mol=(o,ang)=>{const cs=[];for(let i=0;i<p.n;i++){const q=V.add(o,[Math.cos(ang)*(.0+i*.6),.25*(i%2),Math.sin(ang)*i*.6]);cs.push(q);atom(s,q,'C',.8);if(i)stick(s,cs[i-1],q,1,{ca:'C',cb:'C',r:.06})}const O=V.add(cs[0],[-.45*Math.cos(ang),-.35,-.45*Math.sin(ang)]);stick(s,cs[0],O,1,{ca:'C',cb:'O',r:.06});atom(s,O,'O',.9);const H=V.add(O,[-.3,-.25,0]);stick(s,O,H,1,{ca:'O',cb:'H',r:.05});atom(s,H,'H',.85);return{O,H}};
-  const ms=[mol([-1.6,.6,0],0),mol([.3,-1.0,.4],1.2),mol([1.6,.9,-.6],2.6),mol([-1.2,-1.4,-.8],-.8)];for(let i=0;i<ms.length;i++){const a=ms[i].H,b=ms[(i+1)%ms.length].O;s.seg(a,b,'#69db7c',2,[4,4])}s.callout(V.mul(V.add(ms[0].H,ms[1].O),.5),'hydrogen bond O–H···O','#69db7c',60,-60);s.render();tag(c,`${BP[p.n-1][0]} boils at ${BP[p.n-1][1]} °C`,44,98,C.gold,15)},
+ draw:(c,p,t)=>{const sc=Lscene(c,{cx:270,cy:285,k:58,yaw:t*.15,pitch:.25}),CL={H:'#f1f3f5',C:'#6b7480',O:'#fa5252'},mol=(o,ang)=>{const cs=[];for(let i=0;i<p.n;i++){const q=[o[0]+Math.cos(ang)*i*.6,o[1]+.25*(i%2),o[2]+Math.sin(ang)*i*.6];cs.push(q);sc.ball(q,12.5,CL.C);if(i)sc.stick(cs[i-1],q,7,CL.C,CL.C)}const O=[cs[0][0]-.45*Math.cos(ang),cs[0][1]-.35,cs[0][2]-.45*Math.sin(ang)];sc.stick(cs[0],O,7,CL.C,CL.O);sc.ball(O,13.6,CL.O);const H=[O[0]-.3,O[1]-.25,O[2]];sc.stick(O,H,5.8,CL.O,CL.H);sc.ball(H,8.4,CL.H);return{O,H}};
+  Lstage(c);const ms=[mol([-1.6,.6,0],0),mol([.3,-1.0,.4],1.2),mol([1.6,.9,-.6],2.6),mol([-1.2,-1.4,-.8],-.8)];for(let i=0;i<ms.length;i++)sc.dash(ms[i].H,ms[(i+1)%ms.length].O,'#69db7c',2.5);sc.run();
+  const a=ms[0].H,b=ms[1].O,m=sc.P([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]);Lnote(c,'hydrogen bond O–H···O',485,150,m[0],m[1],'#1d6b3a');Lplaque(c,`${BP[p.n-1][0]} boils at ${BP[p.n-1][1]} °C`,44,98,'left',14,'#7a5a00')},
  assumption:'Boiling points at 1 atm from standard tables.'});
 
 /* ---------- 8 Aldehydes, Ketones and Carboxylic Acids ---------- */
