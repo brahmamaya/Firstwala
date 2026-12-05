@@ -1,4 +1,4 @@
-/* Past-year questions for Rank mode */
+/* Past-year questions for Competitive mode */
 window.PhysicaRankPyqPc=[
 {"pn":1,"y":"JEE Main 2025 · 2 Apr · Shift 1","tp":"pcd","st":"Identities and proofs","q":"The largest n ∈ ℕ such that 3ⁿ divides 50! is :","o":["23","22","21","20"],"c":1,"s":"The power of a prime p in m! is ⌊m/p⌋ + ⌊m/p²⌋ + ⌊m/p³⌋ + ... (Legendre's formula).\nFor p = 3 and m = 50: ⌊50/3⌋ = 16, ⌊50/9⌋ = 5, ⌊50/27⌋ = 1, and ⌊50/81⌋ = 0.\nAdding: 16 + 5 + 1 = 22.\nSo the largest n is 22, which is option (b)."},
 {"pn":2,"y":"JEE Main 2025 · 2 Apr · Shift 1","tp":"pcb","st":"Arrangements of alike objects","q":"The number of sequences of ten terms, whose terms are either 0 or 1 or 2, that contain exactly five 1s and exactly three 2s, is equal to :","o":["360","1820","45","2520"],"c":3,"s":"Five 1s and three 2s use 8 places, so the remaining 10 − 8 = 2 places must be 0s.\nSo we arrange the 10 symbols 1,1,1,1,1,2,2,2,0,0 in a row.\nArrangements of alike objects: 10!/(5! 3! 2!).\n10!/(5! 3! 2!) = 3628800/(120 × 6 × 2) = 2520.\nSo there are 2520 sequences, which is option (d)."},

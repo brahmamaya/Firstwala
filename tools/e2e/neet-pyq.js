@@ -1,4 +1,4 @@
-/* Rank mode · NEET: subjects, NCERT chapters, PYQs (NEET 2026), selection and the PDF download.
+/* Competitive mode · NEET: subjects, NCERT chapters, PYQs (NEET 2026), selection and the PDF download.
    NODE_PATH=/tmp/nm PW=playwright-core CHROMIUM=/opt/pw-browsers/chromium node tools/e2e/neet-pyq.js */
 const { chromium } = require(process.env.PW || 'playwright-core'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert'), os = require('os'), { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..', '..'), mt = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json' };

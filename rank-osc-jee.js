@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Oscillations and Waves. Same page as the other chapters; no past-year questions yet.
+/* Competitive mode · JEE Mains Physics · Oscillations and Waves. Same page as the other chapters; no past-year questions yet.
    Loaded with the JEE pack. Plain data only. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example): level 1 = must know, 2 = also useful. */
 (() => {

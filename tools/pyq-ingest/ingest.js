@@ -183,7 +183,7 @@ function assemble(dir, outFile, g, header) {
   const gaps = rows.filter(r => r.gap); rows.splice(0, rows.length, ...rows.filter(r => !r.gap)); rows.forEach(r => { r.y = normY(r.y); for (const k of ['q', 's', 'a']) r[k] = fullBraces(r[k]); if (r.o) r.o = r.o.map(fullBraces) });     // {pn, gap}: the agent could not see the whole question; never published
   fs.writeFileSync(path.join(dir, 'gaps.json'), JSON.stringify(gaps, null, 1)); if (gaps.length) console.log('GAPS (text missing in the PDF crops, supply or re-crop): ' + gaps.map(g => 'Q' + g.pn + ' ' + g.gap).join(' | '));
   rows.sort((p, q) => p.pn - q.pn);
-  fs.writeFileSync(outFile, `/* ${header || 'Past-year questions for Rank mode'} */\nwindow.${g}=[\n` + rows.map(r => JSON.stringify(r)).join(',\n') + '\n];\n');
+  fs.writeFileSync(outFile, `/* ${header || 'Past-year questions for Competitive mode'} */\nwindow.${g}=[\n` + rows.map(r => JSON.stringify(r)).join(',\n') + '\n];\n');
   console.log(rows.length + ' entries written to ' + outFile);
 }
 const [cmd, a, b, c, d] = process.argv.slice(2);

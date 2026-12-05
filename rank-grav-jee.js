@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Gravitation. Same page as the other chapters; past-year questions are in the rank-pyq file.
+/* Competitive mode · JEE Mains Physics · Gravitation. Same page as the other chapters; past-year questions are in the rank-pyq file.
    Loaded with the JEE pack. Plain data only; the diagrams (shell, orbit) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful. */
 (() => {

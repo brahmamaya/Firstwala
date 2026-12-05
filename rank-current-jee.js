@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Current Electricity. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
+/* Competitive mode · JEE Mains Physics · Current Electricity. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
    Loaded with the JEE pack. Plain data only; the diagrams (cedrift, cesp, cewb, cemb, cepot, cecell, cekir, cemet, cerc) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Constants used in the examples: e = 1.6 × 10⁻¹⁹ C, m = 9.1 × 10⁻³¹ kg, n(copper) = 8.5 × 10²⁸ per m³, 1 kWh = 3.6 × 10⁶ J, s(water) = 4200 J/kg K. */

@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Atoms and Nuclei. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
+/* Competitive mode · JEE Mains Physics · Atoms and Nuclei. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
    Loaded with the JEE pack. Plain data only; the diagrams (anscat, anorb, anlev, anbe, andec) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Constants used in the examples: a₀ = 0.529 Å, Rydberg constant R = 1.097 × 10⁷ m⁻¹, 13.6 eV, hc = 1240 eV nm, e²/4πε₀ = 1.44 MeV fm, R₀ = 1.2 fm, 1 u = 931.5 MeV/c² = 1.66 × 10⁻²⁷ kg, 1 Ci = 3.7 × 10¹⁰ Bq. */

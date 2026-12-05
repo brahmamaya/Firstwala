@@ -1,4 +1,4 @@
-/* Past-year questions for Rank mode · JEE Mains · Work, Energy and Power, grouped by topic and sub-topic.
+/* Past-year questions for Competitive mode · JEE Mains · Work, Energy and Power, grouped by topic and sub-topic.
    Sources: JEE Main (2019-2025), JEE Advanced and IIT-JEE, AIEEE. Wording as in the paper; solutions written for this site.
    MCQ: o + c (index or array of indices). Numerical: n. Multi-part: a. s = worked solution. y = exam and year. fig = diagram (PhysicaFig spec). */
 window.PhysicaRankPyqWep=[

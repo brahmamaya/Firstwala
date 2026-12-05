@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Experimental Skills. Same page as the other chapters. No practice bank for this chapter (no tp on the asked types).
+/* Competitive mode · JEE Mains Physics · Experimental Skills. Same page as the other chapters. No practice bank for this chapter (no tp on the asked types).
    Loaded with the JEE pack. Plain data only; the diagrams (xsvern, xsscrew, xspend, xsmb, xspot, xsres, xsid) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas and reading rules, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Constants used in the examples: g = 9.8 m/s², π² = 9.87, water: c = 1 cal/g °C, ρ = 1000 kg/m³. */

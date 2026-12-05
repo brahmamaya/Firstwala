@@ -70,7 +70,7 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
     const desc = clip(`Free ${c.name} JEE Main ${c.subject} formula sheet: ${nF} formulas with solved examples, quick-revision notes, the most asked question types and common mistakes. Practise on Physica.`, 160);
     const rel = simsOf(c), body = [`<p class="crumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> · ${esc(c.cls)} · ${esc(c.subject)}</p>`, `<h1>${esc(c.name)}: JEE Main ${esc(c.subject)} formulas and notes</h1>`];
     if (d.guide?.intro) body.push(`<p class="lead">${esc(plain(d.guide.intro))}</p>`);
-    body.push('<p><a class="cta" href="/">Practise this chapter free in Rank mode</a></p>', '<p>Open Physica, choose Rank mode, JEE Mains, then ' + esc(c.subject) + ' and this chapter for the guide, formulas, most-asked questions, past-year questions and a mock test.</p>');
+    body.push('<p><a class="cta" href="/">Practise this chapter free in Competitive mode</a></p>', '<p>Open Physica, choose Competitive mode, JEE Mains, then ' + esc(c.subject) + ' and this chapter for the guide, formulas, most-asked questions, past-year questions and a mock test.</p>');
     if (d.look?.length) body.push('<h2>Quick revision</h2>', '<ul>', ...d.look.map(x => `<li>${esc(plain(x))}</li>`), '</ul>');
     const secs = d.secs?.length ? d.secs : [...new Set(d.formulas.map(f => f.g))];
     body.push('<h2>Formulas with solved examples</h2>');
@@ -87,7 +87,7 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
       crumbLd([['Physica', SITE + '/'], ['JEE Main chapters', `${SITE}/jee-main-chapters.html`], [c.name, url]])], body }));
   }
   const cu = `${SITE}/jee-main-chapters.html`, cd = clip(`JEE Main Physics and Maths chapter-wise formulas, notes and most-asked questions: ${chapters.length} chapters of Class 11 and 12, free on Physica.`, 160);
-  const cbody = ['<p class="crumb"><a href="/simulations.html">All simulations</a> · JEE Main chapters</p>', '<h1>JEE Main chapter-wise formulas, notes and questions</h1>', `<p class="lead">${esc(cd)}</p>`, '<p><a class="cta" href="/">Open Rank mode</a></p>'];
+  const cbody = ['<p class="crumb"><a href="/simulations.html">All simulations</a> · JEE Main chapters</p>', '<h1>JEE Main chapter-wise formulas, notes and questions</h1>', `<p class="lead">${esc(cd)}</p>`, '<p><a class="cta" href="/">Open Competitive mode</a></p>'];
   for (const [subject, cl] of LISTS) for (const [cls, names] of cl) { const cs = chapters.filter(c => c.subject === subject && c.cls === cls); if (cs.length) cbody.push(`<h2>${esc(cls)} ${esc(subject)}</h2>`, '<ul class="links">', ...cs.map(c => `<li><a href="/${c.file}">${esc(c.name)}</a> — ${c.d.formulas.length} formulas</li>`), '</ul>'); }
   add('jee-main-chapters.html', shell({ title: 'JEE Main Chapter-wise Formulas, Notes & Questions | Physica', desc: cd, url: cu, ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'JEE Main chapter-wise formulas and notes', description: cd, url: cu, inLanguage: 'en', isAccessibleForFree: true }, crumbLd([['Physica', SITE + '/'], ['JEE Main chapters', cu]])], body: cbody }));
   /* the Rank (JEE Main) chapter page that practises a given simulation's chapter, or null: lets a simulation page link to it (two-way internal links) */

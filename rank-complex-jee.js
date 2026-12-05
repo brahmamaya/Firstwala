@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Maths · Complex Numbers and Quadratic Equations. Same page as the other chapters; plain data, loaded with the JEE pack.
+/* Competitive mode · JEE Mains Maths · Complex Numbers and Quadratic Equations. Same page as the other chapters; plain data, loaded with the JEE pack.
    F(section, level, name, formulas, how to apply, example): level 1 = must know, 2 = also useful. Every example number was checked by computation. */
 (() => {
 'use strict';

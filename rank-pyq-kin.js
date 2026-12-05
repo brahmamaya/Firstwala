@@ -1,4 +1,4 @@
-/* Past-year questions for Rank mode · JEE Mains · Kinematics, grouped by topic and sub-topic.
+/* Past-year questions for Competitive mode · JEE Mains · Kinematics, grouped by topic and sub-topic.
    Sources: JEE Main (2019-2025), JEE Advanced and IIT-JEE (1978-2025), AIEEE (2002-2012). Wording as in the paper; solutions written for this site.
    MCQ: o + c (index or array of indices). Numerical: n. Multi-part: a. s = worked solution. y = exam and year. fig = diagram (PhysicaFig spec). */
 window.PhysicaRankPyqKin=[
