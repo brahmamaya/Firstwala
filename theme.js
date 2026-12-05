@@ -64,7 +64,7 @@
     window.dispatchEvent(new Event('physica-theme-change'));
   }
   const toggle=()=>setTheme(selected==='light'?'dark':'light');
-  /* a small Dark / Light switch that can be placed on any screen (landing page, Rank mode, information pages) */
+  /* a small Dark / Light switch that can be placed on any screen (landing page, Competitive mode, information pages) */
   const toggles=new Set();
   const paintToggle=b=>{const light=selected==='light';b.textContent=light?'☾':'☀';b.setAttribute('aria-label',light?'Switch to the dark theme':'Switch to the light theme');b.title=b.getAttribute('aria-label')};
   function mountToggle(parent,cls){if(!parent)return null;const old=parent.querySelector(':scope>.theme-toggle');if(old)return old;const b=document.createElement('button');b.type='button';b.className='theme-toggle'+(cls?' '+cls:'');b.dataset.testid='theme-toggle';b.addEventListener('click',toggle);toggles.add(b);paintToggle(b);parent.append(b);return b}

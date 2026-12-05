@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Laws of Motion (same page as Units and Measurements and Kinematics; past-year questions are in rank-pyq-lom.js).
+/* Competitive mode · JEE Mains Physics · Laws of Motion (same page as Units and Measurements and Kinematics; past-year questions are in rank-pyq-lom.js).
    Loaded with the JEE pack. Plain data only; the diagrams (incline, atwood) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful. */
 (() => {

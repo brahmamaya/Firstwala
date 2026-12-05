@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Electromagnetic Induction and Alternating Current. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
+/* Competitive mode · JEE Mains Physics · Electromagnetic Induction and Alternating Current. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
    Loaded with the JEE pack. Plain data only; the diagrams (eifar, eirail, eirl, eirlc, eiphas) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Constants used in the examples: μ₀ = 4π × 10⁻⁷ T m/A, π = 3.14, √2 = 1.414, e = 2.718 (e⁻¹ = 0.368). */

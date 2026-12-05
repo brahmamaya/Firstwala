@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Units and Measurements. Same page code as NEET (rank-neet.js), JEE-level content.
+/* Competitive mode · JEE Mains Physics · Units and Measurements. Same page code as NEET (rank-neet.js), JEE-level content.
    Loads after rank-units.js (it reuses the dimensions table). Plain data only, nothing leaves the device. */
 (() => {
 'use strict';

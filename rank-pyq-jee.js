@@ -1,4 +1,4 @@
-/* Past-year questions for Rank mode · JEE Mains · Units and Measurements, grouped by topic and sub-topic, newest first.
+/* Past-year questions for Competitive mode · JEE Mains · Units and Measurements, grouped by topic and sub-topic, newest first.
    Sources: JEE Main (2019-2025), JEE Advanced and IIT-JEE (1983-2025), AIEEE (2002-2013). Wording adapted; options as in the paper.
    MCQ: o + c (index or array of indices). Numerical: n. Match/column type: a. s = worked solution. y = exam and year. */
 window.PhysicaRankPyq=[

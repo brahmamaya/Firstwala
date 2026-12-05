@@ -1,4 +1,4 @@
-/* Diagrams for Rank mode · Units and Measurements. Plain SVG built with DOM calls (no innerHTML), white on black. */
+/* Diagrams for Competitive mode · Units and Measurements. Plain SVG built with DOM calls (no innerHTML), white on black. */
 (() => {
 'use strict';
 const NS='http://www.w3.org/2000/svg',INK='#e6f1ff',DIM='#7f8ca3',HI='#ffb347',BLUE='#6fa8f5';

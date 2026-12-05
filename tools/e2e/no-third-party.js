@@ -1,4 +1,4 @@
-/* Owner's rule (2026-12-01): no visitor IP may reach any other company. Opens the main pages, a simulation, Rank mode (chapter + PYQs + question bank), the teachers popup and the help page
+/* Owner's rule (2026-12-01): no visitor IP may reach any other company. Opens the main pages, a simulation, Competitive mode (chapter + PYQs + question bank), the teachers popup and the help page
    and fails if the browser asks ANY host other than this site. Run: NODE_PATH=/tmp/nm/node_modules CHROMIUM=/opt/pw-browsers/chromium PW=playwright-core node tools/e2e/no-third-party.js */
 const { chromium } = require(process.env.PW || 'playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..'), PORT = 3277, mt = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };

@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Electrostatics. Same page as the other chapters; no past-year questions yet.
+/* Competitive mode · JEE Mains Physics · Electrostatics. Same page as the other chapters; no past-year questions yet.
    Loaded with the JEE pack. Plain data only; the diagrams (dipole, gaussE, shellV, capDiel, capNet, share) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Constants used in the examples: k = 1/(4πε₀) = 9 × 10⁹ N m²/C², ε₀ = 8.85 × 10⁻¹² C²/N m², e = 1.6 × 10⁻¹⁹ C, g = 10 m/s². */

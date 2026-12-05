@@ -1,4 +1,4 @@
-/* Rank mode · NEET Physics. No simulations. For now one chapter, Units and Measurements:
+/* Competitive mode · NEET Physics. No simulations. For now one chapter, Units and Measurements:
    formulas with how to apply them, short notes, the most asked question types, then practice and a mock test.
    Loaded with the tutor pack, only when the student opens NEET. Nothing leaves the device (localStorage). */
 (() => {
@@ -41,12 +41,12 @@ function goBack(){if(ov.dataset.run==='1')home();else if(X.pick&&chap){chap=null
 function esc(e){if(e.key==='Escape'&&ov)goBack()}
 /* one slim bar: back, title and the buttons (subjects while choosing, chapter tabs inside a chapter) */
 function setHead(){const back=btn('rk-back','← Back',goBack);back.dataset.testid='rk-back';
-  const t=el('div','rk-title');t.append(el('b','',picking()?X.label:(chap||CH())),el('span','',picking()?'Rank mode · choose a subject':'Rank mode · '+X.label+(X.pick?' · '+SN(chap):'')));
+  const t=el('div','rk-title');t.append(el('b','',picking()?X.label:(chap||CH())),el('span','',picking()?'Competitive mode · choose a subject':'Competitive mode · '+X.label+(X.pick?' · '+SN(chap):'')));
   tabsEl=el('div','rk-htabs');tabsEl.setAttribute('role','tablist');
   for(const [k,l] of picking()?(X.nk?NSUB:SUBJ):TABS.filter(x=>(!NC(chap)?.stub||x[0]==='pyq')&&(x[0]!=='pyq'||(X.pyq&&(X.nk?!!NC(CH()):PYQ_CH.includes(CH()))))&&(!X.adv||x[0]==='pyq')&&(x[0]!=='qb'||qbHas())&&(x[0]!=='mock'||!CI(CH())?.nomock))){const b=btn('rk-pill'+(k==='mock'?' act':'')+(k==='papers'?' small':''),k==='pyq'&&!picking()&&CI(CH())?.qb?(onlyBank()?'Question bank':'PYQs and Question bank'):l,()=>go(k));b.dataset.k=k;b.dataset.testid=(picking()?'rk-sub-':'rk-tab-')+k;tabsEl.append(b)}
   /* on a phone the tab row scrolls sideways: bring the open tab into view */requestAnimationFrame(()=>{const a=tabsEl.querySelector('[aria-selected=true]')||tabsEl.querySelector('.act');if(a&&tabsEl.scrollWidth>tabsEl.clientWidth)tabsEl.scrollLeft=Math.max(0,a.offsetLeft-(tabsEl.clientWidth-a.offsetWidth)/2)});
   const sb=btn('rk-pill rk-series','📝 Test Series',()=>{});sb.dataset.seriesExam=X.bank==='neet'?'NEET':X.adv?'JEE_ADV':'JEE_MAIN';sb.dataset.testid='rk-series';sb.setAttribute('aria-label','Open the full-length Test Series for '+X.label);
-  head.replaceChildren(back,t,tabsEl,sb);window.PhysicaTheme?.mountToggle(head,'rk-theme');ov.setAttribute('aria-label','Rank mode: '+X.label+(chap?', '+chap:''));qbEnsure()}
+  head.replaceChildren(back,t,tabsEl,sb);window.PhysicaTheme?.mountToggle(head,'rk-theme');ov.setAttribute('aria-label','Competitive mode: '+X.label+(chap?', '+chap:''));qbEnsure()}
 function open(cb,ex){X=EX[ex]||EX.neet;if(ov||!U())return;load();window.PhysicaLandingBG?.stop();onClose=cb||null;
   ov=el('div','rank-ov rk-ov');ov.setAttribute('role','dialog');ov.dataset.testid='rank-neet-page';
   head=el('div','rk-head');chap=null;subj='physics';tab='guide';setHead();

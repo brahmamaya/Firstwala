@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Magnetic Effects of Current and Magnetism. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
+/* Competitive mode · JEE Mains Physics · Magnetic Effects of Current and Magnetism. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
    Loaded with the JEE pack. Plain data only; the diagrams (mgwire, mgsol, mghel, mgvs, mgbar, mgearth) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Constants used in the examples: μ₀ = 4π × 10⁻⁷ T m/A, e = 1.6 × 10⁻¹⁹ C, me = 9.1 × 10⁻³¹ kg, mp = 1.67 × 10⁻²⁷ kg, h = 6.63 × 10⁻³⁴ J s. */

@@ -14,7 +14,7 @@ let mode='normal';try{mode=localStorage.getItem(KEY)||localStorage.getItem('phys
 // ---- mode choice: step 3 on the landing page (the logo brings the landing page back to change it)
 const sw=el('div','landing-grades landing-modes');sw.setAttribute('role','group');sw.setAttribute('aria-label','Mode');
 const selTag=()=>{const t=el('span','land-sel');t.hidden=true;return t};
-// Landing: two buttons. "Simulations" opens two options underneath: Open simulations / Jump to simulation; "Rank mode" opens its exams.
+// Landing: two buttons. "Simulations" opens two options underneath: Open simulations / Jump to simulation; "Competitive mode" opens its exams.
 const simBtn=btn('land-grade land-mode land-sim',null,()=>{const on=!simSub.classList.contains('open');if(on)rankOpen(false);simOpen(on)});
 simBtn.setAttribute('aria-expanded','false');simBtn.setAttribute('aria-controls','sim-sub');simBtn.dataset.testid='mode-simulations';
 const simBtnIc=el('span','sim-ic','▶');simBtnIc.setAttribute('aria-hidden','true');simBtn.append(simBtnIc,el('b','','Simulations'),el('small','','2D and ultra-realistic'));
@@ -23,9 +23,9 @@ const simOpen=open=>{simSub.classList.toggle('open',open);simBtn.setAttribute('a
 // Normal mode stays the default behind the scenes. "Open simulations" = the old Student button (voice tutor, demos, quiz); "Jump to simulation" opens the picker built lazily by landing.js
 {const o=btn('land-grade land-mode',null,()=>{rankOpen(false);setMode('student');document.getElementById('landing-go')?.click()});o.append(el('b','','Open simulations'));o.dataset.testid='sim-open';
 const j=btn('land-grade land-mode',null,()=>{rankOpen(false);window.dispatchEvent(new CustomEvent('physica-jump',{detail:{back:j}}))});j.append(el('b','','Jump to simulation'));j.dataset.testid='sim-jump';j.setAttribute('aria-haspopup','dialog');simIn.append(o,j)}
-// ---- Rank mode: NEET / JEE preparation space. Tapping the card slides two exam buttons in underneath; each leads to a "coming soon" page.
+// ---- Competitive mode: NEET / JEE preparation space. Tapping the card slides two exam buttons in underneath; each leads to a "coming soon" page.
 const RANK=[['neet','🧬','NEET','Medical entrance'],['jee','⚛️','JEE Mains','Engineering entrance'],['jeeadv','🚀','JEE Advanced','IIT entrance']];
-// Rank mode open: the three exam buttons slide in and "Open simulations" is hidden (Rank mode has no simulations)
+// Competitive mode open: the three exam buttons slide in and "Open simulations" is hidden (Competitive mode has no simulations)
 const rankOpen=open=>{rankSub.classList.toggle('open',open);rankBtn.setAttribute('aria-expanded',String(open));rankSub.inert=!open;document.getElementById('landing')?.classList.toggle('rank-on',open)};
 const rankBtn=btn('land-grade land-mode land-rank',null,()=>{const on=!rankSub.classList.contains('open');if(on){simOpen(false);if(mode!=='normal')setMode('normal')}rankOpen(on)});
 rankBtn.setAttribute('aria-expanded','false');rankBtn.setAttribute('aria-controls','rank-sub');rankBtn.dataset.testid='mode-rank';
@@ -37,7 +37,7 @@ const hammer=(cls)=>{const NS='http://www.w3.org/2000/svg',v=document.createElem
   add('rect',{x:21.5,y:21,width:5,height:19,rx:2,fill:'none',stroke:'currentColor','stroke-width':'2.2'});
   add('path',{d:'M21.5 28h5M21.5 33h5',stroke:'currentColor','stroke-width':'1.4','stroke-linecap':'round'});
   add('circle',{cx:24,cy:43.5,r:2.6,fill:'none',stroke:'currentColor','stroke-width':'2'});return v};
-const crown=hammer('rank-logo');const rb=el('b','','Rank mode');
+const crown=hammer('rank-logo');const rb=el('b','','Competitive mode');
 rankBtn.append(crown,rb,el('small','','Completely focused on NEET & JEE aspirants'),selTag());sw.append(simBtn,rankBtn);
 const rankSub=el('div','rank-sub');rankSub.id='rank-sub';rankSub.inert=true;const rankIn=el('div','rank-sub-in');rankSub.append(rankIn);
 for(const [k,ic,t,sm] of RANK){const b=btn('rank-pick',null,()=>k==='neet'||k==='jee'||k==='jeeadv'?rankNeet(k):rankSoon(k,t));b.append(el('b','',t),el('small','',sm));b.dataset.testid='rank-'+k;rankIn.append(b)}
@@ -48,11 +48,11 @@ async function rankNeet(ex){if(rankLoading)return;rankLoading=true;const wait=el
   try{await loadRank()}catch{}
   wait.remove();document.body.classList.remove('rank-open');rankLoading=false;
   if(window.PhysicaRankNeet)window.PhysicaRankNeet.open(()=>rankBtn.focus(),ex);else rankSoon(ex,({jee:'JEE Mains',jeeadv:'JEE Advanced'})[ex]||'NEET')}
-function rankSoon(k,title){rankOv?.remove();const ov=el('div','rank-ov rank-'+k);ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Rank mode: '+title);ov.dataset.testid='rank-soon';
+function rankSoon(k,title){rankOv?.remove();const ov=el('div','rank-ov rank-'+k);ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Competitive mode: '+title);ov.dataset.testid='rank-soon';
   const close=()=>{ov.remove();rankOv=null;document.body.classList.remove('rank-open');removeEventListener('keydown',esc);rankBtn.focus()},esc=e=>{if(e.key==='Escape')close()};addEventListener('keydown',esc);
   const back=btn('rank-back','← Back',close);const c=el('div','rank-card');
   const cr=hammer('rank-logo big');
-  c.append(cr,el('h1','','Rank mode'),el('h2','',title),el('p','rank-soon','Coming soon'),el('p','rank-line','Completely focused on aspirants.'));
+  c.append(cr,el('h1','','Competitive mode'),el('h2','',title),el('p','rank-soon','Coming soon'),el('p','rank-line','Completely focused on aspirants.'));
   if(k==='jeeadv'){const sb=btn('rk-btn','📝 Test Series',()=>{});sb.dataset.seriesExam='JEE_ADV';sb.dataset.testid='rk-series';sb.setAttribute('aria-label','Open the full-length JEE Advanced Test Series');c.append(sb)}
   ov.append(back,c);document.body.append(ov);document.body.classList.add('rank-open');rankOv=ov;back.focus()}
 const goBtn=document.getElementById('landing-go');

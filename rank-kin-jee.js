@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Kinematics (same page as Units and Measurements; the past-year questions are in rank-pyq-kin.js).
+/* Competitive mode · JEE Mains Physics · Kinematics (same page as Units and Measurements; the past-year questions are in rank-pyq-kin.js).
    Loaded with the JEE pack. Plain data only; the diagrams (vt, proj) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful. */
 (() => {

@@ -53,28 +53,61 @@ add({...E5,id:'c9-distillation',title:'Separating liquids by distillation',
  assumption:'Ideal case: the lower-boiling liquid boils off completely before the water starts to boil; no heat is lost to the air or the glass; 40 mL of the volatile liquid in 60 mL of water, starting at 25 °C.'});
 
 /* ======================= Chapter 7: the lever ======================= */
+// Lever state kept between frames: the plank swings like a spring toward the heavier moment and bumps the ground (dust puffs).
+const LV={th:0,v:0,ts:0,puffs:[]};
 add({...E7,id:'c9-lever',title:'Lever: a simple machine',
  description:'A lever turns about a fixed point called the fulcrum. A small effort far from the fulcrum can balance a big load close to it.',
  formula:'Effort × effort arm = Load × load arm,  M.A. = effort arm / load arm',
- observe:'A longer effort arm needs a smaller effort but the effort end must move farther. Work in = work out (ideal lever).',
+ observe:'A longer effort arm needs a smaller effort but the effort end must move farther. Work in = work out (ideal lever). The side with the bigger moment (force × arm) goes down.',
  tryText:'Make the effort arm three times the load arm. How does the effort needed compare with the load?',
- controls:[R('w','Load W',20,100,5,60,'N'),R('la','Load arm',.2,1,.05,.4,'m',2),R('le','Effort arm',.2,1.5,.05,1.2,'m',2)],
- metrics:p=>{const E=p.w*p.la/p.le,h=.1,de=h*p.le/p.la;return[N('Effort needed E',E,'N',1),N('Mechanical advantage',p.w/E,'',2),N('Load raised',h*100,'cm',0),N('Effort end moves down',de*100,'cm',1),N('Work done on load',p.w*h,'J',2),N('Work done by effort',E*de,'J',2)]},
- draw:(c,p,t)=>{const E=p.w*p.la/p.le,s=180,fx=330,fy=292,th=.1*(1-Math.cos(cycle(t*.8,TAU)))/2*(p.le/p.la>3?.6:1);bg(c,'sky');
-  const gg=c.createLinearGradient(0,340,0,492);gg.addColorStop(0,'#6f9a4a');gg.addColorStop(1,'#3f5a2a');c.fillStyle=gg;c.fillRect(20,340,650,152);
+ controls:[R('w','Load W',20,100,5,60,'N'),R('la','Load arm',.2,1,.05,.4,'m',2),R('le','Effort arm',.2,1.5,.05,1.2,'m',2),R('e','Effort pushed',0,100,5,40,'N')],
+ handles:[{key:'la',axis:'x',dir:-1,per:180},{key:'le',axis:'x',dir:1,per:180},{key:'e',axis:'y',dir:-1,per:.7},{key:'w',axis:'y',dir:-1,per:1.6}],
+ metrics:p=>{const E=p.w*p.la/p.le,h=.1,de=h*p.le/p.la,Ml=p.w*p.la,Me=p.e*p.le;return[N('Effort needed to balance E',E,'N',1),N('Mechanical advantage',p.w/E,'',2),N('Moment of load / effort',Ml.toFixed(1)+' / '+Me.toFixed(1)+' N m'),N('The see-saw',Math.abs(Ml-Me)<.5?'Balanced':Me>Ml?'Effort side goes down':'Load side goes down'),N('Load raised',h*100,'cm',0),N('Effort end moves down',de*100,'cm',1),N('Work done on load',p.w*h,'J',2),N('Work done by effort',E*de,'J',2)]},
+ kidGoal:{ask:'Lift the load with just ¼ of its weight! Make the effort arm 4 times the load arm.',win:'Great! Effort arm = 4 × load arm, so the effort is only ¼ of the load.',num:'le',den:'la',min:4},
+ draw:(c,p,t)=>{const E=p.w*p.la/p.le,s=180,fx=330,fy=292,win=p.le/p.la>=3.999,Ml=p.w*p.la,Me=p.e*p.le,now=performance.now(),bal=Math.abs(Ml-Me)<.5;bg(c,'sky');
+  // plank angle: spring toward the heavier moment; the end that goes down is stopped by the ground (dust puff on landing)
+  const lim=arm=>Math.min(.2,Math.asin(Math.min(1,46/(arm*s)))),dt=LV.ts?Math.min(.04,(now-LV.ts)/1000):0;LV.ts=now;
+  const r=bal?0:(Me-Ml)/(Me+Ml),tg=Math.sign(r)*Math.min(1,Math.abs(r)*3)*(r>0?lim(p.le):lim(p.la));LV.v+=((tg-LV.th)*60-LV.v*9)*dt;LV.th+=LV.v*dt;
+  const lm=LV.th>0?lim(p.le):lim(p.la);if(Math.abs(LV.th)>lm){if(Math.abs(LV.v)>.35){const a=LV.th>0?p.le:-p.la;LV.puffs.push({x:fx+Math.cos(LV.th)*a*s,y:fy+Math.sin(LV.th)*a*s+4,t:now})}LV.th=Math.sign(LV.th)*lm;LV.v*=-.25}
+  const th=LV.th,mood=side=>bal?1:(th*side>0?1:-1);LV.puffs=LV.puffs.filter(q=>now-q.t<800);
+  // sun, drifting clouds, hills, a tree and the play-park ground
+  const sg=c.createRadialGradient(540,120,4,540,120,60);sg.addColorStop(0,'#fff6b0');sg.addColorStop(.35,'#ffd84a');sg.addColorStop(1,'#ffd84a00');c.fillStyle=sg;c.beginPath();c.arc(540,120,60,0,TAU);c.fill();
+  for(const [cx,cy,k] of[[120,105,1],[420,88,.8]]){const x=20+(cx+t*6*k-20)%650;c.fillStyle='#ffffffd9';for(const [dx,dy,r] of[[0,0,20],[22,-8,24],[46,0,19],[22,8,20]]){c.beginPath();c.arc(x+dx,cy+dy,r*k,0,TAU);c.fill()}}
+  c.fillStyle='#7fbf5f';c.beginPath();c.ellipse(170,345,260,60,0,Math.PI,TAU);c.fill();c.fillStyle='#6aae4e';c.beginPath();c.ellipse(560,345,240,46,0,Math.PI,TAU);c.fill();
+  c.fillStyle='#8a5a30';c.fillRect(627,262,12,84);c.fillStyle='#3f9a46';for(const [dx,dy,r] of[[0,0,34],[-24,14,26],[26,14,26]]){c.beginPath();c.arc(633+dx,250+dy,r,0,TAU);c.fill()}
+  const gg=c.createLinearGradient(0,340,0,492);gg.addColorStop(0,'#78c24f');gg.addColorStop(1,'#4b8a35');c.fillStyle=gg;c.fillRect(20,340,650,152);
+  c.fillStyle='#e8d29a';c.beginPath();c.ellipse(fx,352,150,12,0,0,TAU);c.fill();
+  c.fillStyle='#ffd84a';for(const [x,y] of[[70,400],[150,440],[540,410],[610,450],[40,460]]){c.beginPath();c.arc(x,y,4,0,TAU);c.fill();c.fillStyle='#ffffff';c.fillRect(x-1,y-1,2,2);c.fillStyle='#ffd84a'}
   // fulcrum (a steel wedge on a wooden block)
   c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;const fg=c.createLinearGradient(fx-30,0,fx+30,0);fg.addColorStop(0,'#c5ccd3');fg.addColorStop(1,'#6a7279');c.fillStyle=fg;c.beginPath();c.moveTo(fx,fy);c.lineTo(fx+30,350);c.lineTo(fx-30,350);c.closePath();c.fill();c.restore();
-  // plank, rotated about the fulcrum; the load sits on it at distance la, the effort pushes at distance le
-  c.save();c.translate(fx,fy);c.rotate(th);c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;const pg=c.createLinearGradient(0,-14,0,0);pg.addColorStop(0,'#c58f55');pg.addColorStop(1,'#8a5f33');c.fillStyle=pg;c.fillRect(-p.la*s-24,-14,(p.la+p.le)*s+48,14);c.shadowColor='transparent';
-  const bx=-p.la*s,sz=28+p.w*.22;c.fillStyle='#6b7280';c.fillRect(bx-sz/2,-14-sz,sz,sz);c.strokeStyle='#3b4048';c.lineWidth=2;c.strokeRect(bx-sz/2,-14-sz,sz,sz);PT(c,'W',bx,-14-sz/2,'#f3f4f6',13,'center');
+  // a child sits on the plank (dir = +1 faces right); k scales the child; mood 1 smile, -1 surprised "o"; arms go up when the goal is reached
+  const kid=(x,k,dir,shirt,cheer,md)=>{c.save();c.translate(x,-14);c.scale(k,k);c.lineCap='round';c.strokeStyle='#2f5aa8';c.lineWidth=9;c.beginPath();c.moveTo(0,-8);c.lineTo(dir*26,-8);c.stroke();c.fillStyle='#d8352a';c.beginPath();c.ellipse(dir*30,-6,7,5,0,0,TAU);c.fill();
+   c.fillStyle=shirt;c.beginPath();c.roundRect(-9,-38,18,32,7);c.fill();c.strokeStyle='#f0b98f';c.lineWidth=6;c.beginPath();if(cheer||md<0){c.moveTo(-7,-33);c.lineTo(-15,-52);c.moveTo(7,-33);c.lineTo(15,-52)}else{c.moveTo(-3,-32);c.lineTo(dir*14,-20);c.moveTo(3,-32);c.lineTo(dir*14,-20)}c.stroke();
+   c.fillStyle='#f6c9a0';c.beginPath();c.arc(0,-48,11,0,TAU);c.fill();c.fillStyle='#3b2a1a';c.beginPath();c.arc(0,-50,11.5,Math.PI,TAU);c.fill();c.fillRect(-11.5,-50,5,6);
+   const blink=cycle(t+x*.01,3.4)<.06;c.fillStyle='#222';c.strokeStyle='#222';c.lineWidth=1.6;if(blink){c.beginPath();c.moveTo(dir*4-2,-49);c.lineTo(dir*4+2,-49);c.stroke()}else{c.beginPath();c.arc(dir*4,-49,md<0?2.4:1.5,0,TAU);c.fill()}
+   c.strokeStyle='#a1432a';c.lineWidth=1.6;c.beginPath();if(md<0){c.fillStyle='#7a2a1a';c.arc(dir*3,-43,2.4,0,TAU);c.fill()}else{c.arc(dir*3,-46,4,.2,Math.PI-.2);c.stroke()}c.restore()};
+  // plank, rotated about the fulcrum; the load child sits at distance la, the effort child at distance le
+  c.save();c.translate(fx,fy);c.rotate(th);c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;const pg=c.createLinearGradient(0,-14,0,0);pg.addColorStop(0,'#f0a64a');pg.addColorStop(1,'#b8742c');c.fillStyle=pg;c.beginPath();c.roundRect(-p.la*s-24,-14,(p.la+p.le)*s+48,14,6);c.fill();c.shadowColor='transparent';
+  c.fillStyle='#d62828';for(const x of[-p.la*s,p.le*s]){c.beginPath();c.arc(x+(x<0?-12:12),-7,3,0,TAU);c.fill()}
+  const kl=.7+p.w*.006;kid(-p.la*s+2,kl,1,'#e5484d',win,mood(-1));kid(p.le*s-2,.78,-1,'#2d7ff9',win,mood(1));
   dot(c,0,-7,3,'#2d2012');c.restore();
-  const ex=fx+Math.cos(th)*p.le*s,ey=fy+Math.sin(th)*p.le*s-14;arrow(c,ex,ey-clamp(E*1.1,24,110),ex,ey,'#d62828',5,13);
-  LB(c,'Effort E = '+E.toFixed(1)+' N',ex,ey-clamp(E*1.1,24,110)-16,'center');
-  const lx=fx-Math.cos(th)*p.la*s;LB(c,'Load W = '+p.w+' N',lx,fy-14-(28+p.w*.22)-34+(th>0?0:0),'center');
+  const W=(x,y)=>[fx+Math.cos(th)*x-Math.sin(th)*y,fy+Math.sin(th)*x+Math.cos(th)*y];
+  // dust puffs where the plank landed
+  for(const q of LV.puffs){const a=(now-q.t)/800;c.save();c.globalAlpha=.55*(1-a);c.fillStyle='#d9c9a3';for(let i=0;i<5;i++){const d=(i-2)*(8+a*14);c.beginPath();c.arc(q.x+d,q.y-a*16-Math.abs(i-2)*3,5+a*9,0,TAU);c.fill()}c.restore()}
+  // handles: both kids slide along the plank, the red arrow is the effort pushed, the weight blocks change the load
+  const [lx0,ly0]=W(-p.la*s,-14-34*kl),[ex0,ey0]=W(p.le*s,-14-34*.78);window.PhysicaHandle(c,'la',lx0,ly0,26);window.PhysicaHandle(c,'le',ex0,ey0,26);
+  const [ex,ey]=W(p.le*s,-14),al=14+p.e*.62,ay=ey-64;if(p.e>0)arrow(c,ex,ay-al,ex,ay,'#d62828',5,13);window.PhysicaHandle(c,'e',ex,ay-al,16);
+  LB(c,'Effort pushed '+p.e+' N',ex-14,ay-al/2-8,'right',13);LB(c,'(balance needs '+E.toFixed(1)+' N)',ex-14,ay-al/2+10,'right',11);
+  LB(c,'Load W = '+p.w+' N',lx0-30,ly0-24,'right');
+  // weight blocks: tap − / + (or drag the stack up and down)
+  const nb=Math.ceil(p.w/10),bx=70,by=372;for(let i=0;i<nb;i++){const hf=i===nb-1&&p.w%10?.5:1,y=by-16*(i+1)+(hf<1?8:0);c.save();c.shadowColor='#0004';c.shadowBlur=4;c.shadowOffsetY=2;c.fillStyle=i%2?'#5b6f82':'#46586a';c.beginPath();c.roundRect(bx-30,y,60,14*hf+(hf<1?0:0),4);c.fill();c.restore();c.fillStyle='#ffffffaa';c.fillRect(bx-26,y+2,52,2)}
+  window.PhysicaHandle(c,'w',bx,by-8*nb,30);LB(c,'Load blocks',bx,by-16*nb-14,'center',12);
+  for(const [dx,d,g] of[[-30,-1,'−'],[30,1,'+']]){const x=bx+dx*.9,y=394;c.fillStyle='#ffd43b';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,15,0,TAU);c.fill();c.stroke();c.fillStyle='#3a2200';c.fillRect(x-7,y-1.5,14,3);if(d>0)c.fillRect(x-1.5,y-7,3,14);window.PhysicaHandle(c,'w',x,y,15,d*5/5)}
+  if(win)for(let i=0;i<6;i++){const a=t*1.4+i*1.05,x=fx+Math.cos(a)*(120+i*14),y=190+Math.sin(a*1.3)*50;PT(c,'★',x,y,'#ffc107',22+(i%3)*4,'center')}
   // distances under the plank
   ln(c,fx-p.la*s,368,fx,368,'#fff',2);ln(c,fx,368,fx+p.le*s,368,'#fff',2);for(const x of[fx-p.la*s,fx,fx+p.le*s])ln(c,x,362,x,374,'#fff',2);
   LB(c,'load arm '+p.la.toFixed(2)+' m',fx-p.la*s/2,392,'center',12);LB(c,'effort arm '+p.le.toFixed(2)+' m',fx+p.le*s/2,392,'center',12)},
- assumption:'Ideal first-class lever: the plank is light and there is no friction at the fulcrum; effort and load act vertically.'});
+ assumption:'Ideal first-class lever: the plank is light and there is no friction at the fulcrum; effort and load act vertically. The plank tilts toward the larger moment (force × arm) and stops when it touches the ground.'});
 
 /* ======================= Chapter 8: building atoms ======================= */
 const EL=['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca'],NM=['Hydrogen','Helium','Lithium','Beryllium','Boron','Carbon','Nitrogen','Oxygen','Fluorine','Neon','Sodium','Magnesium','Aluminium','Silicon','Phosphorus','Sulphur','Chlorine','Argon','Potassium','Calcium'];

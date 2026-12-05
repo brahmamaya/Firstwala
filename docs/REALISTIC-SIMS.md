@@ -10,3 +10,10 @@ Goal: each 2D simulation looks like the real lab bench or real object, not a fla
 6. Do not change `metrics`, `controls`, ids, titles or lesson text unless a number is wrong; only `draw`.
 7. Check every changed sim with a screenshot at the slider minimum, default and maximum (script: `/tmp/wi/shot.js <id> <png>`), and look at it.
 8. Speed: no per-frame allocation of big gradients inside loops over many items; draw at most a few hundred paths per frame.
+
+## Handles: direct manipulation on the canvas (written once in `app.js`)
+1. A sim declares plain data `handles:[{key:'la',axis:'x'|'y',dir:1|-1,per:<canvas px per control unit>}]` (`key` = a control key; passes through `labkit.js` like `kidGoal`).
+2. Its `draw` calls `window.PhysicaHandle(c,key,x,y,r)` every frame, in the same coordinates it draws in: it draws the hover/drag glow and the pulsing 'Drag me!' hint on the first handle until the first use, and registers the hit circle.
+3. Adding a 6th argument `delta` (+1/-1) makes it a tap button (value changes by delta x step); the sim draws the button itself.
+4. Pointer events (mouse + touch) change the control by pointer distance x dir / per, snapped to min/max/step, and update the slider; sliders stay the keyboard route. A sim with `handles` ignores empty-stage steering.
+5. Sample: `c9-lever` in `class9-new.js`; browser check: `/tmp/wi/kid2.js` pattern (mouse drag, mouse tap, touch tap change the slider).

@@ -1,4 +1,4 @@
-/* Checks the Rank mode past-year question files (rank-pyq-*.js) for structural mistakes:
+/* Checks the Competitive mode past-year question files (rank-pyq-*.js) for structural mistakes:
    answer kinds, option counts, answer index range, exam labels, brace markup, duplicate options, diagram shapes,
    figure mentioned but missing. It cannot judge physics: every new chapter must also get the independent
    solve-it-blind verification pass described in START-HERE.txt ("Quality rules for every chapter").

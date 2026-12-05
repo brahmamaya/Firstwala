@@ -1,4 +1,4 @@
-/* Past-year questions for Rank mode · JEE Mains · Optics (ray optics and wave optics), grouped by topic and sub-topic.
+/* Past-year questions for Competitive mode · JEE Mains · Optics (ray optics and wave optics), grouped by topic and sub-topic.
    Sources: JEE Main, JEE Advanced, IIT-JEE and AIEEE papers. Wording as in the paper; solutions written for this site.
    Fields: y = exam and year, tp = topic, st = sub-topic, q = question, o + c = options and correct index (or array of indices),
    n = numerical answer, s = worked solution, fig = diagram (PhysicaFig spec). M(...) builds a multiple-choice entry, N(...) a numerical one, A(...) a written (multi-part) answer. */
