@@ -139,7 +139,7 @@ add({...E6,id:'c8-sea-breeze',title:'Why does the wind blow? Sea and land breeze
   const hotX=dir>=0?520:140,coldX=dir>=0?140:520;
   if(!calm)for(let k=0;k<3;k++){const ph=cycle(t*.5+k/3,1);c.globalAlpha=Math.sin(ph*PI);arrow(c,hotX-30+k*30,285-ph*90,hotX-30+k*30,255-ph*90,'#ff5a36',3,8);arrow(c,coldX-30+k*30,170+ph*90,coldX-30+k*30,200+ph*90,'#3b82f6',3,8);c.globalAlpha=1}
   // thermometers: drag the red top up or down
-  const hs=225+110*(1-(p.sea-15)/15),hl=245+90*(1-(p.land-15)/30);thermometer(c,50,225,110,p.sea,15,30,5);thermometer(c,640,245,90,p.land,15,45,10);
+  const hs=205+110*(1-(p.sea-15)/15),hl=225+90*(1-(p.land-15)/30);thermometer(c,50,205,110,p.sea,15,30,5);thermometer(c,640,225,90,p.land,15,45,10);
   window.PhysicaHandle(c,'land',sx,sy,30);grip(c,50,hs,true);window.PhysicaHandle(c,'sea',50,hs,16);grip(c,640,hl,true);window.PhysicaHandle(c,'land',640,hl,16);
   LB(c,dir>=0?'Sea: cooler, higher pressure':'Sea: warmer, lower pressure',30,362,'left');LB(c,dir>=0?'Land: warmer, lower pressure':'Land: cooler, higher pressure',660,362,'right');
   LB(c,'Sea '+p.sea+' °C',30,388,'left');LB(c,'Land '+p.land+' °C',660,388,'right');
@@ -168,7 +168,7 @@ add({...E8,id:'c8-elements-compounds',title:'Element, compound or mixture?',
   // the sample jar (left) and the magnifier lens that zooms in on it
   c.save();c.shadowColor='#0006';c.shadowBlur=12;c.shadowOffsetY=5;c.fillStyle=p.kind==='compound'?'#a9dcf3cc':'#e8f4f833';c.strokeStyle='#d5efe6';c.lineWidth=3;c.beginPath();c.roundRect(60,215,80,110,[8,8,12,12]);c.fill();c.stroke();c.restore();
   for(let k=0;k<7;k++){const x=75+(k*37)%50,y=235+(k*53)%75+Math.sin(t*2+k)*3;dot(c,x,y,3,p.kind==='compound'?'#ffffffcc':k%3||p.kind==='element'?'#e5484d':'#3b6fd8')}
-  box(c,67,203,66,16,'#8a6a3d','#4b3920',4);PT(c,p.kind==='compound'?'Water':p.kind==='element'?'Oxygen':'Air-like gas',100,342,'#fbf6e6',13,'center');
+  box(c,67,203,66,16,'#8a6a3d','#4b3920',4);PT(c,p.kind==='compound'?'Water':p.kind==='element'?'Oxygen':'Air-like gas',100,338,'#fbf6e6',13,'center');
   ln(c,140,225,cx-Rr+14,cy-50,'#ffffff55',1.5,[5,5]);ln(c,140,315,cx-Rr+14,cy+50,'#ffffff55',1.5,[5,5]);
   ln(c,cx+Rr*.71,cy+Rr*.71,cx+Rr*.71+34,cy+Rr*.71+30,'#6b4a2a',11);
   c.save();c.shadowColor='#0008';c.shadowBlur=14;c.shadowOffsetY=5;const lg=c.createRadialGradient(cx,cy,20,cx,cy,Rr);lg.addColorStop(0,'#e8f6ff');lg.addColorStop(1,'#bcd9ec');dot(c,cx,cy,Rr,lg,'#8a6a3d',9);c.restore();
@@ -178,11 +178,11 @@ add({...E8,id:'c8-elements-compounds',title:'Element, compound or mixture?',
     else{const col=s==='O2'?'#e5484d':'#3b6fd8';ln(c,x-bond/2*Math.cos(rot),y-bond/2*Math.sin(rot),x+bond/2*Math.cos(rot),y+bond/2*Math.sin(rot),'#444',3);
       for(const sg of[-1,1]){const ax=x+sg*bond/2*Math.cos(rot),ay=y+sg*bond/2*Math.sin(rot);dot(c,ax,ay,9.5,col,'#0006');dot(c,ax-3,ay-3,2.5,'#ffffff88')}}});
   c.restore();
-  LB(c,KIND[p.kind],cx,90,'center',13);PT(c,'Molecules  '+p.n,100,356,'#fbf6e6',13,'center');tapBtn(c,'n',72,380,-1);tapBtn(c,'n',128,380,1);
+  LB(c,KIND[p.kind],cx,90,'center',13);PT(c,'Molecules  '+p.n,100,360,'#fbf6e6',13,'center');tapBtn(c,'n',72,384,-1);tapBtn(c,'n',128,384,1);
   const key=p.kind==='compound'?[['#e5484d','Oxygen atom'],['#f7f7f7','Hydrogen atom']]:p.kind==='element'?[['#e5484d','Oxygen atom']]:[['#e5484d','Oxygen atom'],['#3b6fd8','Nitrogen atom']];
   key.forEach(([col,name],i)=>{dot(c,56,118+i*24,7,col,'#0006');PT(c,name,69,118+i*24,'#fbf6e6',12.5)});
   // the composition bar: in a mixture you may slide the line to any ratio; in a compound it is locked
-  const bx0=590,bw=56,y0=120,hh=250,mixk=p.kind==='mixture',fr=mixk?p.o2/100:p.kind==='element'?1:1/3,top=y0+hh*(1-fr);PT(c,'Share of the sample',618,104,'#fbf6e6',11,'center');
+  const bx0=590,bw=56,y0=120,hh=250,mixk=p.kind==='mixture',fr=mixk?p.o2/100:p.kind==='element'?1:1/3,top=y0+hh*(1-fr);PT(c,'Sample share',618,104,'#fbf6e6',11,'center');
   c.save();c.shadowColor='#0006';c.shadowBlur=8;c.shadowOffsetY=3;box(c,bx0,y0,bw,hh,'#3b6fd8','#fbf6e6',8);c.restore();
   if(p.kind==='compound'){box(c,bx0,y0,bw,hh,'#f7f7f7','#fbf6e6',8)}
   c.save();c.beginPath();c.roundRect(bx0,y0,bw,hh,8);c.clip();c.fillStyle='#e5484d';c.fillRect(bx0,top,bw,y0+hh-top);c.restore();
