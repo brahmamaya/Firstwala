@@ -515,7 +515,7 @@ add({...ch(18,'Neural Control and Coordination'),id:'bio-action-potential',title
  tryText:'Increase the stimulus slowly. At what value does the impulse fire?',
  controls:[R('stim','Stimulus strength',0,40,1,25,'mV'),R('thr','Threshold depolarisation',10,25,1,15,'mV')],
  metrics:(p,t)=>{const fire=p.stim>=p.thr,v=apV(p,cycle(t,4));return[N('Fires?',fire?'Yes — all-or-none spike':'No (sub-threshold)'),N('Membrane potential now',v,'mV',0),N('Resting potential',-70,'mV',0),N('Na⁺/K⁺ pump','3 Na⁺ out for 2 K⁺ in')]},
- draw:(c,p,t)=>{stage(c,290,318,260,110,'#ffb454');const fire=p.stim>=p.thr,s=lit(c,{scale:48,cx:290,cy:318,pitch:-.1,yaw:.5}),T=cycle(t,4),front=-3+T*2.2,R0=.6,X0=-3.4,X1=3.4,A=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];
+ draw:(c,p,t)=>{stage(c,290,318,260,110,'#ffb454');const fire=p.stim>=p.thr,s=lit(c,{scale:42,cx:290,cy:332,pitch:-.1,yaw:.5}),T=cycle(t,4),front=-3+T*2.2,R0=.6,X0=-3.4,X1=3.4,A=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];
   const AX=AXL||(AXL=Array.from({length:35},(_,i)=>[-3.4+6.8*i/34,0,0])),zone=x=>{const d=x-front;return !fire?0:d<0&&d>-.8?1:d<=-.8&&d>-1.7?2:0};
   /* membrane: outer and inner leaflet shells coloured by state (cream = resting, gold = depolarised, lilac = repolarising) */
   s.tube(AX,R0,u=>{const z=zone(X0+6.8*u);return z===1?'#ffc919':z===2?'#b197fc':'#f5deb8'},{alpha:.5,segs:20});
@@ -687,7 +687,7 @@ add({...ch(19,'Chemical Coordination and Integration'),id:'bio-endocrine-glands'
  tryText:'Which gland sits on top of each kidney, and what does its medulla secrete?',
  controls:[S('g','Gland','thyroid',Object.keys(GL).map(k=>[k,GL[k][0]]))],
  metrics:p=>{const d=GL[p.g];return[N('Gland',d[0]),N('Main hormones',d[1])]},
- draw:(c,p,t)=>{stage(c,190,268,170,150,'#7e8ce0');const s=lit(c,{scale:46,cx:190,cy:268,pitch:.02}),on=k=>k===p.g,col=(k,a)=>on(k)?'#ffd43b':a,SK='#fbe6d6';
+ draw:(c,p,t)=>{stage(c,190,280,160,140,'#7e8ce0');const s=lit(c,{scale:41,cx:190,cy:280,pitch:.02}),on=k=>k===p.g,col=(k,a)=>on(k)?'#ffd43b':a,SK='#fbe6d6';
   const L=(k,q,dx,dy)=>s.callout(q,GL[k][0],on(k)?'#ffd43b':'#cfdde8',dx,dy,on(k)?13:10),HL=(k,q,r)=>{if(on(k))s.ball(q,r*.55,'#ffd43b',{glow:true,flat:true,lift:6})};
   /* body outline: head, neck, torso, arms (translucent so the glands show through) */
   s.mesh([0,2.7,0],[.5,.62,.4],SK,{alpha:.4,rings:12,segs:18});s.tube([[0,2.2,0],[0,1.85,0]],.17,SK,{alpha:.3,segs:10});
