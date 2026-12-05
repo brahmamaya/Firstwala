@@ -66,7 +66,7 @@ add({...L9,id:'c10-glass-slab',title:'Refraction through a glass slab',
   // angle arcs drawn with a protractor
   const arc=(x,y,a0,a1,rr,col)=>{c.save();c.strokeStyle=col;c.lineWidth=1.6;c.beginPath();c.arc(x,y,rr,Math.min(a0,a1),Math.max(a0,a1));c.stroke();c.restore()};
   if(p.i>1){arc(ix,top,-PI/2,-PI/2-i,38,ink);arc(ix,top,PI/2,PI/2-r,46,'#2d6b62');arc(ox,bot,PI/2,PI/2-i,38,ink)}
-  PT(c,'i = '+f(p.i,0)+'°',ix-78,top-34,ink,13,'left','700');PT(c,'r = '+f(deg(r),1)+'°',ix+10,top+40,'#2d6b62',13,'left','700');PT(c,'e = '+f(p.i,0)+'°',ox+10,bot+62,ink,13,'left','700');
+  PT(c,'i = '+f(p.i,0)+'°',ix-78,top-34,ink,13,'left','700');PT(c,'r = '+f(deg(r),1)+'°',ix+Math.max(14,46*Math.sin(r)+14),top+56,'#2d6b62',13,'left','700');PT(c,'e = '+f(p.i,0)+'°',ox-62,bot+52,ink,13,'left','700');
   const d=p.t*Math.sin(i-r)/Math.cos(r);if(p.i>3){const nx=Math.cos(i),ny=-Math.sin(i),mx=ox+60*Math.sin(i),my=bot+60*Math.cos(i);ln(c,mx,my,mx+nx*d*K,my+ny*d*K,'#0b8a6a',2.2);PT(c,'d = '+f(d,2)+' cm',mx+nx*d*K+8,my+ny*d*K+4,'#0b8a6a',13,'left','700')}},
  assumption:'Slab in air; monochromatic light; thickness drawn to scale.'});
 
