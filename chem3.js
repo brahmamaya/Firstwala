@@ -225,7 +225,7 @@ add({...ch(8,'Organic Chemistry – Some Basic Principles and Techniques','ORGAN
  draw:(c,p,t)=>{const sc=Lscene(c,{cx:300,cy:262,k:70,yaw:.3+t*.25,pitch:.28}),m=pentMol(p.i),CL={C:'#6b7480',H:'#f1f3f5'};Lstage(c);
   m.hh.forEach(([a,b])=>sc.stick(m.pos[a],m.pos[b],6,CL[m.el[a]],CL[m.el[b]]));m.cc.forEach(([a,b])=>sc.stick(m.pos[a],m.pos[b],10,CL.C,CL.C));
   m.pos.forEach((q,i)=>sc.ball(q,m.el[i]==='H'?11:19.5,CL[m.el[i]]));sc.run();const l=sc.P(m.pos[m.lab]);
-  Lnote(c,`${PENT[p.i-1][0]} — b.p. ${PENT[p.i-1][1]} °C`,666,140,l[0],l[1],'#7a5a00','right');Lplaque(c,'grey: carbon · white: hydrogen (C₅H₁₂)',44,98,'left',13,'#1f3b57')},
+  Lnote(c,`${PENT[p.i-1][0]} — b.p. ${PENT[p.i-1][1]} °C`,656,140,l[0],l[1],'#7a5a00','right');Lplaque(c,'grey: carbon · white: hydrogen (C₅H₁₂)',44,98,'left',13,'#1f3b57')},
  assumption:'Boiling points at 1 atm.'});
 
 /* 9 Hydrocarbons */

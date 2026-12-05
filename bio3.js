@@ -252,7 +252,7 @@ add({...ch(15,'Body Fluids and Circulation'),id:'bio-double-circulation',title:'
  controls:[S('loop','Highlight','both',[['both','Both circuits'],['pul','Pulmonary circuit'],['sys','Systemic circuit']]),R('hr','Heart rate',50,150,1,72,'beats/min')],
  metrics:p=>[N('Pulmonary circuit','RV → pulmonary artery → lungs → pulmonary veins → LA'),N('Systemic circuit','LV → aorta → body → venae cavae → RA'),N('Unusual vessels','Pulmonary artery: deoxygenated; pulmonary vein: oxygenated')],
 /*BEGIN dcdraw*/
- draw:(c,p,t)=>{stage(c,348,215,240,150,'#e0527a');const s=P3.scene(c,{scale:80,cy:206,pitch:.04,yaw:-1.0,pitch:.1}),beat=1+.07*Math.max(0,Math.sin(t*p.hr/60*TAU)),hl=k=>p.loop==='both'||p.loop===k;
+ draw:(c,p,t)=>{stage(c,348,215,240,150,'#e0527a');const s=P3.scene(c,{scale:80,cy:206,pitch:.04,yaw:1.38,pitch:.1}),beat=1+.07*Math.max(0,Math.sin(t*p.hr/60*TAU)),hl=k=>p.loop==='both'||p.loop===k;
   torsoShell(s);heart(s,[.07,-.07,0],.588*beat,{rotY:PI/2});lungs(s,[0,.2,0],1.1);
   /* Paths start/end at the heart model's own vessel stumps (heart rotY=PI/2: patient's right = +z, left = -z). circ(): path, index of the capillary bed (colour switch). */
   const T=[.217,.577,-.029],pulL=[T,[.14,.62,-.3],[.1,.52,-.5],[.06,.3,-.62],[.04,.1,-.62],[0,.05,-.6],[-.06,.2,-.5],[-.1,.25,-.33]],pulR=[T,[.14,.62,.2],[.1,.5,.5],[.06,.3,.64],[.04,.1,.64],[0,.1,.55],[-.14,.3,.4],[-.3,.3,.15],[-.28,.28,-.15],[-.1,.25,-.33]],
