@@ -1,6 +1,6 @@
 /* Test Series entry points. The series pack (login, tests, results) is fetched only when a student opens it, and the exam screen
    only when a test starts, so the lab itself stays as light as before.
-   - any element with  data-series-exam="NEET|JEE_MAIN|JEE_ADV"  opens that exam's tests (the pills inside Rank mode use this)
+   - any element with  data-series-exam="NEET|JEE_MAIN|JEE_ADV"  opens that exam's tests (the pills inside Competitive mode use this)
    - the landing page announces the Test Series in the 'For learners' card (landing.js) */
 (() => {
 'use strict';

@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Electronic Devices (semiconductors, p-n junction, rectifier, Zener, LED, photodiode, solar cell, logic gates). Same page as the other chapters. No past-year questions yet.
+/* Competitive mode · JEE Mains Physics · Electronic Devices (semiconductors, p-n junction, rectifier, Zener, LED, photodiode, solar cell, logic gates). Same page as the other chapters. No past-year questions yet.
    Loaded with the JEE pack. Plain data only; the diagrams (edband, edpn, ediv, edhw, edfw, edzen, edgate) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Constants used in the examples: e = 1.6 × 10⁻¹⁹ C, h = 6.63 × 10⁻³⁴ J s, hc = 1240 eV nm = 1.99 × 10⁻²⁵ J m. Si: Eg = 1.1 eV, nᵢ = 1.5 × 10¹⁶ m⁻³, μe = 0.135 m²/(V s), μh = 0.048 m²/(V s). Boolean complement is written with a bar over the letter. */

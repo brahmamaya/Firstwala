@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Maths · Sequences and Series. STUB: the chapter content (guide, formulas, revise, most asked) is not written yet;
+/* Competitive mode · JEE Mains Maths · Sequences and Series. STUB: the chapter content (guide, formulas, revise, most asked) is not written yet;
    this file only lets the page open and show the PYQ tab. The owner asks for the content separately. */
 (() => {
 'use strict';

@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Maths · Permutations and Combinations. Same page as the other chapters; plain data, loaded with the JEE pack.
+/* Competitive mode · JEE Mains Maths · Permutations and Combinations. Same page as the other chapters; plain data, loaded with the JEE pack.
    F(section, level, name, formulas, how to apply, example): level 1 = must know, 2 = also useful. Every example number was checked by computation. */
 (() => {
 'use strict';

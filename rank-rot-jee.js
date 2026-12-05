@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Rotational Motion (system of particles and rotational motion). Same page as the other chapters;
+/* Competitive mode · JEE Mains Physics · Rotational Motion (system of particles and rotational motion). Same page as the other chapters;
    past-year questions are in the rank-pyq file. Loaded with the JEE pack. Plain data only; the diagrams (roll, ladder) are drawn by rank-figs.js.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful. */
 (() => {

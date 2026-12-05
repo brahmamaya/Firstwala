@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Physics · Dual Nature of Matter and Radiation. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
+/* Competitive mode · JEE Mains Physics · Dual Nature of Matter and Radiation. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
    Loaded with the JEE pack. Plain data only; the diagrams (dnpe, dniv, dnkf, dnlam, dndg) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Constants used in the examples: h = 6.63 × 10⁻³⁴ J s, hc = 1240 eV nm = 1.99 × 10⁻²⁵ J m, e = 1.6 × 10⁻¹⁹ C, m = 9.1 × 10⁻³¹ kg, mp = 1.67 × 10⁻²⁷ kg, c = 3 × 10⁸ m/s. */

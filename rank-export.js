@@ -1,4 +1,4 @@
-/* Rank mode · PYQ slide export. Makes 16:9 black slides (one question per slide, room left for the solution) and saves them
+/* Competitive mode · PYQ slide export. Makes 16:9 black slides (one question per slide, room left for the solution) and saves them
    as a PDF (slides as pages) or as an editable PowerPoint (real text boxes). Built in the browser: no library, no server,
    nothing leaves the device. Loaded only when a student presses Download. */
 (() => {

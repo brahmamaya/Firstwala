@@ -1,4 +1,4 @@
-/* Diagram renderer shared by the Rank mode pack and the tutor pack (window.PhysicaFig). */
+/* Diagram renderer shared by the Competitive mode pack and the tutor pack (window.PhysicaFig). */
 (() => {
 'use strict';
 // Diagrams are small drawings kept as data: {w,h,alt,d:[item...]} with items

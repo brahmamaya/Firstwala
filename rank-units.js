@@ -1,4 +1,4 @@
-/* Rank mode · NEET Physics · Units and Measurements: formulas with how to apply them, short notes, most asked question types.
+/* Competitive mode · NEET Physics · Units and Measurements: formulas with how to apply them, short notes, most asked question types.
    Original notes. Every number in an example was computed before writing. */
 (() => {
 'use strict';

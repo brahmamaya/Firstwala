@@ -1,4 +1,4 @@
-/* Rank mode · JEE Mains Maths · Sets, Relations and Functions. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
+/* Competitive mode · JEE Mains Maths · Sets, Relations and Functions. Same page as the other chapters. No past-year questions yet (the PYQ tab appears only when a chapter has them).
    Loaded with the JEE pack. Plain data only; the diagrams (stven2, stven3, stmap, stgrf, stcmp, stgi, stinv) are drawn by rank-figs.js. Nothing leaves the device.
    F(section, level, name, formulas, how to apply, example, diagram): level 1 = must know, 2 = also useful.
    Every counting formula and every worked example was checked by brute force (all relations and functions on small sets, random sets for the laws). */
