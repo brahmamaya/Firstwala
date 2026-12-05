@@ -34,17 +34,40 @@ add({...L9,id:'c10-glass-slab',title:'Refraction through a glass slab',
  tryText:'Increase the angle of incidence. Does the lateral shift grow? What happens at i = 0?',
  controls:[R('i','Angle of incidence i',0,80,1,40,'°',0),R('n','Refractive index of glass',1.3,1.9,.01,1.5,'',2),R('t','Slab thickness t',2,8,.5,5,'cm',1)],
  metrics:p=>{const r=Math.asin(Math.sin(rad(p.i))/p.n),d=p.t*Math.sin(rad(p.i)-r)/Math.cos(r);return[N('Angle of refraction r',deg(r),'°',1),N('Angle of emergence e',p.i,'°',1),N('Lateral displacement d',d,'cm',2),N('Speed of light in glass',3e8/p.n,'m/s',3)]},
- draw:(c,p,t)=>{const K=34,top=245-p.t*K/2,bot=245+p.t*K/2,x0=150,x1=600,ix=330,i=rad(p.i),r=Math.asin(Math.sin(i)/p.n);
-  box(c,x0,top,x1-x0,bot-top,'#7fc8e83a','#bfe8ff',2);T(c,'glass  n = '+f(p.n,2),x1-8,bot-12,'#bfe8ff',12,'right');
-  const L=170,sx=ix-L*Math.sin(i),sy=top-L*Math.cos(i),ox=ix+(bot-top)*Math.tan(r),E=150;
-  ln(c,ix,top-80,ix,top+50,C.muted,1.2,[5,5]);ln(c,ox,bot-50,ox,bot+80,C.muted,1.2,[5,5]);
-  arrow(c,sx,sy,(sx+ix)/2,(sy+top)/2,C.gold);ln(c,sx,sy,ix,top,C.gold,2.5);ln(c,ix,top,ox,bot,C.gold,2.5);
-  const ex=ox+E*Math.sin(i),ey=bot+E*Math.cos(i);ln(c,ox,bot,ex,ey,C.gold,2.5);arrow(c,ox,bot,(ox+ex)/2,(bot+ey)/2,C.gold);
-  // undeviated path and the lateral shift
-  const ux=ix+(bot-top+E*Math.cos(i))*Math.tan(i),uy=bot+E*Math.cos(i);ln(c,ix,top,ux,uy,C.gold+'66',1.5,[6,6]);
-  const d=p.t*Math.sin(i-r)/Math.cos(r);if(p.i>3){const nx=Math.cos(i),ny=-Math.sin(i),mx=ox+60*Math.sin(i),my=bot+60*Math.cos(i);ln(c,mx,my,mx+nx*d*K,my+ny*d*K,C.mint,2);T(c,'d = '+f(d,2)+' cm',mx+nx*d*K+8,my+ny*d*K+4,C.mint,13)}
-  T(c,'i = '+f(p.i,0)+'°',ix-70,top-30,C.white,13);T(c,'r = '+f(deg(r),1)+'°',ix+8,top+28,C.white,13);T(c,'e = '+f(p.i,0)+'°',ox+10,bot+60,C.white,13);
-  T(c,'normal',ix+5,top-70,C.muted,11)},
+ draw:(c,p,t)=>{const K=28,top=245-p.t*K/2,bot=245+p.t*K/2,x0=150,x1=600,ix=330,i=rad(p.i),r=Math.asin(Math.sin(i)/p.n),L=125,E=115,ink='#1f3b57',paper='#fbfaf5',PT=(c,s,x,y,col,size=13,al='left',w='600')=>{c.save();c.font=w+' '+size+'px system-ui,sans-serif';c.textAlign=al;c.fillStyle=col;c.fillText(s,x,y);c.restore()};
+  // drawing board and a sheet of white paper pinned on it (the NCERT practical set-up)
+  c.save();const wd=c.createLinearGradient(0,0,0,505);wd.addColorStop(0,'#7a5434');wd.addColorStop(1,'#5b3c22');c.fillStyle=wd;c.fillRect(20,12,650,480);
+  c.globalAlpha=.08;c.strokeStyle='#000';for(let y=20;y<490;y+=7){c.beginPath();c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1);c.stroke()}c.globalAlpha=1;
+  c.shadowColor='#0006';c.shadowBlur=14;c.shadowOffsetY=4;c.fillStyle=paper;c.fillRect(50,30,590,445);c.shadowColor='transparent';
+  for(const [x,y] of [[62,42],[628,42],[62,463],[628,463]])dot(c,x,y,5,'#c0392b','#7b241c',1);
+  // the glass slab: thick edge, faint green tint of real glass, highlights
+  const g=c.createLinearGradient(0,top,0,bot);g.addColorStop(0,'#d9f1eccc');g.addColorStop(.5,'#bfe3dcaa');g.addColorStop(1,'#a9d6ceaa');
+  c.shadowColor='#0003';c.shadowBlur=10;c.shadowOffsetX=4;c.shadowOffsetY=6;c.fillStyle=g;c.beginPath();c.roundRect(x0,top,x1-x0,bot-top,3);c.fill();c.shadowColor='transparent';
+  c.strokeStyle='#5f9f95';c.lineWidth=3;c.stroke();c.strokeStyle='#ffffffcc';c.lineWidth=2;c.beginPath();c.moveTo(x0+6,top+4);c.lineTo(x1-6,top+4);c.stroke();
+  c.globalAlpha=.35;c.fillStyle='#fff';c.beginPath();c.moveTo(x0+40,top+3);c.lineTo(x0+90,top+3);c.lineTo(x0+60,bot-3);c.lineTo(x0+10,bot-3);c.fill();c.globalAlpha=1;
+  // pencil outline of the slab, as students trace it
+  c.setLineDash([2,3]);c.strokeStyle='#55555588';c.lineWidth=1;c.strokeRect(x0-2,top-2,x1-x0+4,bot-top+4);c.setLineDash([]);c.restore();
+  PT(c,'glass slab  n = '+f(p.n,2),x1-8,bot-10,'#2d6b62',12,'right');
+  const sx=ix-L*Math.sin(i),sy=top-L*Math.cos(i),ox=ix+(bot-top)*Math.tan(r),ex=ox+E*Math.sin(i),ey=bot+E*Math.cos(i);
+  ln(c,ix,top-80,ix,top+50,'#6b7c8c',1.2,[5,5]);ln(c,ox,bot-50,ox,bot+80,'#6b7c8c',1.2,[5,5]);PT(c,'normal',ix+5,top-70,'#6b7c8c',11);
+  // undeviated path (pencil) and the light ray: a red laser beam with a soft glow
+  const ux=ix+(bot-top+E*Math.cos(i))*Math.tan(i),uy=bot+E*Math.cos(i);ln(c,ix,top,ux,uy,'#55555588',1.3,[6,6]);
+  const seg=[[sx,sy,ix,top],[ix,top,ox,bot],[ox,bot,ex,ey]];
+  c.save();c.lineCap='round';for(const [w,col] of [[10,'#ff2a2a22'],[5,'#ff2a2a55'],[2.2,'#e01010']])for(const s of seg)ln(c,...s,col,w);
+  // a weak reflected ray at the top face (real glass reflects about 4 %)
+  ln(c,ix,top,ix+L*.6*Math.sin(i),top-L*.6*Math.cos(i),'#e0101040',1.5);
+  // light pulses travelling along the ray (slower inside the glass, speed c/n)
+  const len=s=>Math.hypot(s[2]-s[0],s[3]-s[1]),Ls=seg.map(len),sp=[1,1/p.n,1],tt=Ls.map((l,k)=>l/sp[k]),tot=tt.reduce((a,b)=>a+b);
+  for(let k2=0;k2<3;k2++){let u=((t*160+k2*tot/3)%tot);for(let k=0;k<3;k++){if(u<=tt[k]){const q=u/tt[k],s=seg[k];dot(c,s[0]+(s[2]-s[0])*q,s[1]+(s[3]-s[1])*q,4,'#fff6','#ff4040',2);break}u-=tt[k]}}
+  c.restore();arrow(c,sx,sy,(sx+ix)/2,(sy+top)/2,'#e01010');arrow(c,ox,bot,(ox+ex)/2,(bot+ey)/2,'#e01010');
+  // pins P, Q on the incident ray and R, S on the emergent ray
+  const pin=(x,y,l)=>{c.save();c.shadowColor='#0005';c.shadowBlur=3;c.shadowOffsetX=2;c.shadowOffsetY=2;dot(c,x,y,5.5,'#2c3e50','#111',1);c.restore();dot(c,x-1.5,y-1.5,1.8,'#fff');PT(c,l,x+9,y-6,ink,13,'left','700')};
+  pin(sx+(ix-sx)*.25,sy+(top-sy)*.25,'P');pin(sx+(ix-sx)*.65,sy+(top-sy)*.65,'Q');pin(ox+(ex-ox)*.4,bot+(ey-bot)*.4,'R');pin(ox+(ex-ox)*.85,bot+(ey-bot)*.85,'S');
+  // angle arcs drawn with a protractor
+  const arc=(x,y,a0,a1,rr,col)=>{c.save();c.strokeStyle=col;c.lineWidth=1.6;c.beginPath();c.arc(x,y,rr,Math.min(a0,a1),Math.max(a0,a1));c.stroke();c.restore()};
+  if(p.i>1){arc(ix,top,-PI/2,-PI/2-i,38,ink);arc(ix,top,PI/2,PI/2-r,46,'#2d6b62');arc(ox,bot,PI/2,PI/2-i,38,ink)}
+  PT(c,'i = '+f(p.i,0)+'°',ix-78,top-34,ink,13,'left','700');PT(c,'r = '+f(deg(r),1)+'°',ix+10,top+40,'#2d6b62',13,'left','700');PT(c,'e = '+f(p.i,0)+'°',ox+10,bot+62,ink,13,'left','700');
+  const d=p.t*Math.sin(i-r)/Math.cos(r);if(p.i>3){const nx=Math.cos(i),ny=-Math.sin(i),mx=ox+60*Math.sin(i),my=bot+60*Math.cos(i);ln(c,mx,my,mx+nx*d*K,my+ny*d*K,'#0b8a6a',2.2);PT(c,'d = '+f(d,2)+' cm',mx+nx*d*K+8,my+ny*d*K+4,'#0b8a6a',13,'left','700')}},
  assumption:'Slab in air; monochromatic light; thickness drawn to scale.'});
 
 // Chapter 10: defects of vision and their correction
