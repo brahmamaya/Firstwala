@@ -229,12 +229,13 @@ const encJpg=(cv,q=.93)=>{const P=getPool();if(!P)return toJpg(cv,q);
 
 const ARIAL='Arial,"Liberation Sans",Helvetica,sans-serif';
 async function make(o){const V=o.format==='ppt'?null:await vecStart({pageW:960,pageH:540,unitW:W}),f0=FONT;if(V)FONT=ARIAL;try{return await makeCore(o,V)}finally{FONT=f0}}   /* slides as a PDF are vector too (real, copyable text) */
-async function makeCore({items,withSol,blank,format,meta,theme,perSlide=1,onProgress,cancelled},V){
+async function makeCore({items,withSol,blank,format,meta,theme,perSlide=1,noLogo=false,onProgress,cancelled},V){
   setPalette(theme);
   const c0=document.createElement('canvas');c0.width=W;c0.height=H;cx=V?V.meter():c0.getContext('2d');
   const logo=await logoCanvas(),N=items.length,specs=[titleSlide(meta,N,withSol)];
   for(let i=0;i<N;i++){if(cancelled?.())throw new Error('cancelled');const two=perSlide===2&&i+1<N;specs.push(two?await pairSlide(items[i].q,i,items[i+1].q,N,withSol,meta):await questionSlide(items[i].q,i,N,withSol,meta,items[i].topic));if(blank)specs.push([rect(0,0,W,H,P.bg),{t:'img',k:'logo',...LOGO}]);if(two)i++;onProgress?.(i+1,N+1);if(i%4===3)await yld()}
   for(const sp of specs)for(const e of sp)if(e.t==='text')e.h=e.paras.reduce((a,p)=>a+layout(p.s,p.fs,e.w-(p.lw||0),p.b).h+(p.gap||0),0);
+  if(noLogo)for(let i=0;i<specs.length;i++)specs[i]=specs[i].filter(x=>x.k!=='logo');
   if(format==='ppt')return makePPTX(specs,logo);
   if(V){for(let i=0;i<specs.length;i++){if(cancelled?.())throw new Error('cancelled');drawSlide(specs[i],logo,V.page());onProgress?.(N+1,N+1,i+1,specs.length);if(i%6===5)await yld()}return V.finish('Physica '+meta.chapter+' PYQs')}
   const jp=[];for(let i=0;i<specs.length;i++){if(cancelled?.())throw new Error('cancelled');jp.push(encJpg(drawSlide(specs[i],logo))); /* toBlob keeps a copy of the page, so the same canvas is redrawn at once while the encoding runs off the main thread */
