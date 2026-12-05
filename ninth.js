@@ -152,10 +152,14 @@ add({base:'circuit',id:'cells-combination',title:'Cells in series and parallel',
  tryText:'Set R much smaller than r. Which arrangement gives more current?',
  controls:[S('mode','Arrangement','series',[['series','Series'],['parallel','Parallel']]),R('n','Number of cells n',1,8,1,4),R('E','EMF of each cell',1,2,.1,1.5,'V',1),R('r','Internal resistance',.1,2,.1,.5,'Ω',1),R('Rl','Load resistance R',.5,20,.5,4,'Ω',1)],
  metrics:p=>{const Is=p.n*p.E/(p.Rl+p.n*p.r),Ip=p.E/(p.Rl+p.r/p.n),I=p.mode==='series'?Is:Ip;return[N('Load current',I,'A',3),N('Terminal voltage',I*p.Rl,'V',2),N('Power in load',I*I*p.Rl,'W',2),N('Other arrangement gives',(p.mode==='series'?Ip:Is),'A',3)]},
- draw:(c,p,t)=>{const Is=p.n*p.E/(p.Rl+p.n*p.r),Ip=p.E/(p.Rl+p.r/p.n),I=p.mode==='series'?Is:Ip,s=P3.scene(c,{scale:54,pitch:.5,cy:280});board(s,7,4);
-  if(p.mode==='series'){for(let i=0;i<p.n;i++)cell(s,[-2.8+i*.8,-1.2],'x');wire(s,[[-3.2,-1.2],[-3.2,1.2],[3.2,1.2],[3.2,-1.2],[-2.8+(p.n-1)*.8+.4,-1.2]]);flow(s,[[3.2,-1.2],[3.2,1.2],[-3.2,1.2],[-3.2,-1.2]],I,t)}
-  else{for(let i=0;i<p.n;i++){const z=-1.6+i*.42;cell(s,[-1.5,z],'x');wire(s,[[-2.2,z],[-1.9,z]]);wire(s,[[-1.1,z],[-.8,z]])}wire(s,[[-2.2,-1.6],[-2.2,1.6],[3.2,1.6],[3.2,-1.6],[-.8,-1.6],[-.8,-1.6+(p.n-1)*.42]]);wire(s,[[-2.2,-1.6],[-2.2,-1.6+(p.n-1)*.42]]);flow(s,[[3.2,-1.6],[3.2,1.6],[-2.2,1.6]],I,t)}
-  resistor(s,[1,p.mode==='series'?1.2:1.6],'x','R');const glow=clamp(I*I*p.Rl/10,0,1);s.ball([2.4,.5,p.mode==='series'?1.2:1.6],.25,glow>.05?'#ffd27a':'#5d7b8f',{glow:glow>.05});s.render();tag(c,`I = ${f(I,3)} A`,44,98,C.gold,16)},
+ draw:(c,p,t)=>{const Is=p.n*p.E/(p.Rl+p.n*p.r),Ip=p.E/(p.Rl+p.r/p.n),I=p.mode==='series'?Is:Ip,Rl=window.PhysicaReal,xR=620,yt=160,yb=372,ser=p.mode==='series',red='#c0392b',blk='#2b2f36',sp=30+Math.min(I*30,90);Rl.table(c);
+  let path;
+  if(ser){const x0=96,x1=x0+p.n*54;for(let i=0;i<p.n;i++)Rl.cell(c,x0+27+i*54,yb,52,20);c.save();c.fillStyle='#1d2126';c.beginPath();c.roundRect(x0-6,yb+13,x1-x0+12,6,3);c.fill();c.restore();
+   Rl.cable(c,[[x1+2,yb],[xR,yb],[xR,yt],[100,yt]],red);Rl.cable(c,[[100,yt],[100,yb],[x0-3,yb]],blk);path=[[x1,yb],[xR,yb],[xR,yt],[100,yt],[100,yb]]}
+  else{const cs=[...Array(p.n).keys()].map(i=>200+i*21),xl=96,xr=xl+68;Rl.cable(c,[[xl,cs[0]-14],[xl,cs[p.n-1]+14]],blk,5);Rl.cable(c,[[xr,cs[0]-14],[xr,cs[p.n-1]+14]],red,5);cs.forEach(y=>Rl.cell(c,(xl+xr)/2,y,50,16));
+   Rl.cable(c,[[xr,cs[0]-14],[xr,yt],[xR,yt],[xR,yb],[xl,yb],[xl,cs[p.n-1]+14]],red);Rl.cable(c,[[xl,yb],[xl,cs[p.n-1]+14]],blk);path=[[xr,cs[0]],[xr,yt],[xR,yt],[xR,yb],[xl,yb],[xl,cs[0]]]}
+  const lx=ser?330:360;Rl.resistor(c,lx,ser?yt:yt,p.Rl,92,28);const glow=clamp(I*I*p.Rl/10,0,1);Rl.bulb(c,500,ser?yt-26:yt-26,glow);
+  Rl.flow(c,path,t,sp,12,'#ffe27a');Rl.label(c,'R',lx,yt-36,'center',14);Rl.label(c,`I = ${f(I,3)} A`,44,98,'left',16)},
  assumption:'Identical cells; ideal connecting wires; the bulb brightness indicates load power qualitatively.'});
 
 /* ---------- Moving Charges and Magnetism ---------- */
@@ -206,10 +210,18 @@ add({base:'lorentz',id:'loop-axis-field',title:'Magnetic field on the axis of a 
  tryText:'Move the probe to x = R. What fraction of the centre field remains?',
  controls:[R('I','Current I',1,20,.5,5,'A',1),R('N','Turns N',1,100,1,20),R('Rl','Loop radius R',2,20,.5,8,'cm',1),R('x','Probe position x',-30,30,.5,6,'cm',1)],
  metrics:p=>{const Rm=p.Rl/100,x=p.x/100,B=mu0*p.N*p.I*Rm*Rm/(2*(Rm*Rm+x*x)**1.5),B0=mu0*p.N*p.I/(2*Rm);return[N('Field at probe',B*1e6,'μT',1),N('Field at centre',B0*1e6,'μT',1),N('B / B_centre',B/B0,'',3)]},
- draw:(c,p,t)=>{const s=P3.scene(c,{scale:60,cx:240,yaw:.7}),Rv=.5+p.Rl*.08,xs=p.x*.09;s.ring([0,0,0],[1,0,0],Rv,C.copper,5);s.ring([.06,0,0],[1,0,0],Rv,C.copper,5);
-  for(const sg of [-1,1])for(let i=1;i<=3;i++){const pts=[];for(let j=0;j<=40;j++){const a=PI*j/40,w=.35*i;pts.push([-(1+i*.6)*Math.cos(a)*1.4,sg*(Rv*.5+w*Math.sin(a)*1.6),0])}s.path(pts,'#7baaff66',1.3)}
-  s.arrow([-2.8,0,0],[2.8,0,0],'#7baaff',2);const Rm=p.Rl/100,Bf=x=>mu0*p.N*p.I*Rm*Rm/(2*(Rm*Rm+(x/100)**2)**1.5);s.ball([xs,0,0],.08,C.gold,{label:'probe',lift:3});s.arrow([xs,0,0],[xs+clamp(Bf(p.x)/Bf(0),0,1)*1.2,0,0],C.gold,3,11,`B = ${f(Bf(p.x)*1e6,2)} µT`);
-  for(let i=0;i<8;i++){const a=TAU*i/8+t*2;s.ball([0,Rv*Math.cos(a),Rv*Math.sin(a)],.05,C.gold,{flat:true})}s.render();
+ draw:(c,p,t)=>{const Rl=window.PhysicaReal,ay=262,cx=230,K=5,Rr=p.Rl*K,rx=Rr*.26+4,Rm=p.Rl/100,Bf=x=>mu0*p.N*p.I*Rm*Rm/(2*(Rm*Rm+(x/100)**2)**1.5),px=cx+p.x*K,rel=clamp(Bf(p.x)/Bf(0),0,1);Rl.table(c);
+  // metre rule on the bench, zero under the coil centre
+  c.save();const g=c.createLinearGradient(0,372,0,392);g.addColorStop(0,'#f6e7b4');g.addColorStop(1,'#d8be78');c.shadowColor='#0006';c.shadowBlur=6;c.shadowOffsetY=3;c.fillStyle=g;c.fillRect(70,372,320,20);c.shadowColor='transparent';c.strokeStyle='#3a2c10';c.fillStyle='#3a2c10';c.lineWidth=.8;c.font='700 8px system-ui';c.textAlign='center';for(let k=-30;k<=30;k++){const x=cx+k*K;c.beginPath();c.moveTo(x,372);c.lineTo(x,372+(k%10===0?9:k%5===0?6:4));c.stroke();if(k%10===0)c.fillText(String(k),x,388)}c.restore();
+  // field lines (schematic): rings round the two wire sections, and the axial line
+  c.save();c.strokeStyle='#bfe6ff';c.lineWidth=1.4;c.setLineDash([5,4]);c.beginPath();c.moveTo(70,ay);c.lineTo(400,ay);c.stroke();c.setLineDash([]);c.globalAlpha=.8;for(const sg of[-1,1])for(let i=1;i<=3;i++){c.beginPath();c.ellipse(cx,ay+sg*Rr,Rr*(.14+.14*i)+rx*.5,Rr*(.2+.15*i),0,0,TAU);c.stroke()}c.restore();
+  // the coil: N turns of copper wire on a clamp
+  c.save();c.fillStyle='#22272d';c.beginPath();c.roundRect(cx-9,ay+Rr+1,18,14,3);c.fill();for(let j=0;j<Math.min(5,Math.ceil(p.N/20));j++){const x=cx+(j-1)*3.5,gr=c.createLinearGradient(x-rx,0,x+rx,0);gr.addColorStop(0,'#f0b07a');gr.addColorStop(.5,'#b8651f');gr.addColorStop(1,'#6e3515');c.shadowColor='#0006';c.shadowBlur=5;c.shadowOffsetX=3;c.lineWidth=4;c.strokeStyle=gr;c.beginPath();c.ellipse(x,ay,rx,Rr,0,0,TAU);c.stroke()}c.restore();
+  for(let i=0;i<8;i++){const a=TAU*i/8+t*2;Rl.dot(c,cx+rx*Math.sin(a)*0+rx*Math.cos(a+1.5),ay+Rr*Math.sin(a),3,'#ffe27a','#5a3a00',1)}
+  // Hall probe on a stand: its tip sits on the axis at x
+  c.save();c.shadowColor='#0006';c.shadowBlur=5;c.shadowOffsetX=2;c.fillStyle='#22272d';c.fillRect(px-3.5,ay+4,7,360-ay-4);c.fillStyle='#8a939b';c.fillRect(px-6,356,12,16);c.restore();Rl.dot(c,px,ay,5,'#ffcc33','#5a3a00',1.5);
+  const L=rel*72;Rl.ln(c,px+8,ay,px+8+L,ay,'#ffcc33',4);c.save();c.fillStyle='#ffcc33';c.beginPath();c.moveTo(px+8+L+9,ay);c.lineTo(px+8+L-1,ay-6);c.lineTo(px+8+L-1,ay+6);c.fill();c.restore();
+  Rl.label(c,'probe',px,ay-28,'center',12);Rl.label(c,`B = ${f(Bf(p.x)*1e6,2)} µT`,clamp(px+8+L/2,100,380),ay+30,'center',13);
   chart(c,450,96,206,150,{title:'B along axis',xl:'x (cm)',xmin:-30,xmax:30,ymin:0,series:[{fn:Bf,col:C.gold}],marker:[p.x,Bf(p.x)]})},
  assumption:'Thin circular coil of N turns; field lines drawn schematically.'});
 

@@ -31,6 +31,33 @@ window.PhysicaChem={CPK,atom,bond,beaker,hash,tint,stick,lobe,glassBeaker};
 
 /* ---------- 1 Some Basic Concepts of Chemistry ---------- */
 const MOL={H2O:['Water',18.02,[['O',0,0,0],['H',.6,.45,0],['H',-.6,.45,0]]],CO2:['Carbon dioxide',44.01,[['C',0,0,0],['O',.75,0,0],['O',-.75,0,0]]],NH3:['Ammonia',17.03,[['N',0,0,0],['H',.55,-.3,.3],['H',-.55,-.3,.3],['H',0,-.3,-.6]]],NaCl:['Sodium chloride',58.44,[['Na',-.4,0,0],['Cl',.4,0,0]]],C6H12O6:['Glucose',180.16,null]};
+// 2D drawing helpers (copied from class10-new.js; packs are separate files): colour mix, line, ball, caption plaque with leader, dark stage
+const Lmix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*clamp(k,0,1)).toString(16).padStart(2,'0')).join('')};
+function Lln(c,x1,y1,x2,y2,col,w=2,dash=[]){c.save();c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function Lball(c,x,y,r,col){c.save();const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,Lmix(col,'#ffffff',.7));g.addColorStop(.5,col);g.addColorStop(1,Lmix(col,'#000000',.45));c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.restore()}
+function Lplaque(c,s,x,y,al='left',size=13,ink='#1f3b57'){c.save();c.font='700 '+size+'px system-ui,sans-serif';const tw=c.measureText(s).width,bx=al==='center'?x-tw/2:al==='right'?x-tw:x;c.fillStyle='#fffffff0';c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;c.beginPath();c.roundRect(bx-7,y-size/2-5,tw+14,size+10,6);c.fill();c.shadowColor='transparent';c.fillStyle=ink;c.textBaseline='middle';c.fillText(s,bx,y+1);c.restore()}
+// a caption plaque; with a target (tx, ty) a thin white leader with a dot joins it to the labelled thing
+function Lnote(c,s,x,y,tx,ty,ink='#1f3b57',al='left',size=13){if(tx!=null){c.save();c.font='700 '+size+'px system-ui,sans-serif';const tw=c.measureText(s).width,bx=al==='center'?x-tw/2:al==='right'?x-tw:x,ox=al==='center'?x:tx<bx+tw/2?bx-7:bx+tw+7,oy=al==='center'?y+size/2+5:y;c.restore();Lln(c,ox,oy,tx,ty,'#0008',3);Lln(c,ox,oy,tx,ty,'#fff',1.3);c.save();c.fillStyle='#fff';c.strokeStyle='#0008';c.beginPath();c.arc(tx,ty,3,0,TAU);c.fill();c.stroke();c.restore()}Lplaque(c,s,x,y,al,size,ink)}
+function Lstage(c){c.save();const g=c.createRadialGradient(345,230,40,345,250,380);g.addColorStop(0,'#1f4560');g.addColorStop(1,'#0a1b2a');c.fillStyle=g;c.fillRect(20,12,650,480);c.restore()}
+// wooden lab table top (gradient + grain) over the stage area; shared by the circuit and chemistry sims
+function Lbench(c,y0=12,y1=492,a='#7a5434',b='#5b3c22'){c.save();const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(20,y0,650,y1-y0);c.globalAlpha=.08;c.strokeStyle='#000';for(let y=y0+8;y<y1;y+=7){c.beginPath();c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1);c.stroke()}c.restore()}
+// a metal bar: light-to-dark gradient across its thickness (vert = across x)
+function Lbar(c,x,y,w,h,col,vert=true){const g=vert?c.createLinearGradient(x,0,x+w,0):c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,Lmix(col,'#ffffff',.45));g.addColorStop(.45,col);g.addColorStop(1,Lmix(col,'#000000',.45));c.save();c.fillStyle=g;c.fillRect(x,y,w,h);c.restore()}
+// an insulated cable along a path of points: dark outline, coloured insulation, one highlight
+function Lcable(c,pts,col,w=6){c.save();c.lineCap='round';c.lineJoin='round';for(const [lw,s] of [[w+2,'#000a'],[w,col],[w*.3,'#ffffff55']]){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=lw;c.strokeStyle=s;c.stroke()}c.restore()}
+// a glass beaker: faint tinted glass, liquid with a meniscus, rim and highlights; returns the liquid surface y
+function Lbeaker(c,x,y,w,h,liquid,level=.7){const ly=y+h*(1-level),L=liquid.slice(0,7),cr=8;c.save();
+  const body=()=>{c.beginPath();c.moveTo(x,y);c.lineTo(x,y+h-cr);c.quadraticCurveTo(x,y+h,x+cr,y+h);c.lineTo(x+w-cr,y+h);c.quadraticCurveTo(x+w,y+h,x+w,y+h-cr);c.lineTo(x+w,y)};
+  c.shadowColor='#0005';c.shadowBlur=12;c.shadowOffsetX=4;c.shadowOffsetY=6;body();c.fillStyle='#e8f6f822';c.fill();c.shadowColor='transparent';
+  c.save();body();c.clip();const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,Lmix(L,'#000000',.3)+'dd');g.addColorStop(.35,L+'cc');g.addColorStop(1,Lmix(L,'#000000',.2)+'dd');c.fillStyle=g;c.fillRect(x,ly,w,y+h-ly);
+  c.fillStyle=Lmix(L,'#ffffff',.35)+'cc';c.beginPath();c.ellipse(x+w/2,ly,w/2,4,0,0,TAU);c.fill();c.restore();
+  c.strokeStyle='#d6eef0cc';c.lineWidth=2.5;body();c.stroke();c.beginPath();c.ellipse(x+w/2,y,w/2,4.5,0,0,TAU);c.strokeStyle='#e9f8fbaa';c.lineWidth=2;c.stroke();
+  c.globalAlpha=.4;c.fillStyle='#fff';c.fillRect(x+8,y+14,4,h-34);c.globalAlpha=.7;c.fillRect(x+w-12,y+20,2,h*.35);c.restore();return ly}
+// rising bubbles (rate = how fast) between top and bot, spread over width w from x
+function Lbubbles(c,x,top,bot,w,t,n,rate){c.save();c.strokeStyle='#ffffffcc';c.fillStyle='#ffffff40';c.lineWidth=1;for(let i=0;i<n;i++){const u=cycle(t*rate+i*.37,1),bx=x+((i*53)%100)/100*w+Math.sin(t*3+i)*2,by=bot-u*(bot-top);c.beginPath();c.arc(bx,by,1.8+i%3,0,TAU);c.fill();c.stroke()}c.restore()}
+// the point a fraction u (0-1) along a 2D polyline
+function Lalong(pts,u){const ls=pts.slice(1).map((q,i)=>Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]));let d=u*ls.reduce((a,b)=>a+b,0);for(let i=0;i<ls.length;i++){if(d<=ls[i]||i===ls.length-1){const q=ls[i]?Math.min(1,d/ls[i]):0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*q,pts[i][1]+(pts[i+1][1]-pts[i][1])*q]}d-=ls[i]}}
+
 add({...ch(1,'Some Basic Concepts of Chemistry','PHYSICAL CHEMISTRY'),id:'chem-mole-concept',title:'Mole concept: mass, moles and particles',
  description:'Weigh out a substance and convert its mass into moles and into the number of molecules.',
  formula:'n = m / M ;  N = n × Nₐ  (Nₐ = 6.022 × 10²³ mol⁻¹)',
@@ -92,11 +119,19 @@ add({...ch(2,'Structure of Atom','PHYSICAL CHEMISTRY'),id:'chem-electron-configu
  tryText:'Compare Cr (24) with Mn (25) and Cu (29) with Zn (30).',
  controls:[R('Z','Atomic number Z',1,36,1,24)],
  metrics:p=>{const cfg=config(p.Z),sup=k=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');return[N('Element',`${SYM[p.Z-1]} (Z = ${p.Z})`),N('Configuration',cfg.map(([n,k])=>n+sup(k)).join(' ')),N('Unpaired electrons',unpaired(cfg),'',0),N('Magnetic',unpaired(cfg)?'Paramagnetic':'Diamagnetic')]},
- draw:(c,p,t)=>{const cfg=config(p.Z),s=P3.scene(c,{scale:46,pitch:.06,yaw:.12,cx:290,cy:290});const E={'1s':0,'2s':1,'2p':1.6,'3s':2.5,'3p':3.1,'4s':3.8,'3d':4.3,'4p':5.0};
-  SUBS.forEach(([n,cap])=>{const box=cap/2,y=-2.4+E[n]*.95,have=(cfg.find(x=>x[0]===n)||[0,0])[1];s.label([-3.3,y,0],n,have?C.white:C.muted,13);
-   for(let b=0;b<box;b++){const x=-2.6+b*.62;s.box([x,y,0],[.55,.42,.1],have?'#29475b':'#1c3040',{stroke:'#42d9ca66'});const ups=Math.min(have,box),downs=Math.max(0,have-box);
-    if(b<ups)s.arrow([x-.12,y-.16,.08],[x-.12,y+.18,.08],'#ffd43b',2.5,6);if(b<downs)s.arrow([x+.12,y+.18,.08],[x+.12,y-.16,.08],'#74c0fc',2.5,6)}});
-  s.callout([-2.6,-2.4+4.3*.95,0],'3d fills after 4s','#e9f6ff',-60,-30);s.render();tag(c,`${SYM[p.Z-1]}: yellow ↑ spin-up · blue ↓ spin-down (Hund: singles first)`,44,98,C.gold,14)},
+ draw:(c,p,t)=>{const cfg=config(p.Z),E={'1s':0,'2s':1,'2p':1.6,'3s':2.5,'3p':3.1,'4s':3.8,'3d':4.3,'4p':5.0},Y=n=>385-E[n]*47,ink='#e9f6ff';Lstage(c);
+  // energy axis, one glass box per orbital with spin arrows (yellow up, blue down)
+  Lln(c,46,398,46,128,'#7fa6c2',2);c.save();c.fillStyle='#7fa6c2';c.beginPath();c.moveTo(46,120);c.lineTo(40,132);c.lineTo(52,132);c.fill();c.restore();
+  SUBS.forEach(([n,cap])=>{const box=cap/2,y=Y(n),have=(cfg.find(x=>x[0]===n)||[0,0])[1];c.save();c.font='700 13px system-ui,sans-serif';c.fillStyle=have?ink:'#6f8ea6';c.fillText(n,60,y+4.5);
+   for(let b=0;b<box;b++){const x=100+b*36,g=c.createLinearGradient(0,y-10,0,y+10);g.addColorStop(0,have?'#3b6a8a':'#1e3a50');g.addColorStop(1,have?'#1f4560':'#12293a');c.shadowColor='#0008';c.shadowBlur=6;c.shadowOffsetY=3;c.fillStyle=g;c.beginPath();c.roundRect(x,y-10,30,20,4);c.fill();c.shadowColor='transparent';c.strokeStyle=have?'#5fd6cc':'#2c4a60';c.lineWidth=1.5;c.stroke();c.fillStyle='#ffffff22';c.fillRect(x+3,y-8,24,3);
+    const ups=Math.min(have,box),downs=Math.max(0,have-box);c.lineCap='round';c.lineWidth=3;
+    if(b<ups){c.strokeStyle=c.fillStyle='#ffd43b';c.shadowColor='#ffd43b';c.shadowBlur=6;c.beginPath();c.moveTo(x+9,y+7);c.lineTo(x+9,y-6);c.stroke();c.beginPath();c.moveTo(x+9,y-9);c.lineTo(x+4.5,y-3);c.lineTo(x+13.5,y-3);c.fill()}
+    if(b<downs){c.strokeStyle=c.fillStyle='#74c0fc';c.shadowColor='#74c0fc';c.shadowBlur=6;c.beginPath();c.moveTo(x+21,y-7);c.lineTo(x+21,y+6);c.stroke();c.beginPath();c.moveTo(x+21,y+9);c.lineTo(x+16.5,y+3);c.lineTo(x+25.5,y+3);c.fill()}}c.restore()});
+  // the same electrons as a shell model: nucleus and rings 1-4, electrons orbit slowly
+  const ne=[0,0,0,0,0];cfg.forEach(([n,k])=>ne[+n[0]]+=k);for(let n=1;n<=4;n++){const R0=22+n*20;c.save();c.strokeStyle='#7fa6c288';c.lineWidth=1.2;c.beginPath();c.arc(520,262,R0,0,TAU);c.stroke();c.restore();
+   for(let i=0;i<ne[n];i++){const a=i*TAU/ne[n]+t*1.1/n+n;Lball(c,520+R0*Math.cos(a),262+R0*Math.sin(a),4.5,'#ffd43b')}}
+  Lball(c,520,262,15,'#ff8f6b');c.save();c.font='700 12px system-ui,sans-serif';c.textAlign='center';c.fillStyle='#3b1405';c.fillText(SYM[p.Z-1],520,266);c.restore();
+  Lnote(c,'3d fills after 4s',305,168,278,Y('3d'),'#1f3b57');Lplaque(c,`${SYM[p.Z-1]}: yellow ↑ spin-up · blue ↓ spin-down (Hund: singles first)`,44,98,'left',13,'#7a5a00')},
  assumption:'Ground-state configurations of neutral atoms; boxes are energy-ordered for filling, not to scale.'});
 
 /* ---------- 3 Classification of Elements and Periodicity ---------- */
@@ -197,11 +232,19 @@ add({...ch(6,'Equilibrium','PHYSICAL CHEMISTRY'),id:'chem-ph',title:'pH of acids
  tryText:'Compare 0.1 M HCl with 0.1 M acetic acid.',
  controls:[S('k','Solute','HCl',[['HCl','Hydrochloric acid (strong)'],['AcOH','Acetic acid (weak, Kₐ 1.8×10⁻⁵)'],['NaOH','Sodium hydroxide (strong base)'],['NH3','Ammonia (weak base, K_b 1.8×10⁻⁵)']]),R('lc','Concentration (log₁₀ M)',-6,0,.1,-1,'',1)],
  metrics:p=>{const r=ph(p);return[N('Concentration',Math.pow(10,p.lc),'M',4),N('[H₃O⁺]',r.h,'M',3),N('pH',r.pH,'',2),N('Nature',r.pH<6.99?'Acidic':r.pH>7.01?'Basic':'Neutral')]},
- draw:(c,p,t)=>{const r=ph(p),s=P3.scene(c,{scale:58,cx:250,cy:290}),IND=['#e03131','#f76707','#fab005','#94d82d','#2f9e44','#1c7ed6','#5f3dc4'],hue=clamp(r.pH,0,14)/14,col=IND[Math.min(6,Math.floor(hue*7))];glassBeaker(s,[0,-1.6,0],1.3,2.8,col,.75,{alpha:.42});
-  const nH=Math.round(clamp(8+Math.log10(r.h)*1.5,0,14)),nOH=Math.round(clamp(8+Math.log10(1e-14/r.h)*1.5,0,14)),w=(i,k)=>.06*Math.sin(t*1.3+i*2.1+k);for(let i=0;i<nH;i++)s.ball([(hash(i)-.5)*2+w(i,0),-1.4+hash(i+9)*1.8+w(i,1),(hash(i+20)-.5)*1.4+w(i,2)],.09,'#ff8787',{glow:true});for(let i=0;i<nOH;i++)s.ball([(hash(i+40)-.5)*2+w(i,3),-1.4+hash(i+49)*1.8+w(i,4),(hash(i+60)-.5)*1.4+w(i,5)],.09,'#74c0fc',{glow:true});
-  // pH probe (glass electrode) in the liquid, cable to a meter that shows the same pH as the measurements panel
-  s.cyl([.55,-.15,.3],[0,1,0],.07,2.3,'#e9ecef',{alpha:.55,seg:8});s.ball([.55,-1.32,.3],.1,'#adb5bd',{alpha:.7});s.tube([[.55,1,.3],[.55,1.5,.3],[-.6,1.9,.3],[-1.9,1.2,.3],[-2.45,-.6,.3]],.025,'#212529',{segs:5});s.box([-2.5,-1.1,.3],[1,.9,.45],'#343a40');s.box([-2.5,-.95,.54],[.78,.36,.02],'#0b3d2e');s.engrave([-2.5,-.95,.58],`pH ${f(r.pH,2)}`,'#69db7c',11,9e5);
-  for(let i=0;i<=14;i++)s.box([2.2,-1.6+i*.2,0],[.3,.18,.3],IND[Math.min(6,Math.floor(i/14*7-1e-9))]);s.arrow([2.9,-1.6+r.pH*.2,0],[2.42,-1.6+r.pH*.2,0],'#e9f6ff',2.5,7,`pH ${f(r.pH,2)}`);s.callout([1.2,-.5,0],'universal indicator colour',col,30,-80);s.render();tag(c,'red: H₃O⁺ · blue: OH⁻ (number ∝ log concentration)',44,98,C.muted,13)},
+ draw:(c,p,t)=>{const r=ph(p),IND=['#e03131','#f76707','#fab005','#94d82d','#2f9e44','#1c7ed6','#5f3dc4'],col=IND[Math.min(6,Math.floor(clamp(r.pH,0,14)/14*7))],bx=215,by=165,bw=170,bh=200,bot=by+bh;Lbench(c);const ly2=Lbeaker(c,bx,by,bw,bh,col,.75);
+  // H3O+ (red) and OH- (blue) ions, count follows log concentration, drifting slowly
+  const nH=Math.round(clamp(8+Math.log10(r.h)*1.5,0,14)),nOH=Math.round(clamp(8+Math.log10(1e-14/r.h)*1.5,0,14)),ion=(i,s,cl)=>{const x=bx+bw/2+(hash(i+s)-.5)*(bw-40)+4*Math.sin(t*1.3+i*2.1),y=ly2+18+hash(i+s+9)*(bot-ly2-40)+4*Math.cos(t*1.1+i);Lball(c,x,y,5.5,cl);c.strokeStyle='#ffffffcc';c.lineWidth=1;c.beginPath();c.arc(x,y,5.5,0,TAU);c.stroke()};
+  for(let i=0;i<nH;i++)ion(i,0,'#ff6b6b');for(let i=0;i<nOH;i++)ion(i,40,'#4dabf7');
+  // glass pH electrode in the liquid, cable draped over to a meter showing the same pH
+  const px=335,gx=c.createLinearGradient(px-5,0,px+5,0);gx.addColorStop(0,'#cfe9ee99');gx.addColorStop(.4,'#ffffffcc');gx.addColorStop(1,'#9fc4cc99');c.save();c.fillStyle=gx;c.strokeStyle='#7ea6af';c.beginPath();c.roundRect(px-5,128,10,by+bh-52-128,4);c.fill();c.stroke();c.fillStyle='#2b2f33';c.beginPath();c.roundRect(px-7,122,14,24,3);c.fill();c.beginPath();c.ellipse(px,by+bh-50,8,11,0,0,TAU);c.fillStyle='#e9f6f8cc';c.fill();c.stroke();c.restore();
+  const bz=u=>{const m=1-u;return[m*m*m*335+3*m*m*u*335+3*m*u*u*110+u*u*u*110,m*m*m*124+3*m*m*u*88+3*m*u*u*150+u*u*u*292]};Lcable(c,Array.from({length:21},(_,i)=>bz(i/20)),'#2b2f33',4);
+  c.save();c.shadowColor='#0007';c.shadowBlur=10;c.shadowOffsetY=5;let g=c.createLinearGradient(0,290,0,372);g.addColorStop(0,'#5a6168');g.addColorStop(1,'#2b3036');c.fillStyle=g;c.beginPath();c.roundRect(48,290,124,82,8);c.fill();c.shadowColor='transparent';g=c.createLinearGradient(0,300,0,334);g.addColorStop(0,'#0b3d2e');g.addColorStop(1,'#146348');c.fillStyle=g;c.beginPath();c.roundRect(58,300,104,36,4);c.fill();c.strokeStyle='#111';c.stroke();c.font='700 20px ui-monospace,monospace';c.textAlign='center';c.fillStyle='#69db7c';c.fillText(`pH ${f(r.pH,2)}`,110,325);for(let i=0;i<3;i++)Lball(c,72+i*38,354,6,'#8d949b');c.restore();
+  // universal-indicator scale (pH 0 at the bottom) with a pointer
+  for(let i=0;i<=14;i++){const y=372-16*i-8,k=IND[Math.max(0,Math.min(6,Math.floor(i/14*7-1e-9)))],g=c.createLinearGradient(520,0,548,0);g.addColorStop(0,Lmix(k,'#ffffff',.35));g.addColorStop(1,Lmix(k,'#000000',.25));c.fillStyle=g;c.fillRect(520,y,28,16)}
+  c.save();c.strokeStyle='#fff';c.lineWidth=1.5;c.strokeRect(520,148,28,232);c.fillStyle='#fff';const ay=372-16*clamp(r.pH,0,14);c.beginPath();c.moveTo(517,ay);c.lineTo(504,ay-7);c.lineTo(504,ay+7);c.fill();c.restore();
+  Lplaque(c,`pH ${f(r.pH,2)}`,498,ay,'right',13,'#1f3b57');for(const v of[0,7,14])Lplaque(c,String(v),560,380-16*v-8+1,'left',11,'#1f3b57');
+  Lplaque(c,'universal indicator colour',534,122,'center',12,Lmix(col,'#000000',.35));Lplaque(c,'red: H₃O⁺ · blue: OH⁻ (number ∝ log concentration)',44,98,'left',13,'#1f3b57')},
  assumption:'25 °C, K_w = 1.0 × 10⁻¹⁴; water’s own ions included so very dilute solutions approach pH 7.'});
 function ph(p){const c0=Math.pow(10,p.lc),Kw=1e-14,K=1.8e-5,wat=x=>(x+Math.sqrt(x*x+4*Kw))/2,weak=c=>(-K+Math.sqrt(K*K+4*K*c))/2;let h;if(p.k==='HCl')h=wat(c0);else if(p.k==='AcOH')h=wat(weak(c0));else h=Kw/wat(p.k==='NaOH'?c0:weak(c0));return{h,pH:-Math.log10(h)}}
 
@@ -213,9 +256,16 @@ add({...ch(7,'Redox Reactions','INORGANIC CHEMISTRY'),id:'chem-redox-displacemen
  tryText:'Put a copper strip in zinc sulphate. Does anything happen?',
  controls:[S('pair','Strip in solution','Zn-Cu',[['Zn-Cu','Zinc strip in CuSO₄'],['Cu-Zn','Copper strip in ZnSO₄'],['Cu-Ag','Copper wire in AgNO₃']]),R('time','Time',0,60,1,20,'min')],
  metrics:p=>{const d={'Zn-Cu':['Yes','Zn: 0 → +2 (oxidised)','Cu²⁺: +2 → 0 (reduced)'],'Cu-Zn':['No','Zn is more reactive than Cu','—'],'Cu-Ag':['Yes','Cu: 0 → +2 (oxidised)','Ag⁺: +1 → 0 (reduced)']}[p.pair];return[N('Reaction?',d[0]),N('Oxidation',d[1]),N('Reduction',d[2]),N('Extent',d[0]==='Yes'?`${Math.round(100*(1-Math.exp(-p.time/20)))} %`:'0 %')]},
- draw:(c,p,t)=>{const go=p.pair!=='Cu-Zn',x=go?1-Math.exp(-p.time/20):0,s=P3.scene(c,{scale:58,cx:260,cy:272}),liq=p.pair==='Zn-Cu'?(x<.5?'#4dabf7':x<.85?'#a5d8ff':'#e7f5ff'):p.pair==='Cu-Ag'?(x>.3?'#a5d8ff':'#f1f3f5'):'#f1f3f5';glassBeaker(s,[0,-1.7,0],1.2,2.8,liq,.75,{alpha:.4,ticks:false});
-  const strip=p.pair==='Zn-Cu'?'#adb5bd':'#d9844a';s.box([0,-.4,0],[.5,2.6,.08],strip,{spec:.6});if(go)for(let i=0;i<Math.round(x*40);i++){const y=-1.6+hash(i)*1.8;s.ball([(hash(i+5)-.5)*.5,y,(i%2?1:-1)*.06],.06,p.pair==='Zn-Cu'?'#c2410c':'#e9ecef',{flat:true})}
-  s.callout([0,.4,.04],p.pair==='Zn-Cu'?'zinc strip':'copper strip',strip,60,-50);if(go&&x>.05)s.callout([0,-1.2,.08],p.pair==='Zn-Cu'?'copper deposit':'silver crystals',p.pair==='Zn-Cu'?'#e8590c':'#ced4da',-70,30);s.callout([.9,-.6,0],p.pair==='Zn-Cu'?'Cu²⁺ (blue) fades':p.pair==='Cu-Ag'?'solution turns blue (Cu²⁺)':'no change',liq,50,30);s.render();tag(c,go?'Electrons flow from the more reactive metal to the ions':'No reaction: copper cannot reduce Zn²⁺',44,98,go?C.mint:C.red,14)},
+ draw:(c,p,t)=>{const go=p.pair!=='Cu-Zn',x=go?1-Math.exp(-p.time/20):0,liq=p.pair==='Zn-Cu'?(x<.5?'#4dabf7':x<.85?'#a5d8ff':'#e7f5ff'):p.pair==='Cu-Ag'?(x>.3?'#a5d8ff':'#f1f3f5'):'#f1f3f5',bx=240,by=175,bw=190,bh=200,mx=bx+bw/2,sx=mx-17,sw=34,sb=338,strip=p.pair==='Zn-Cu'?'#adb5bd':'#d9844a';Lbench(c);
+  // retort stand with a clamp holding the metal strip
+  c.save();c.shadowColor='#0007';c.shadowBlur=8;c.shadowOffsetY=4;const gb=c.createLinearGradient(0,372,0,386);gb.addColorStop(0,'#8d949b');gb.addColorStop(1,'#3d4348');c.fillStyle=gb;c.beginPath();c.roundRect(60,372,120,14,3);c.fill();c.restore();Lbar(c,96,118,9,256,'#868e96');Lbar(c,96,119,mx-96-4,8,'#868e96',false);Lbar(c,sx-3,114,sw+6,22,'#343a40',false);
+  const ly=Lbeaker(c,bx,by,bw,bh,liq,.75);
+  // the strip (lower part seen through the liquid) and the deposit growing on it
+  Lbar(c,sx,127,sw,sb-127,strip);c.save();c.fillStyle=liq+'66';c.fillRect(sx,ly,sw,sb-ly);c.restore();
+  if(go){c.save();const cu=p.pair==='Zn-Cu';for(let i=0;i<Math.round(x*46);i++){const dx=sx+2+hash(i+5)*(sw-4),dy=ly+8+hash(i)*(sb-ly-14);c.fillStyle=cu?'#c2410c':'#f1f3f5';c.strokeStyle=cu?'#7c2d12':'#868e96';c.lineWidth=.8;c.beginPath();c.arc(dx,dy,1.8+hash(i+9)*1.6,0,TAU);c.fill();c.stroke();if(!cu){c.beginPath();c.moveTo(dx,dy);c.lineTo(dx+(i%2?5:-5),dy-5);c.stroke()}}c.restore()}
+  c.save();c.strokeStyle='#e9f8fbaa';c.lineWidth=2;c.beginPath();c.ellipse(mx,by,bw/2,4.5,0,0,TAU);c.stroke();c.restore();
+  Lnote(c,p.pair==='Zn-Cu'?'zinc strip':'copper strip',445,138,sx+sw,150,'#1f3b57');if(go&&x>.05)Lnote(c,p.pair==='Zn-Cu'?'copper deposit':'silver crystals',445,250,mx,ly+50,p.pair==='Zn-Cu'?'#9a3412':'#495057');
+  Lnote(c,p.pair==='Zn-Cu'?'Cu²⁺ (blue) fades':p.pair==='Cu-Ag'?'solution turns blue (Cu²⁺)':'no change',445,340,bx+bw-24,330,'#1f3b57');Lplaque(c,go?'Electrons flow from the more reactive metal to the ions':'No reaction: copper cannot reduce Zn²⁺',44,98,'left',13,go?'#1b7a3a':'#b02a2a')},
  assumption:'Extent follows a simple exponential approach for illustration; the direction follows the reactivity (electrochemical) series.'});
 
 /* ---------- 8 Organic Chemistry: Basic Principles and Techniques ---------- */
