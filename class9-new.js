@@ -6,6 +6,11 @@
 const {R,S,N,clamp,cycle,pack,PI,TAU}=window.PhysicaLab;
 const {ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer}=window.PhysicaGradeKit;
 const {add,done}=pack();
+// a yellow round -/+ tap button that changes control `key` by d steps (registered as a handle); one place for every sim
+const pm=(c,x,y,key,d)=>{c.fillStyle='#ffd43b';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,15,0,TAU);c.fill();c.stroke();c.fillStyle='#3a2200';c.fillRect(x-7,y-1.5,14,3);if(d>0)c.fillRect(x-1.5,y-7,3,14);window.PhysicaHandle(c,key,x,y,15,d)};
+// green win banner and drifting stars: drawn when the kid challenge is solved (the sim decides when, from the model)
+const cheer=(c,t,msg)=>{for(let i=0;i<6;i++){const a=t*1.4+i*1.05;PT(c,'★',60+(i*105)%560+Math.sin(a)*14,140+Math.sin(a*1.3)*26,'#ffc107',22+(i%3)*4,'center')}
+  c.save();c.font='800 14px system-ui,sans-serif';const w=c.measureText(msg).width+26;box(c,345-w/2,78,w,28,'#2f9e44','#fff',14);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(msg,345,92);c.restore()};
 const ch=(no,chapter,subject,group)=>({grade:9,chapterNo:no,chapter,subject,group,flat:true});
 const E5=ch(5,'Exploring Mixtures and their Separation','chemistry','CHEMICAL SUBSTANCES'),E7=ch(7,'Work, Energy, and Simple Machines','physics','MOTION, FORCE AND ENERGY'),
   E8=ch(8,'Journey Inside the Atom','chemistry','CHEMICAL SUBSTANCES'),E10=ch(10,'Sound Waves: Characteristics and Applications','physics','NATURAL PHENOMENA'),
@@ -23,13 +28,15 @@ add({...E5,id:'c9-distillation',title:'Separating liquids by distillation',
  formula:'Boil at the boiling point; vapour → condenser → liquid (distillate)',
  observe:'The thermometer stays at the boiling point of the liquid that is boiling, so the first distillate is the lower-boiling liquid.',
  tryText:'Supply enough heat to boil off all the ethanol. What does the thermometer read? What then collects in the receiver?',
- controls:[S('mix','Mixture (40 mL + 60 mL water)','eth',[['eth','Ethanol + water'],['ace','Acetone + water']]),R('q','Heat supplied',0,200,2,50,'kJ')],
+ controls:[S('mix','Mixture (40 mL + 60 mL water)','eth',[['eth','Ethanol + water'],['ace','Acetone + water']]),R('q','Heat supplied',0,200,2,20,'kJ')],
+ handles:[{key:'q',axis:'x',dir:1,per:.95}],
+ kidGoal:{ask:'Collect pure ethanol! Slide the gas tap until all the ethanol has dripped over, but stop before the water starts to boil.',win:'Pure ethanol in the receiver and no water yet. Nice distilling!',test:p=>{const d=distil(p.mix,p.q);return d.v1>=39.9&&d.v2<.5}},
  metrics:p=>{const d=distil(p.mix,p.q);return[N('Flask temperature',d.T,'°C',1),N('Boiling point of '+d.name.toLowerCase(),d.bp,'°C',1),N('Distillate collected',d.v1+d.v2,'mL',1),N(d.name+' collected',d.v1,'mL',1),N('Water collected',d.v2,'mL',1),N('Now boiling',d.boiling||'Nothing yet / heating up')]},
  draw:(c,p,t)=>{const d=distil(p.mix,p.q),on=p.q>0&&p.q<d.total,flow=d.boiling?1:0;bg(c,'bench');
   const fx=130,fy=268,fr=46,res=1-(d.v1+d.v2)/100;
   // burner and flame
   c.save();const bgd=c.createLinearGradient(100,0,160,0);bgd.addColorStop(0,'#7b848c');bgd.addColorStop(.5,'#d3d9de');bgd.addColorStop(1,'#6a7279');c.fillStyle=bgd;c.fillRect(120,360,20,34);box(c,98,392,64,10,'#4b535a','#2c3237',3);c.restore();
-  if(on){const h=22+Math.sin(t*14)*3+6*(flow);const fg=c.createLinearGradient(0,360-h,0,360);fg.addColorStop(0,'#ffcf5a00');fg.addColorStop(.4,'#ffb43a');fg.addColorStop(1,'#3a7bff');c.fillStyle=fg;c.beginPath();c.moveTo(122,360);c.quadraticCurveTo(130+Math.sin(t*9)*3,360-h*1.4,138,360);c.fill()}
+  if(on){const h=12+p.q*.14+Math.sin(t*14)*3+6*flow;const fg=c.createLinearGradient(0,360-h,0,360);fg.addColorStop(0,'#ffcf5a00');fg.addColorStop(.4,'#ffb43a');fg.addColorStop(1,'#3a7bff');c.fillStyle=fg;c.beginPath();c.moveTo(122,360);c.quadraticCurveTo(130+Math.sin(t*9)*3,360-h*1.4,138,360);c.fill()}
   // round-bottom flask: glass, liquid, neck
   c.save();c.shadowColor='#0005';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle='#dff3ea22';c.beginPath();c.arc(fx,fy,fr,0,TAU);c.fill();c.fillRect(fx-9,150,18,fy-fr-146);c.restore();
   c.save();c.beginPath();c.arc(fx,fy,fr-2,0,TAU);c.clip();const ly=fy+fr-2*fr*clamp(res*.7+.1,0,1);c.fillStyle='#bfe3f5cc';c.fillRect(fx-fr,ly,2*fr,2*fr);
@@ -48,8 +55,12 @@ add({...E5,id:'c9-distillation',title:'Separating liquids by distillation',
   const lv=clamp(vol/100,0,1)*.75;if(vol>0){c.save();c.beginPath();c.moveTo(rx-9,ry-70);c.lineTo(rx-44,ry);c.lineTo(rx+44,ry);c.lineTo(rx+9,ry-70);c.closePath();c.clip();c.fillStyle=d.v2>0.1&&d.v1>0.1?'#9ed3f0cc':d.v2>.1?'#8fd0f0cc':'#cfeaf7cc';c.fillRect(rx-44,ry-lv*70,88,lv*70);c.restore()}
   c.strokeStyle='#d5efe6';c.lineWidth=2.5;c.beginPath();c.moveTo(rx-9,ry-72);c.lineTo(rx-9,ry-70);c.lineTo(rx-44,ry);c.lineTo(rx+44,ry);c.lineTo(rx+9,ry-70);c.lineTo(rx+9,ry-72);c.stroke();
   if(flow){const ph=cycle(t*2,1);dot(c,bx+14,by+4+ph*(ry-72-by),3,'#cfeaf7')}
-  LB(c,d.T.toFixed(1)+' °C',fx,98,'center');LB(c,'Flask',30,318,'left');LB(c,'Condenser',330,180,'center');LB(c,'Distillate '+vol.toFixed(0)+' mL',rx,372,'center');
-  if(d.boiling)LB(c,d.boiling+' boiling',200,392,'left')},
+  LB(c,d.T.toFixed(1)+' °C',fx+24,128,'left');LB(c,'Flask',30,318,'left');LB(c,'Condenser (cold water jacket)',330,196,'center');LB(c,'Distillate '+vol.toFixed(0)+' mL',rx,372,'center');
+  if(d.boiling)LB(c,d.boiling+' boiling!',190,316,'left');
+  // gas tap: a track under the burner, the round knob is the handle (more heat = knob to the right)
+  const kx=200+p.q*.95,tg=c.createLinearGradient(200,0,390,0);tg.addColorStop(0,'#4aa3ff');tg.addColorStop(1,'#ff7a45');c.save();c.lineCap='round';c.strokeStyle='#2a1a0c';c.lineWidth=12;c.beginPath();c.moveTo(200,384);c.lineTo(390,384);c.stroke();c.strokeStyle=tg;c.lineWidth=7;c.beginPath();c.moveTo(200,384);c.lineTo(kx,384);c.stroke();c.restore();
+  dot(c,kx,384,13,'#ffd43b','#fff',3);LB(c,'Heat supplied '+p.q+' kJ',270,360,'left');window.PhysicaHandle(c,'q',kx,384,16);
+  if(d.v1>=39.9&&d.v2<.5)cheer(c,t,'Pure '+d.name.toLowerCase()+' collected!')},
  assumption:'Ideal case: the lower-boiling liquid boils off completely before the water starts to boil; no heat is lost to the air or the glass; 40 mL of the volatile liquid in 60 mL of water, starting at 25 °C.'});
 
 /* ======================= Chapter 7: the lever ======================= */
@@ -100,38 +111,52 @@ add({...E7,id:'c9-lever',title:'Lever: a simple machine',
   LB(c,'Effort pushed '+p.e+' N',ex-14,ay-al/2-8,'right',13);LB(c,'(balance needs '+E.toFixed(1)+' N)',ex-14,ay-al/2+10,'right',11);
   LB(c,'Load W = '+p.w+' N',lx0-30,ly0-24,'right');
   // weight blocks: tap − / + (or drag the stack up and down)
-  const nb=Math.ceil(p.w/10),bx=70,by=372;for(let i=0;i<nb;i++){const hf=i===nb-1&&p.w%10?.5:1,y=by-16*(i+1)+(hf<1?8:0);c.save();c.shadowColor='#0004';c.shadowBlur=4;c.shadowOffsetY=2;c.fillStyle=i%2?'#5b6f82':'#46586a';c.beginPath();c.roundRect(bx-30,y,60,14*hf+(hf<1?0:0),4);c.fill();c.restore();c.fillStyle='#ffffffaa';c.fillRect(bx-26,y+2,52,2)}
+  const nb=Math.ceil(p.w/10),bx=70,by=350;for(let i=0;i<nb;i++){const hf=i===nb-1&&p.w%10?.5:1,y=by-16*(i+1)+(hf<1?8:0);c.save();c.shadowColor='#0004';c.shadowBlur=4;c.shadowOffsetY=2;c.fillStyle=i%2?'#5b6f82':'#46586a';c.beginPath();c.roundRect(bx-30,y,60,14*hf+(hf<1?0:0),4);c.fill();c.restore();c.fillStyle='#ffffffaa';c.fillRect(bx-26,y+2,52,2)}
   window.PhysicaHandle(c,'w',bx,by-8*nb,30);LB(c,'Load blocks',bx,by-16*nb-14,'center',12);
-  for(const [dx,d,g] of[[-30,-1,'−'],[30,1,'+']]){const x=bx+dx*.9,y=394;c.fillStyle='#ffd43b';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,15,0,TAU);c.fill();c.stroke();c.fillStyle='#3a2200';c.fillRect(x-7,y-1.5,14,3);if(d>0)c.fillRect(x-1.5,y-7,3,14);window.PhysicaHandle(c,'w',x,y,15,d*5/5)}
+  pm(c,bx-27,376,'w',-1);pm(c,bx+27,376,'w',1);
   if(win)for(let i=0;i<6;i++){const a=t*1.4+i*1.05,x=fx+Math.cos(a)*(120+i*14),y=190+Math.sin(a*1.3)*50;PT(c,'★',x,y,'#ffc107',22+(i%3)*4,'center')}
   // distances under the plank
   ln(c,fx-p.la*s,368,fx,368,'#fff',2);ln(c,fx,368,fx+p.le*s,368,'#fff',2);for(const x of[fx-p.la*s,fx,fx+p.le*s])ln(c,x,362,x,374,'#fff',2);
-  LB(c,'load arm '+p.la.toFixed(2)+' m',fx-p.la*s/2,392,'center',12);LB(c,'effort arm '+p.le.toFixed(2)+' m',fx+p.le*s/2,392,'center',12)},
+  LB(c,'load arm '+p.la.toFixed(2)+' m',fx-p.la*s/2,384,'center',12);LB(c,'effort arm '+p.le.toFixed(2)+' m',fx+p.le*s/2,384,'center',12)},
  assumption:'Ideal first-class lever: the plank is light and there is no friction at the fulcrum; effort and load act vertically. The plank tilts toward the larger moment (force × arm) and stops when it touches the ground.'});
+
+
 
 /* ======================= Chapter 8: building atoms ======================= */
 const EL=['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca'],NM=['Hydrogen','Helium','Lithium','Beryllium','Boron','Carbon','Nitrogen','Oxygen','Fluorine','Neon','Sodium','Magnesium','Aluminium','Silicon','Phosphorus','Sulphur','Chlorine','Argon','Potassium','Calcium'];
 // electrons in shells K, L, M, N (capacities 2, 8, 8, 2 up to calcium)
 const shells=e=>{const cap=[2,8,8,8],o=[];let r=e;for(const k of cap){const n=Math.min(k,r);if(n>0)o.push(n);r-=n}return o};
+// when a particle count changes: remember the time and where, so a soft ring "pops" out of the nucleus or the outer shell
+const AT={z:0,n:0,e:0,pop:[]};
 add({...E8,id:'c9-atom-builder',title:'Build an atom',
  description:'Add protons, neutrons and electrons. The number of protons decides the element; electrons fill the shells K, L, M, N in order (2, 8, 8, 2).',
  formula:'Mass number A = protons + neutrons;  charge = protons − electrons',
  observe:'Changing the neutrons makes an isotope of the same element. Changing the electrons makes an ion, not a new element.',
  tryText:'Build sodium (11 protons). Remove one electron. What charge does the ion have, and what is its electron arrangement?',
  controls:[R('z','Protons (atomic number Z)',1,20,1,11),R('n','Neutrons',0,24,1,12),R('e','Electrons',0,20,1,11)],
+ handles:[{key:'n',axis:'y',dir:-1,per:12},{key:'z',axis:'y',dir:-1,per:1},{key:'e',axis:'y',dir:-1,per:1}],
+ kidGoal:{ask:'Make a positive ion! Tap the electron − button so protons outnumber electrons (try sodium, 11 protons).',win:'An ion! Losing an electron leaves the atom with a + charge, but it is still the same element.',num:'z',den:'e',min:1.05},
  metrics:p=>{const sh=shells(p.e),A=p.z+p.n,q=p.z-p.e,val=sh.length?sh[sh.length-1]:0,v=q===0?(val===0||val===8||(sh.length===1&&val===2)?0:val<=4?val:8-val):null;return[N('Element',NM[p.z-1]+' ('+EL[p.z-1]+')'),N('Mass number A',A,'',0),N('Charge',q===0?'0 (neutral atom)':(q>0?'+':'')+q+' (ion)'),N('Electron arrangement',sh.join(', ')||'none'),N('Isotope',NM[p.z-1]+'-'+A),N('Valency (neutral atom)',v===null?'—':v,'',0)]},
- draw:(c,p,t)=>{const cx=250,cy=250,A=p.z+p.n,q=p.z-p.e,sh=shells(p.e),RR=[48,82,114,144];bg(c,'space');
+ draw:(c,p,t)=>{const cx=250,cy=250,A=p.z+p.n,q=p.z-p.e,sh=shells(p.e),RR=[48,82,114,144],now=performance.now();bg(c,'space');
+  for(const k of['z','n','e'])if(AT[k]!==p[k]){if(AT[k])AT.pop.push({k,t:now});AT[k]=p[k]}AT.pop=AT.pop.filter(o=>now-o.t<700);
   for(let i=0;i<4;i++){c.strokeStyle='#5d7aa655';c.lineWidth=1.3;c.beginPath();c.arc(cx,cy,RR[i],0,TAU);c.stroke();PT(c,'KLMN'[i],cx+RR[i]*.71+8,cy-RR[i]*.71-6,'#8ea8cc',11,'center')}
+  // a full outer shell (2 in K, 8 otherwise) glows green: the atom is happy and stable
+  const last=sh.length-1,full=last>=0&&sh[last]===(last?8:2);if(full){c.save();c.strokeStyle='#8ef0b4';c.lineWidth=3+Math.sin(t*3);c.shadowColor='#8ef0b4';c.shadowBlur=14;c.beginPath();c.arc(cx,cy,RR[last],0,TAU);c.stroke();c.restore()}
   // nucleus: protons and neutrons packed on a sunflower spiral
   const ng=c.createRadialGradient(cx,cy,2,cx,cy,34);ng.addColorStop(0,'#ff6a5a55');ng.addColorStop(1,'#ff6a5a00');c.fillStyle=ng;c.beginPath();c.arc(cx,cy,34,0,TAU);c.fill();
-  const tot=p.z+p.n,rr=tot>20?4.6:5.6;for(let k=0;k<tot;k++){const r=rr*1.45*Math.sqrt(k+.5),a=k*2.39996,isP=(k*7)%tot<p.z;dot(c,cx+r*Math.cos(a),cy+r*Math.sin(a),rr,isP?'#e5484d':'#9aa3ad','#0006',1)}
+  const tot=p.z+p.n,rr=tot>30?3.6:tot>20?4.4:5.6;for(let k=0;k<tot;k++){const r=rr*1.45*Math.sqrt(k+.5),a=k*2.39996,isP=(k*7)%tot<p.z;dot(c,cx+r*Math.cos(a),cy+r*Math.sin(a),rr,isP?'#e5484d':'#9aa3ad','#0006',1)}
   // electrons orbit; inner shells are faster
-  let id=0;sh.forEach((n,i)=>{for(let k=0;k<n;k++){const a=t*(1.6-i*.3)+k*TAU/n+i;const x=cx+RR[i]*Math.cos(a),y=cy+RR[i]*Math.sin(a);dot(c,x,y,5,'#5aa8ff','#cfe6ff',1)}id+=n});
+  sh.forEach((n,i)=>{for(let k=0;k<n;k++){const a=t*(1.6-i*.3)+k*TAU/n+i;dot(c,cx+RR[i]*Math.cos(a),cy+RR[i]*Math.sin(a),5,'#5aa8ff','#cfe6ff',1)}});
+  for(const o of AT.pop){const a=(now-o.t)/700;c.save();c.globalAlpha=1-a;c.strokeStyle=o.k==='e'?'#5aa8ff':o.k==='z'?'#e5484d':'#cfd6de';c.lineWidth=4;c.beginPath();c.arc(cx,cy,(o.k==='e'?RR[Math.max(last,0)]-6:30)+a*22,0,TAU);c.stroke();c.restore()}
+  window.PhysicaHandle(c,'n',cx,cy,32);
+  if(q){dot(c,380,112,17,q>0?'#e5484d':'#5aa8ff','#fff',2);PT(c,q>0?'+':'−',380,113,'#fff',24,'center','800')}
+  if(full)LB(c,'Full outer shell: stable!',30,100,'left',12.5);
   // element tile like the periodic table
-  box(c,470,110,170,190,'#0b1426','#2b4a66',12);PT(c,'Mass number '+A,485,132,'#cfe3ff',12.5);PT(c,'Atomic number '+p.z,485,152,'#cfe3ff',12.5);
-  c.save();c.font='800 62px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=q===0?'#8ef0b4':'#ffe28a';c.fillText(EL[p.z-1]+(q?'':''),555,214,150);c.restore();
-  PT(c,NM[p.z-1],555,258,'#e9f6ff',15,'center');PT(c,q===0?'neutral atom':'ion '+(q>0?'+':'')+q,555,282,q===0?'#8ef0b4':'#ffe28a',13,'center');
-  const key=[['#e5484d','Proton (+)'],['#9aa3ad','Neutron (0)'],['#5aa8ff','Electron (−)']];key.forEach(([col,n],i)=>{dot(c,480,326+i*22,6,col,'#0006');PT(c,n,494,326+i*22,'#cfe3ff',12.5)})},
+  box(c,470,90,170,172,'#0b1426','#2b4a66',12);PT(c,'Mass number '+A,485,112,'#cfe3ff',12.5);PT(c,'Atomic number '+p.z,485,132,'#cfe3ff',12.5);
+  c.save();c.font='800 56px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=q===0?'#8ef0b4':'#ffe28a';c.fillText(EL[p.z-1],555,184,150);c.restore();
+  PT(c,NM[p.z-1],555,224,'#e9f6ff',15,'center');PT(c,q===0?'neutral atom':'ion '+(q>0?'+':'')+q,555,246,q===0?'#8ef0b4':'#ffe28a',13,'center');
+  // tap rows: add or remove one particle
+  [['#e5484d','Protons',p.z,'z'],['#9aa3ad','Neutrons',p.n,'n'],['#5aa8ff','Electrons',p.e,'e']].forEach(([col,nm,v,k],i)=>{const y=296+i*38;dot(c,484,y,7,col,'#0006');PT(c,nm+' '+v,498,y,'#e9f6ff',12.5);pm(c,603,y,k,-1);pm(c,638,y,k,1)})},
  assumption:'Bohr-type shell model for the first 20 elements (shell capacities 2, 8, 8, 2); the nucleus is drawn schematically and is not to scale.'});
 
 /* ======================= Chapter 10: echo ======================= */
@@ -140,23 +165,37 @@ add({...E10,id:'c9-echo',title:'Echo: sound reflected from a wall',
  formula:'Echo time t = 2d / v,   v ≈ 331 + 0.6 T (m/s)',
  observe:'The echo arrives later when the wall is farther. If it returns in less than 0.1 s it merges with the clap and you cannot tell them apart.',
  tryText:'Reduce the distance until the echo time falls below 0.1 s. What is the shortest distance for a clear echo at 20 °C?',
- controls:[R('d','Distance to the wall',5,150,5,60,'m'),R('T','Air temperature',0,40,1,20,'°C')],
+ controls:[R('d','Distance to the wall',5,150,5,10,'m'),R('T','Air temperature',0,40,1,20,'°C')],
+ handles:[{key:'d',axis:'x',dir:-1,per:430/150},{key:'T',axis:'y',dir:-1,per:3}],
+ kidGoal:{ask:'Walk away from the wall until you hear a clear, separate echo (it must return after at least 0.1 s).',win:'A clear echo! It came back after more than 0.1 s, so your ear could tell it from the clap.',test:p=>2*p.d/(331+.6*p.T)>=.1},
  metrics:p=>{const v=331+.6*p.T,t=2*p.d/v;return[N('Speed of sound in air',v,'m/s',1),N('Path there and back',2*p.d,'m',0),N('Echo returns after',t,'s',3),N('Shortest distance for an echo',v*.1/2,'m',1),N('You hear',t>=.1?'A separate echo':'No clear echo (merges with the clap)')]},
- draw:(c,p,t)=>{const v=331+.6*p.T,te=2*p.d/v,X=d=>110+d/150*430,wx=X(p.d),gy=330;bg(c,'sky');
-  c.fillStyle='#7aa35a';c.fillRect(20,gy,650,160);
-  // cliff wall: stone blocks
-  const wg=c.createLinearGradient(wx,0,wx+120,0);wg.addColorStop(0,'#9a8f80');wg.addColorStop(1,'#6e6558');c.fillStyle=wg;c.fillRect(wx,110,Math.min(660,wx+130)-wx,gy-110+30);c.strokeStyle='#5a5246';c.lineWidth=1.5;for(let y=125;y<gy+30;y+=22){ln(c,wx,y,Math.min(660,wx+130),y,'#5a5246',1.2);for(let x=wx+((y/22|0)%2)*30;x<wx+130;x+=60)if(x>wx&&x<660)ln(c,x,y,x,y+22,'#5a5246',1.2)}
-  // person clapping
-  const px=110;c.fillStyle='#e0ac7c';dot(c,px,gy-58,10,'#e0ac7c','#5a3a1a');c.fillStyle='#2a6fbd';c.fillRect(px-9,gy-48,18,30);ln(c,px-5,gy-18,px-5,gy,'#243447',5);ln(c,px+5,gy-18,px+5,gy,'#243447',5);
-  const clap=cycle(t,5)<.4?1:0;ln(c,px-9,gy-42,px-4+clap*8,gy-62,'#e0ac7c',4);ln(c,px+9,gy-42,px+4-clap*8,gy-62,'#e0ac7c',4);
-  // the pulse, slowed down: out and back in 2 s each (the real time is in the readouts)
-  const u=cycle(t,5),f=clamp(u/2,0,1),b=clamp((u-2)/2,0,1),show=u<4;
-  if(show){const x=b>0?wx-(wx-px)*b:px+(wx-px)*f,col=b>0?'#ff7a45':'#2b6cb0';c.save();c.strokeStyle=col;c.lineWidth=3;for(let k=0;k<3;k++){const r=14+k*10;c.globalAlpha=1-k*.28;c.beginPath();c.arc(x,gy-58,r,b>0?PI*.66:-PI*.34,b>0?PI*1.34:PI*.34,false);c.stroke()}c.restore()}
-  if(u>=4)PT(c,'wait…',px+30,gy-90,'#1f3b57',12);
-  PT(c,'Slow-motion: sound goes out (blue) and comes back (orange)',345,100,'#103a5f',12.5,'center');
-  // timeline of the echo against the 0.1 s limit
-  const tx0=60,tx1=620,tl=Math.max(.6,te*1.2),TX=s=>tx0+s/tl*(tx1-tx0);ln(c,tx0,372,tx1,372,'#2b2b2b',3);
-  ln(c,TX(.1),362,TX(.1),382,'#2f9e44',3);PT(c,'0.1 s limit',TX(.1),352,'#1b6b2f',12,'center');dot(c,TX(te),372,7,te>=.1?'#ff7a45':'#c0392b','#fff',2);LB(c,'echo at '+te.toFixed(2)+' s',clamp(TX(te),110,590),398,'center',12)},
+ draw:(c,p,t)=>{const v=331+.6*p.T,te=2*p.d/v,wx=585,px=wx-p.d*430/150,gy=305,ok=te>=.1;bg(c,'sky');
+  for(const [cx,cy,k] of[[150,160,.8],[420,150,.6]]){const x=20+(cx+t*5*k-20)%650;c.fillStyle='#ffffffcc';for(const [dx,dy,r] of[[0,0,16],[18,-6,20],[38,0,15]]){c.beginPath();c.arc(x+dx*k,cy+dy*k,r*k,0,TAU);c.fill()}}
+  const grd=c.createLinearGradient(0,gy,0,492);grd.addColorStop(0,'#7fbf5f');grd.addColorStop(1,'#4b8a35');c.fillStyle=grd;c.fillRect(20,gy,650,172);
+  // cliff wall: stone blocks, fixed; the girl walks, so the distance changes
+  const wg=c.createLinearGradient(wx,0,670,0);wg.addColorStop(0,'#a39888');wg.addColorStop(1,'#6e6558');c.fillStyle=wg;c.fillRect(wx,110,85,gy-110+30);
+  for(let y=132;y<gy+30;y+=22){ln(c,wx,y,670,y,'#5a5246',1.2);for(let x=wx+((y/22|0)%2)*28;x<670;x+=56)if(x>wx)ln(c,x,y,x,y+22,'#5a5246',1.2)}
+  // air thermometer: drag the red liquid up and down
+  thermometer(c,70,170,120,p.T,0,40,10);window.PhysicaHandle(c,'T',70,290-p.T*3,15);LB(c,'Air '+p.T+' °C',24,146,'left');
+  // the girl: stands at distance d; she claps every 5 s (slow motion), a "?" or a smile when the echo comes back
+  const u=cycle(t,5),clap=u<.4?1:0,f=clamp(u/2,0,1),b=clamp((u-2)/2,0,1);
+  c.save();c.fillStyle='#00000030';c.beginPath();c.ellipse(px,gy+2,20,5,0,0,TAU);c.fill();c.restore();
+  ln(c,px-5,gy-20,px-5,gy,'#243447',6);ln(c,px+5,gy-20,px+5,gy,'#243447',6);c.fillStyle='#e8639b';c.beginPath();c.roundRect(px-10,gy-52,20,34,7);c.fill();
+  ln(c,px-9,gy-44,px-3+clap*8,gy-62,'#f0b98f',5);ln(c,px+9,gy-44,px+3-clap*8,gy-62,'#f0b98f',5);
+  dot(c,px,gy-64,11,'#f6c9a0');c.fillStyle='#2b1a10';c.beginPath();c.arc(px,gy-66,11.5,PI,TAU);c.fill();c.fillRect(px-11.5,gy-66,5,10);dot(c,px+4,gy-64,1.6,'#222');
+  c.strokeStyle='#a1432a';c.lineWidth=1.6;c.beginPath();if(u>4&&!ok){c.moveTo(px+1,gy-58);c.lineTo(px+7,gy-58)}else c.arc(px+3,gy-61,4,.2,PI-.2);c.stroke();
+  window.PhysicaHandle(c,'d',px,gy-34,30);
+  if(clap)LB(c,'CLAP!',px,gy-96,'center',13);
+  if(u>=4&&u<5)LB(c,ok?'Echo! I heard it twice':'Hmm, just one sound',clamp(px,110,560),gy-96,'center',13);
+  // sound pulse, slowed down: out and back in 2 s each (the real time is in the readouts); a flash where it hits the wall
+  if(u<4){const x=b>0?wx-(wx-px)*b:px+(wx-px)*f,col=b>0?'#ff7a45':'#2b6cb0';c.save();c.strokeStyle=col;c.lineWidth=3;for(let k=0;k<3;k++){const r=14+k*10;c.globalAlpha=1-k*.28;c.beginPath();c.arc(x,gy-64,r,b>0?PI*.66:-PI*.34,b>0?PI*1.34:PI*.34,false);c.stroke()}c.restore()}
+  if(u>1.9&&u<2.5){c.save();c.globalAlpha=1-(u-1.9)/.6;c.strokeStyle='#ffd43b';c.lineWidth=4;c.beginPath();c.arc(wx,gy-64,10+(u-1.9)*50,PI*.6,PI*1.4);c.stroke();c.restore()}
+  PT(c,'Slow motion: sound goes out (blue) and comes back (orange)',345,124,'#103a5f',12.5,'center');
+  // distance tape and the timeline of the echo against the 0.1 s limit
+  ln(c,px,324,wx,324,'#fff',2.5);ln(c,px,318,px,330,'#fff',2.5);ln(c,wx,318,wx,330,'#fff',2.5);LB(c,'distance d = '+p.d+' m',(px+wx)/2,324,'center',12);
+  const tx0=60,tx1=620,tl=Math.max(.6,te*1.2),TX=s=>tx0+s/tl*(tx1-tx0);ln(c,tx0,368,tx1,368,'#2b2b2b',3);
+  ln(c,TX(.1),358,TX(.1),378,'#2f9e44',3);PT(c,'0.1 s limit',TX(.1),386,'#1b6b2f',12,'center');dot(c,TX(te),368,7,ok?'#ff7a45':'#c0392b','#fff',2);LB(c,'echo at '+te.toFixed(2)+' s',clamp(TX(te),110,590),348,'center',12);
+  if(ok)cheer(c,t,'A clear echo!')},
  assumption:'Speed of sound v = 331 + 0.6 T m/s in dry air; the sound is assumed to reflect from a flat wall without loss; the ear keeps a sound for about 0.1 s.'});
 
 /* ======================= Chapter 13: the water cycle ======================= */
@@ -166,23 +205,35 @@ add({...E13,id:'c9-water-cycle',title:'The water cycle and energy from the Sun',
  observe:'More sunlight means more evaporation, more clouds and more rain. In a steady state, the water in the rivers equals the rain on land.',
  tryText:'Double the sunlight. By how much does the rainfall on land change? Where does the energy go?',
  controls:[R('i','Sunlight absorbed by the sea',100,400,10,200,'W/m²'),R('f','Share of vapour carried over land',10,60,5,30,'%')],
+ handles:[{key:'i',axis:'y',dir:-1,per:.35},{key:'f',axis:'x',dir:1,per:3.2}],
+ kidGoal:{ask:'Make it pour! Drag the Sun higher to heat the sea, and stretch the wind arrow so more vapour reaches the land (3 mm/day of rain).',win:'It is pouring! A hotter sea evaporates more water and the wind carries it over the land.',test:p=>.6*p.i*86400/2.45e6*p.f/100>=3},
  metrics:p=>{const ev=.6*p.i*86400/2.45e6;return[N('Evaporation from the sea',ev,'mm/day',2),N('Vapour carried over land',ev*p.f/100,'mm/day',2),N('Rain on land (per m² of sea)',ev*p.f/100,'mm/day',2),N('River flow back to the sea',ev*p.f/100,'mm/day',2),N('Energy carried by vapour',.6*p.i,'W/m²',0)]},
- draw:(c,p,t)=>{const ev=.6*p.i*86400/2.45e6,rain=ev*p.f/100;bg(c,'sky');
-  const sun=c.createRadialGradient(90,125,6,90,125,70);sun.addColorStop(0,'#fff8d0');sun.addColorStop(.3,'#ffd54a');sun.addColorStop(1,'#ffd54a00');c.fillStyle=sun;c.fillRect(20,50,160,150);
+ draw:(c,p,t)=>{const ev=.6*p.i*86400/2.45e6,rain=ev*p.f/100,sy=225-(p.i-100)*.35,hot=(p.i-100)/300;bg(c,'sky');
+  // the Sun: higher = stronger sunlight; rays spin, a face with sunglasses when it is very strong
+  const sun=c.createRadialGradient(90,sy,6,90,sy,80);sun.addColorStop(0,'#fff8d0');sun.addColorStop(.3,'#ffd54a');sun.addColorStop(1,'#ffd54a00');c.fillStyle=sun;c.beginPath();c.arc(90,sy,80,0,TAU);c.fill();
+  c.save();c.translate(90,sy);c.rotate(t*.3);c.strokeStyle='#ffc400';c.lineWidth=4;c.lineCap='round';for(let k=0;k<12;k++){const a=k*TAU/12,r0=30,r1=36+10*hot;ln(c,Math.cos(a)*r0,Math.sin(a)*r0,Math.cos(a)*r1,Math.sin(a)*r1,'#ffc400',4)}c.restore();
+  dot(c,90,sy,26,'#ffd43b','#f2a900',2);c.fillStyle='#3a2200';c.strokeStyle='#3a2200';c.lineWidth=2;
+  if(hot>.6){c.fillRect(77,sy-9,13,8);c.fillRect(92,sy-9,13,8);c.fillRect(88,sy-7,5,2)}else{dot(c,82,sy-5,2.5,'#3a2200');dot(c,98,sy-5,2.5,'#3a2200')}
+  c.beginPath();c.arc(90,sy+3,9,.2,PI-.2);c.stroke();window.PhysicaHandle(c,'i',90,sy,34);
   // sea, land, mountain
   const sg=c.createLinearGradient(0,300,0,492);sg.addColorStop(0,'#2d86c4');sg.addColorStop(1,'#14527f');c.fillStyle=sg;c.fillRect(20,300,290,192);
   c.strokeStyle='#ffffff77';c.lineWidth=2;for(let r=0;r<3;r++){c.beginPath();for(let x=20;x<=310;x+=6){const y=316+r*20+Math.sin(x*.05+t*1.5+r)*3;x===20?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()}
+  const bob=Math.sin(t*1.6)*3;c.save();c.translate(235,308+bob);c.rotate(Math.sin(t*1.6)*.06);c.fillStyle='#e5484d';c.beginPath();c.moveTo(-22,0);c.lineTo(22,0);c.lineTo(15,12);c.lineTo(-15,12);c.closePath();c.fill();ln(c,0,0,0,-26,'#5a3a1a',2.5);c.fillStyle='#fff';c.beginPath();c.moveTo(2,-25);c.lineTo(20,-6);c.lineTo(2,-6);c.closePath();c.fill();c.restore();
   const mg=c.createLinearGradient(0,150,0,420);mg.addColorStop(0,'#8a8f94');mg.addColorStop(.35,'#7a8a5a');mg.addColorStop(1,'#4b7a3a');c.fillStyle=mg;c.beginPath();c.moveTo(300,330);c.lineTo(300,310);c.lineTo(420,200);c.lineTo(470,235);c.lineTo(560,150);c.lineTo(670,260);c.lineTo(670,492);c.lineTo(300,492);c.closePath();c.fill();
   c.fillStyle='#f4f8fb';c.beginPath();c.moveTo(560,150);c.lineTo(530,182);c.lineTo(552,176);c.lineTo(570,190);c.lineTo(592,176);c.lineTo(612,196);c.closePath();c.fill();
-  // river from the mountain to the sea; width from the model
+  c.fillStyle='#8a5a30';c.fillRect(612,330,8,26);c.fillStyle='#3f9a46';c.beginPath();c.arc(616,322,18,0,TAU);c.fill();c.beginPath();c.arc(604,332,13,0,TAU);c.fill();
+  // river from the mountain to the sea; width from the model, little ripples run downstream
   c.save();c.strokeStyle='#58b4e8';c.lineWidth=2+clamp(rain,0,3)*2;c.lineCap='round';c.beginPath();c.moveTo(520,235);c.bezierCurveTo(500,290,420,310,340,330);c.lineTo(300,332);c.stroke();c.restore();
-  // vapour rising from the sea (count follows evaporation), cloud, rain (follows rain)
-  const nv=Math.round(ev*3);for(let k=0;k<nv;k++){const ph=cycle(t*.35+k/nv,1),x=60+(k*43)%200+Math.sin(ph*9+k)*5;c.globalAlpha=Math.sin(ph*PI)*.9;dot(c,x,300-ph*150,3.2,'#fff');c.globalAlpha=1}
-  for(let k=0;k<4;k++){c.globalAlpha=.92;c.fillStyle='#f6f9fc';c.beginPath();c.ellipse(430+k*26,130+(k%2)*8,40,20,0,0,TAU);c.fill();c.globalAlpha=1}
-  c.fillStyle='#dfe7ee';c.beginPath();c.ellipse(500,145,48,16,0,0,TAU);c.fill();
-  const nr=Math.round(rain*14);c.strokeStyle='#2b6cb0';c.lineWidth=2;for(let k=0;k<nr;k++){const ph=cycle(t*.9+k*.173,1),x=420+(k*37)%120,y=155+ph*(205-(x-420)*.3);ln(c,x,y,x-2,y+8,'#2b6cb0',2)}
-  arrow(c,230,170,380,140,'#ffffffaa',3,10);
-  LB(c,'Evaporation '+ev.toFixed(1)+' mm/day',30,282,'left',12);LB(c,'Cloud: vapour cools and condenses',390,100,'left',12);LB(c,'Rain '+rain.toFixed(1)+' mm/day',590,335,'right',12);LB(c,'River back to the sea',305,372,'left',12)},
+  // vapour rising from the sea (count follows evaporation) and drifting toward the land with the wind
+  const nv=Math.round(ev*3);for(let k=0;k<nv;k++){const ph=cycle(t*.35+k/nv,1),x=60+(k*43)%200+Math.sin(ph*9+k)*5+ph*p.f*1.3;c.globalAlpha=Math.sin(ph*PI)*.9;dot(c,x,300-ph*150,3.2,'#fff');c.globalAlpha=1}
+  // cloud (greyer when it rains harder) and rain
+  const gr=clamp(rain/4,0,1),cc=mix('#f6f9fc','#aeb9c6',gr);for(let k=0;k<4;k++){c.globalAlpha=.94;c.fillStyle=cc;c.beginPath();c.ellipse(430+k*26,130+(k%2)*8,40,20,0,0,TAU);c.fill();c.globalAlpha=1}
+  c.fillStyle=mix('#dfe7ee','#9aa6b4',gr);c.beginPath();c.ellipse(500,145,48,16,0,0,TAU);c.fill();
+  const nr=Math.round(rain*14);for(let k=0;k<nr;k++){const ph=cycle(t*.9+k*.173,1),x=420+(k*37)%120,y=155+ph*(205-(x-420)*.3);ln(c,x,y,x-2,y+8,'#2b6cb0',2)}
+  // wind arrow: its length is the share of vapour carried over land (drag the head)
+  const hx=170+p.f*3.2;c.save();c.strokeStyle='#ffffffdd';c.lineWidth=6;c.lineCap='round';c.setLineDash([12,9]);c.lineDashOffset=-t*30;c.beginPath();c.moveTo(170,205);c.lineTo(hx-10,205);c.stroke();c.restore();arrow(c,hx-18,205,hx,205,'#ffffff',6,13);window.PhysicaHandle(c,'f',hx,205,18);
+  LB(c,'Wind to land '+p.f+'%',170,232,'left',12);LB(c,'Sunlight '+p.i+' W/m²',30,100,'left',12);LB(c,'Evaporation '+ev.toFixed(1)+' mm/day',30,284,'left',12);LB(c,'Cloud: vapour condenses',470,100,'left',12);LB(c,'Rain '+rain.toFixed(1)+' mm/day',590,385,'right',12);LB(c,'River back to the sea',305,372,'left',12);
+  if(rain>=3)cheer(c,t,'It is pouring!')},
  assumption:'Steady state: 60% of the absorbed sunlight goes into evaporation (the rest heats the air and water); latent heat 2.45 MJ/kg; all the vapour that goes over land falls as rain and flows back by rivers.'});
 
 done();

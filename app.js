@@ -151,7 +151,7 @@ const is3D=s=>mode==='ultra'&&!INT(s.id)?.allViews&&!(INT(s.id)||window.PhysicaU
   function kidMode(){const on=grade<=9;document.documentElement.classList.toggle('kid',on);for(const id in KID_TEXT){const e=$(id);if(!e)continue;if(e.dataset.orig===undefined)e.dataset.orig=e.textContent;e.textContent=on?KID_TEXT[id]:e.dataset.orig}kidOk=false;const b=$('kid-bubble');if(b)b.dataset.k=''}
   function kidTick(){let b=$('kid-bubble');if(grade>9){if(b){b.hidden=true;$('kid-star').hidden=true}return}
     if(!b){b=document.createElement('div');b.id='kid-bubble';const s=document.createElement('div');s.id='kid-star';s.setAttribute('role','status');s.hidden=true;canvas.before(b);canvas.after(s)}
-    const g=current.kidGoal,star=$('kid-star'),ok=!!g&&(q=>q[g.num]/q[g.den]>=g.min-.001)(saved.get(current.id));b.hidden=false;
+    const g=current.kidGoal,star=$('kid-star'),ok=!!g&&(q=>g.test?!!g.test(q):q[g.num]/q[g.den]>=g.min-.001)(saved.get(current.id));b.hidden=false;
     if(b.dataset.k!==current.id){b.dataset.k=current.id;b.dataset.ok='';b.textContent='🎯 '+(g?g.ask:current.try);kidOk=false;star.hidden=true}
     if(ok&&!kidOk){kidOk=true;b.dataset.ok='1';b.textContent='⭐ '+g.win;star.textContent='Well done! ⭐';star.hidden=false;clearTimeout(kidTimer);kidTimer=setTimeout(()=>{star.hidden=true},3200)}
     else if(!ok&&kidOk){kidOk=false;b.dataset.ok='';b.textContent='🎯 '+g.ask}}
@@ -269,9 +269,9 @@ const is3D=s=>mode==='ultra'&&!INT(s.id)?.allViews&&!(INT(s.id)||window.PhysicaU
     // Handles: hit-test the spots the sim registered this frame; a drag moves the control by (pointer distance along the axis x dir / per), a 'delta' spot is a tap button.
     const hitH=e=>{const q=logical(e);return[...HS.list].reverse().find(h=>Math.hypot(q.x-h.x,q.y-h.y)<=h.r+8)},refresh=()=>{renderControls();updateReadouts();draw()};
     function handleDown(e){const h=hitH(e),c=h&&current.controls.find(k=>k.key===h.key);if(!c)return false;HS.used.add(current.id);
-      if(h.delta)setVal(c,saved.get(current.id)[c.key]+h.delta*c.step);else{const q=logical(e);HS.drag={id:hid(h),c,sp:h.sp||{},x:q.x,y:q.y,v:saved.get(current.id)[c.key]};canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId)}catch{}}
+      if(h.delta)setVal(c,saved.get(current.id)[c.key]+h.delta*c.step);else{const q=logical(e);HS.drag={id:hid(h),c,sp:h.sp||{},x:q.x,y:q.y,v:saved.get(current.id)[c.key],a:Math.atan2(q.y-(h.sp?.cy||0),q.x-(h.sp?.cx||0))};canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId)}catch{}}
       refresh();return true}
-    function handleMove(e){const q=logical(e),D=HS.drag;if(D){const s=D.sp;setVal(D.c,D.v+(s.axis==='y'?q.y-D.y:q.x-D.x)*(s.dir||1)/(s.per||1));refresh();return}
+    function handleMove(e){const q=logical(e),D=HS.drag;if(D){const s=D.sp;if(s.axis==='ang'){const a=Math.atan2(q.y-s.cy,q.x-s.cx),T=Math.PI*2;let d=a-D.a;d-=T*Math.round(d/T);D.a=a;D.v=Math.min(D.c.max,Math.max(D.c.min,D.v+d*(s.dir||1)/(s.per||1)));setVal(D.c,D.v)}else setVal(D.c,D.v+(s.axis==='y'?q.y-D.y:q.x-D.x)*(s.dir||1)/(s.per||1));refresh();return}
       const h=HS.list.length?hitH(e):null,id=hid(h)||null;if(id!==HS.hover){HS.hover=id;canvas.style.cursor=h?(h.delta?'pointer':'grab'):'grab';draw()}}
   const handTip=new Set();canvas.addEventListener('pointerdown',e=>{if(handleDown(e))return;if(HAND()){steering=true;try{canvas.setPointerCapture(e.pointerId)}catch{}handOn('down',e);return}if(INT(current.id)&&!handTip.has(current.id)){handTip.add(current.id);toast('Tip: switch to 2D view to move the objects by hand')}steering=true;canvas.style.cursor='grabbing';pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch{}if(orbiting()){if(pointers.size===2)pinch=spread()}else stageDrag(e)});
     canvas.addEventListener('pointermove',e=>{if(HS.drag||!steering){handleMove(e);return}if(handOn('move',e))return;if(!orbiting()){stageDrag(e);return}const last=pointers.get(e.pointerId);if(!last)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
