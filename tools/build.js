@@ -4,11 +4,11 @@ const fs=require('fs'),path=require('path'),{execFileSync}=require('child_proces
 const root=path.join(__dirname,'..'),ESB=process.env.ESBUILD||'esbuild';
 require('./secret-guard.js')(root); // no API keys or tokens may ever ship
 const CORE=['compat.js','mathtext.js','theme.js','physica3d.js'];
-const MAIN=['physics.js','extras.js','enhancements.js','third.js','fourth.js','fifth.js','sixth.js','labkit.js','seventh.js','eighth.js','ninth.js','tenth.js','eleventh.js','class10-new.js','biokit.js','.subjects.tmp.js','phys3d-a.js','phys3d-b.js','phys3d-c.js','phys3d-d.js','instruments2d.js','optics2d.js','mirrors2d.js','wavekit.js','waves2d.js','youngs2d.js','pulley2d.js','experience.js','class10.js','app.js','focus.js','recorder.js','landing.js','install.js','series-loader.js','tutor-speech.js','tutor.js','lazy.js'];
+const MAIN=['physics.js','extras.js','enhancements.js','third.js','fourth.js','fifth.js','sixth.js','labkit.js','seventh.js','eighth.js','ninth.js','tenth.js','eleventh.js','biokit.js','.subjects.tmp.js','phys3d-a.js','phys3d-b.js','phys3d-c.js','phys3d-d.js','instruments2d.js','optics2d.js','mirrors2d.js','wavekit.js','waves2d.js','youngs2d.js','pulley2d.js','experience.js','class8.js','class9.js','class10.js','app.js','focus.js','recorder.js','landing.js','install.js','series-loader.js','tutor-speech.js','tutor.js','lazy.js'];
 const TUTOR=['tutor-content.js','tutor-chapters.js','tutor-teacher-content.js','tutor-learned.js','phys-fig.js','tutor-mock.js']; // loaded only when a student opens the AI Tutor
 const EXAM=['tutor-exam.js','tutor-exam-math.js']; // Board/JEE/NEET questions and mock tests: loaded only when the Exam tab opens
 // Botany/Zoology and Chemistry ship as their own packs; the main bundle carries only their index (tools/subject-manifest.js)
-const SUBJECTS={bio:['bio1.js','bio2.js','bio3.js','bio4.js','bio5.js'],chem:['chem1.js','chem2.js','chem3.js','chem4.js']};
+const SUBJECTS={bio:['bio1.js','bio2.js','bio3.js','bio4.js','bio5.js'],chem:['chem1.js','chem2.js','chem3.js','chem4.js'],junior:['class8-new.js','class9-new.js','class10-new.js']};
 const PACK=['real3d-11a.js','real3d-11b.js','real3d-11c.js','real3d-11d.js','real3d-11e.js','ultra3d.js'];
 function bundle(list,out){const src=list.map(f=>f.startsWith('vendor/')?fs.readFileSync(path.join(root,f),'utf8')+'\n;':`;(function(){${fs.readFileSync(path.join(root,f),'utf8')}\n})();`).join('\n');
   const tmp=path.join(root,'.build.tmp.js');fs.writeFileSync(tmp,src);execFileSync(ESB,[tmp,'--minify','--target=es2018','--legal-comments=none','--outfile='+path.join(root,out)],{stdio:'inherit'});fs.unlinkSync(tmp)}

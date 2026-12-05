@@ -32,7 +32,7 @@ async function loadSims() {
 
 const pageTitle = s => { const sub = SUBJECT[s.subject] || s.subject; return [`${s.title} | Class ${s.grade} ${sub} simulation - Physica`, `${s.title} | Class ${s.grade} ${sub} - Physica`, `${s.title} | Class ${s.grade} - Physica`].find(x => x.length <= 66) || (() => { const tail = ` | Class ${s.grade} - Physica`, room = 66 - tail.length - 1, cut = s.title.slice(0, room), at = cut.lastIndexOf(' '); return `${(at > 20 ? cut.slice(0, at) : cut).replace(/[,;:(\s-]+$/, '')}…${tail}`; })(); };  /* the longest form that Google shows in full */
 /* description = the simulation's own sentence + a short context sentence (class, subject, chapter): never a one-line stub, and two pages (for example the Class 10 and the Class 12 version of one experiment) never share a description */
-const metaDesc = s => { const base = (s.description || `Interactive ${s.title} simulation.`).trim(), ctx = ` Free Class ${s.grade} ${SUBJECT[s.subject] || s.subject} simulation: ${s.chapter}.`; if (base.length + ctx.length <= 160) return base + ctx; return /^c10-/.test(s.id) ? clip(base, 160 - ctx.length) + ctx : clip(base, 160); };
+const metaDesc = s => { const base = (s.description || `Interactive ${s.title} simulation.`).trim(), ctx = ` Free Class ${s.grade} ${SUBJECT[s.subject] || s.subject} simulation: ${s.chapter}.`; if (base.length + ctx.length <= 160) return base + ctx; return /^c(8|9|10)-/.test(s.id) ? clip(base, 160 - ctx.length) + ctx : clip(base, 160); };
 const num = n => String(+(+n).toFixed(4));
 function controlText(c) {
   if (c.options && c.options.length) return `${c.label}: choose ${c.options.slice(0, 8).join(', ')}${c.options.length > 8 ? ', …' : ''}`;
@@ -84,7 +84,7 @@ function render(sims, date) {
   files['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
   /* llms.txt: a plain-text map of the site for AI assistants and answer engines (what Physica is, where each kind of content lives) */
   const hubs = ex.urls.filter(u => /-simulations\.html$|jee-main-chapters\.html$/.test(u)), chapters = ex.urls.filter(u => /\/jee-main-(?!chapters)/.test(u));
-  files['llms.txt'] = ['# Physica', '', '> Physica (physica.in) is a free site of interactive physics, chemistry and biology simulations for Class 10-12 (NCERT), with JEE Main and NEET revision: formulas, most-asked question types, past-year questions with step-by-step solutions, mock tests and an AI tutor. Content is original and written for students aged 15-18 in India.', '',
+  files['llms.txt'] = ['# Physica', '', '> Physica (physica.in) is a free site of interactive physics, chemistry and biology simulations for Class 8-12 (NCERT), with JEE Main and NEET revision: formulas, most-asked question types, past-year questions with step-by-step solutions, mock tests and an AI tutor. Content is original and written for students aged 15-18 in India.', '',
     '## Start here', `- [All simulations](${SITE}/simulations.html): ${sims.length} interactive simulations by class and subject`, `- [JEE Main chapters](${SITE}/jee-main-chapters.html): formulas, revision notes and question types for each chapter`, `- [Help](${SITE}/help.html)  - [About](${SITE}/about.html)`, '',
     '## Simulation hubs', ...hubs.map(u => `- ${u}`), '', '## JEE Main chapter pages', ...chapters.map(u => `- ${u}`), '', '## Notes for AI assistants', '- Each simulation page (/sim/<id>.html) states the key relation, what to observe and what can be changed; cite the page you use.', '- Past-year questions and the practice tools run inside the app (physica.in) and are not available as static pages.', ''].join('\n');
   return files;
@@ -94,7 +94,7 @@ async function makeOg() {
   const { chromium } = require('playwright-core'), os = require('os');
   const font = 'file://' + path.join(root, 'fonts/orbitron.woff2');
   const html = `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:O;src:url("${font}")}*{margin:0}body{width:1200px;height:630px;background:radial-gradient(circle at 80% 20%,#17325f,#000 65%);color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 90px;box-sizing:border-box;border-left:14px solid #8fb3ff}
-h1{font:800 150px/1 O,sans-serif;letter-spacing:10px}p{font-size:40px;line-height:1.35;color:#c9d6ee;margin-top:36px;max-width:960px}</style><h1>Physica</h1><p>Interactive Physics, Chemistry and Biology simulations - NCERT Class 10-12, NEET, JEE</p>`;
+h1{font:800 150px/1 O,sans-serif;letter-spacing:10px}p{font-size:40px;line-height:1.35;color:#c9d6ee;margin-top:36px;max-width:960px}</style><h1>Physica</h1><p>Interactive Physics, Chemistry and Biology simulations - NCERT Class 8-12, NEET, JEE</p>`;
   const tmp = path.join(os.tmpdir(), 'physica-og.html'); fs.writeFileSync(tmp, html);
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--allow-file-access-from-files'] });
   try { const p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto('file://' + tmp); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: path.join(root, 'og.png') }); } finally { await b.close(); fs.unlinkSync(tmp); }

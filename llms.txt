@@ -1,9 +1,9 @@
 # Physica
 
-> Physica (physica.in) is a free site of interactive physics, chemistry and biology simulations for Class 10-12 (NCERT), with JEE Main and NEET revision: formulas, most-asked question types, past-year questions with step-by-step solutions, mock tests and an AI tutor. Content is original and written for students aged 15-18 in India.
+> Physica (physica.in) is a free site of interactive physics, chemistry and biology simulations for Class 8-12 (NCERT), with JEE Main and NEET revision: formulas, most-asked question types, past-year questions with step-by-step solutions, mock tests and an AI tutor. Content is original and written for students aged 15-18 in India.
 
 ## Start here
-- [All simulations](https://physica.in/simulations.html): 460 interactive simulations by class and subject
+- [All simulations](https://physica.in/simulations.html): 540 interactive simulations by class and subject
 - [JEE Main chapters](https://physica.in/jee-main-chapters.html): formulas, revision notes and question types for each chapter
 - [Help](https://physica.in/help.html)  - [About](https://physica.in/about.html)
 
@@ -20,6 +20,14 @@
 - https://physica.in/class-12-zoology-simulations.html
 - https://physica.in/class-12-botany-simulations.html
 - https://physica.in/class-12-chemistry-simulations.html
+- https://physica.in/class-8-physics-simulations.html
+- https://physica.in/class-8-zoology-simulations.html
+- https://physica.in/class-8-botany-simulations.html
+- https://physica.in/class-8-chemistry-simulations.html
+- https://physica.in/class-9-physics-simulations.html
+- https://physica.in/class-9-zoology-simulations.html
+- https://physica.in/class-9-botany-simulations.html
+- https://physica.in/class-9-chemistry-simulations.html
 - https://physica.in/physics-simulations.html
 - https://physica.in/zoology-simulations.html
 - https://physica.in/botany-simulations.html
@@ -28,6 +36,8 @@
 - https://physica.in/class-10-simulations.html
 - https://physica.in/class-11-simulations.html
 - https://physica.in/class-12-simulations.html
+- https://physica.in/class-8-simulations.html
+- https://physica.in/class-9-simulations.html
 - https://physica.in/jee-main-chapters.html
 
 ## JEE Main chapter pages
