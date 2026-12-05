@@ -364,5 +364,7 @@ async function makeDocx({items,year,withSol,onProgress,cancelled,title,cols=1,pa
       {name:'word/footer1.xml',data:XH+'<w:ftr '+NS+'>'+para('<w:r>'+rp(18)+'<w:t xml:space="preserve">physica.in  ·  page </w:t></w:r><w:r>'+rp(18)+'<w:fldChar w:fldCharType="begin"/></w:r><w:r>'+rp(18)+'<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r>'+rp(18)+'<w:fldChar w:fldCharType="separate"/></w:r><w:r>'+rp(18)+'<w:t>1</w:t></w:r><w:r>'+rp(18)+'<w:fldChar w:fldCharType="end"/></w:r>','<w:jc w:val="center"/>')+'</w:ftr>'},
       ...(lg?[{name:'word/_rels/header1.xml.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdL" Type="'+R+'image" Target="media/logo.png"/></Relationships>'},{name:'word/media/logo.png',data:logoPng}]:[]),...imgs.map(m=>({name:'word/'+m.name,data:m.data}))],'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
   finally{FONT=FONT0}}
-window.PhysicaRankExport={make,makeSheet,makePaper,makeDocx};
+/* the logo-free slide code is checked by its SHA-256 only (the code itself is not in the site files) */
+async function codeOk(v){try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('physica-logo-v1:'+v.trim().toLowerCase().replace(/\s+/g,' ')));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')==='6a19e5c3a51406aaf6c19e22ba122bb1eece81836b6d8acdc83bdedc18e77162'}catch{return false}}
+window.PhysicaRankExport={codeOk,make,makeSheet,makePaper,makeDocx};
 })();
