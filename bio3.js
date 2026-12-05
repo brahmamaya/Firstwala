@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const {R,S,N,f,clamp,rad,deg,cycle,tag,chart,pack,PI,TAU,C}=window.PhysicaLab;
-const P3=window.Physica3D,V=P3.vec,{stage,BC,hash,critter,cell,capsule}=window.PhysicaBio,{add,done}=pack();
+const P3=window.Physica3D,V=P3.vec,{lit,stage,BC,hash,critter,cell,capsule}=window.PhysicaBio,{add,done}=pack();
 const U5='HUMAN PHYSIOLOGY';
 const ch=(no,chapter)=>({grade:11,chapterNo:no,chapter,group:U5});
 /*BEGIN heartkit*/
@@ -94,7 +94,7 @@ add({...ch(14,'Breathing and Exchange of Gases'),id:'bio-breathing-mechanism',ti
  tryText:'Pull the diaphragm further. How does the pressure change?',
  controls:[R('pull','Diaphragm pull (depth when automatic)',0,100,1,0,'%'),S('auto','Breathe automatically','yes',[['yes','Yes'],['no','No — use the slider']])],
  metrics:(p,t)=>{const d=p.auto==='yes'?(p.pull>0?p.pull:100)*(.5+.5*Math.sin(t*1.2)):p.pull,dP=p.auto==='yes'?-3*(p.pull>0?p.pull:100)/100*Math.cos(t*1.2):-d/100*3;/* automatic: pressure follows airflow, below atmospheric while the jar volume grows, above it while it shrinks */return[N('Phase',p.auto==='yes'?(Math.cos(t*1.2)>0?'Inspiration':'Expiration'):d>0?'Inspiration (held)':'Rest'),N('Pressure inside vs atmosphere',dP,'mm Hg',1),N('Diaphragm','Contracts and flattens during inspiration'),N('External intercostals','Lift ribs and sternum')]},
- draw:(c,p,t)=>{stage(c,330,262,190,150,'#7fb7e6');const d=(p.auto==='yes'?(p.pull>0?p.pull:100)*(.5+.5*Math.sin(t*1.2)):p.pull)/100,s=P3.scene(c,{scale:56,cy:262,cx:330,pitch:.12}),B=-1.4,GL='#dcefff',sag=-.2-.7*d,k=.7+.45*d;
+ draw:(c,p,t)=>{stage(c,330,262,190,150,'#7fb7e6');const d=(p.auto==='yes'?(p.pull>0?p.pull:100)*(.5+.5*Math.sin(t*1.2)):p.pull)/100,s=lit(c,{scale:56,cy:262,cx:330,pitch:.12}),B=-1.4,GL='#dcefff',sag=-.2-.7*d,k=.7+.45*d;
   /* glass jar: thick shoulder profile, inner wall, rim and a highlight streak */
   const JP=BJ||(BJ={prof:[[1.3,0],[1.34,.25],[1.36,1.4],[1.31,1.9],[1.16,2.25],[.92,2.5],[.62,2.68],[.38,2.78],[.31,2.9],[.3,3.2]].map(([r,y])=>[r,y]),hl:Array.from({length:12},(_,i)=>{const y=.2+i*.2,r=y<1.5?1.36:y<1.9?1.33:1.2-(y-1.9)*.5;return[r*Math.cos(1.62),y,r*Math.sin(1.62)]})});
   s.lathe([0,B,0],JP.prof,GL,{alpha:.13,segs:30});s.lathe([0,B,0],JP.prof.map(([r,y])=>[r-.06,y]),'#bcd9ee',{alpha:.07,segs:24});
@@ -164,7 +164,7 @@ add({...ch(15,'Body Fluids and Circulation'),id:'bio-cardiac-cycle',title:'The c
  tryText:'Raise the heart rate. Which phase gets shorter?',
  controls:[R('hr','Heart rate',50,180,1,72,'beats/min'),R('sv','Stroke volume',50,120,1,70,'mL')],
  metrics:(p,t)=>{const r=heartPhase(p,t);return[N('Cycle duration',60/p.hr,'s',2),N('Phase now',r.name),N('Valves',r.valves),N('Cardiac output',p.sv*p.hr/1000,'L/min',2)]},
- draw:(c,p,t)=>{stage(c,320,250,230,150,'#e0527a');const r=heartPhase(p,t),s=P3.scene(c,{scale:62,cy:250,cx:320,yaw:.22,pitch:-.04}),aS=r.atria,vS=r.vent;heart(s,[0,0,0],1,{aS,vS,hi:true});
+ draw:(c,p,t)=>{stage(c,320,250,230,150,'#e0527a');const r=heartPhase(p,t),s=lit(c,{scale:62,cy:250,cx:320,yaw:.22,pitch:-.04}),aS=r.atria,vS=r.vent;heart(s,[0,0,0],1,{aS,vS,hi:true});
   /* schematic blood flow: venous return, atria to ventricles, ventricles to arteries (dots only where the phase allows it) */
   const FL=CCF||(CCF=[[[-.66,1.55,0],[-.64,1.15,.0],[-.62,.75,.02]],[[-.03,.9,.34],[.05,1.1,.25],[.3,1.14,.1]],HV.aorta,[[.1,1.55,-.12],[.1,1.95,-.08]]]);
   const sys=r.name==='Ventricular systole',act=[true,sys,sys,sys];
@@ -252,7 +252,7 @@ add({...ch(15,'Body Fluids and Circulation'),id:'bio-double-circulation',title:'
  controls:[S('loop','Highlight','both',[['both','Both circuits'],['pul','Pulmonary circuit'],['sys','Systemic circuit']]),R('hr','Heart rate',50,150,1,72,'beats/min')],
  metrics:p=>[N('Pulmonary circuit','RV → pulmonary artery → lungs → pulmonary veins → LA'),N('Systemic circuit','LV → aorta → body → venae cavae → RA'),N('Unusual vessels','Pulmonary artery: deoxygenated; pulmonary vein: oxygenated')],
 /*BEGIN dcdraw*/
- draw:(c,p,t)=>{stage(c,348,215,240,150,'#e0527a');const s=P3.scene(c,{scale:80,cy:206,pitch:.04,yaw:1.38,pitch:.1}),beat=1+.07*Math.max(0,Math.sin(t*p.hr/60*TAU)),hl=k=>p.loop==='both'||p.loop===k;
+ draw:(c,p,t)=>{stage(c,348,215,240,150,'#e0527a');/* the model is built side-on (body faces +x): view it from the front */const s=lit(c,{scale:72,cy:214,focal:16,yaw:-1.93,pitch:.16}),beat=1+.07*Math.max(0,Math.sin(t*p.hr/60*TAU)),hl=k=>p.loop==='both'||p.loop===k;
   torsoShell(s);heart(s,[.07,-.07,0],.588*beat,{rotY:PI/2});lungs(s,[0,.2,0],1.1);
   /* Paths start/end at the heart model's own vessel stumps (heart rotY=PI/2: patient's right = +z, left = -z). circ(): path, index of the capillary bed (colour switch). */
   const T=[.217,.577,-.029],pulL=[T,[.14,.62,-.3],[.1,.52,-.5],[.06,.3,-.62],[.04,.1,-.62],[0,.05,-.6],[-.06,.2,-.5],[-.1,.25,-.33]],pulR=[T,[.14,.62,.2],[.1,.5,.5],[.06,.3,.64],[.04,.1,.64],[0,.1,.55],[-.14,.3,.4],[-.3,.3,.15],[-.28,.28,-.15],[-.1,.25,-.33]],
@@ -312,7 +312,7 @@ add({...ch(16,'Excretory Products and their Elimination'),id:'bio-nephron',title
  controls:[R('gfr','Glomerular filtration rate',60,150,1,125,'mL/min'),R('reab','Water reabsorbed',97,99.6,.1,99.2,'%',1)],
  metrics:p=>{const fd=p.gfr*1440/1000,ur=fd*(1-p.reab/100);return[N('Filtrate per day',fd,'L',0),N('Urine per day',ur,'L',2),N('Reabsorbed per day',fd-ur,'L',1),N('Nephrons per kidney','≈ 1 million')]},
 /*BEGIN nephdraw*/
- draw:(c,p,t)=>{stage(c,388,258,250,160,'#e9a23b');const s=P3.scene(c,{scale:54,cx:388,cy:258,pitch:-.12,yaw:.3});drawNephron(c,s,t)},
+ draw:(c,p,t)=>{stage(c,388,258,250,160,'#e9a23b');const s=lit(c,{scale:54,cx:388,cy:258,pitch:-.12,yaw:.3});drawNephron(c,s,t)},
 /*END nephdraw*/
  assumption:'Single nephron, not to scale; blue dots show water and solutes being reabsorbed.'});
 
@@ -515,7 +515,7 @@ add({...ch(18,'Neural Control and Coordination'),id:'bio-action-potential',title
  tryText:'Increase the stimulus slowly. At what value does the impulse fire?',
  controls:[R('stim','Stimulus strength',0,40,1,25,'mV'),R('thr','Threshold depolarisation',10,25,1,15,'mV')],
  metrics:(p,t)=>{const fire=p.stim>=p.thr,v=apV(p,cycle(t,4));return[N('Fires?',fire?'Yes — all-or-none spike':'No (sub-threshold)'),N('Membrane potential now',v,'mV',0),N('Resting potential',-70,'mV',0),N('Na⁺/K⁺ pump','3 Na⁺ out for 2 K⁺ in')]},
- draw:(c,p,t)=>{stage(c,290,318,260,110,'#ffb454');const fire=p.stim>=p.thr,s=P3.scene(c,{scale:48,cx:290,cy:318,pitch:-.1,yaw:.5}),T=cycle(t,4),front=-3+T*2.2,R0=.6,X0=-3.4,X1=3.4,A=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];
+ draw:(c,p,t)=>{stage(c,290,318,260,110,'#ffb454');const fire=p.stim>=p.thr,s=lit(c,{scale:48,cx:290,cy:318,pitch:-.1,yaw:.5}),T=cycle(t,4),front=-3+T*2.2,R0=.6,X0=-3.4,X1=3.4,A=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];
   const AX=AXL||(AXL=Array.from({length:35},(_,i)=>[-3.4+6.8*i/34,0,0])),zone=x=>{const d=x-front;return !fire?0:d<0&&d>-.8?1:d<=-.8&&d>-1.7?2:0};
   /* membrane: outer and inner leaflet shells coloured by state (cream = resting, gold = depolarised, lilac = repolarising) */
   s.tube(AX,R0,u=>{const z=zone(X0+6.8*u);return z===1?'#ffc919':z===2?'#b197fc':'#f5deb8'},{alpha:.5,segs:20});
@@ -564,7 +564,7 @@ add({...ch(18,'Neural Control and Coordination'),id:'bio-synapse',title:'Transmi
  controls:[R('freq','Impulse frequency',1,10,1,3,'per s'),S('type','Synapse','chem',[['chem','Chemical (with cleft)'],['elec','Electrical (gap junction)']])],
  metrics:p=>p.type==='chem'?[N('Gap','Synaptic cleft'),N('Transmitter','e.g. acetylcholine'),N('Speed','Slower (diffusion step)'),N('Effect','Excitatory or inhibitory')]:[N('Gap','Very close membranes'),N('Transmitter','None — current flows directly'),N('Speed','Faster'),N('Occurrence','Rare in our system')],
 /*BEGIN syndraw*/
- draw:(c,p,t)=>{stage(c,452,256,230,150,'#7e8ce0');const s=P3.scene(c,{scale:38,cx:452,cy:256,pitch:-.2,yaw:.5}),chem=p.type==='chem',gap=chem?.5:.12,T=cycle(t*p.freq/3,1),N=NEURON||(NEURON=buildNeuron()),S0=N.S0,SK='#ffd8a8',bx=-gap/2-.55,X=-gap/2;
+ draw:(c,p,t)=>{stage(c,452,256,230,150,'#7e8ce0');const s=lit(c,{scale:38,cx:452,cy:256,pitch:-.2,yaw:.5}),chem=p.type==='chem',gap=chem?.5:.12,T=cycle(t*p.freq/3,1),N=NEURON||(NEURON=buildNeuron()),S0=N.S0,SK='#ffd8a8',bx=-gap/2-.55,X=-gap/2;
   /* soma, nucleus, dendritic tree */
   s.mesh(S0,[.62,.56,.56],SK,{alpha:.55,rings:8,segs:12});s.mesh(V.add(S0,[-.05,.02,.02]),.3,BC.nucleus,{rings:7,segs:10});s.ball(V.add(S0,[.03,.08,.22]),.09,BC.nucleolus,{lift:.4});
   for(const [pts,r0,r1] of N.den)s.tube(pts,u=>r0+(r1-r0)*u,SK,{segs:5});
@@ -599,7 +599,7 @@ add({...ch(18,'Neural Control and Coordination'),id:'bio-reflex-arc',title:'Refl
  tryText:'Tap harder. Does the kick get larger?',
  controls:[R('tap','Tap strength',0,100,1,60,'%')],
  metrics:(p,t)=>{const T=cycle(t,4),st=T<.5?'Tap on tendon':T<1.3?'Afferent (sensory) neuron to spinal cord':T<1.6?'Synapse in grey matter':T<2.4?'Efferent (motor) neuron to thigh muscle':'Muscle contracts — leg kicks';return[N('Stage',st),N('Afferent entry','Dorsal root of spinal nerve'),N('Efferent exit','Ventral root'),N('Effector','Quadriceps (thigh) muscle')]},
- draw:(c,p,t)=>{stage(c,330,262,260,150,'#e9a98a');const T=cycle(t,4),s=P3.scene(c,{scale:46,cx:330,cy:262,yaw:.42,pitch:-.08}),kick=T>2.4?Math.sin(PI*Math.min(1,(T-2.4)/1.2))*.7*p.tap/100:0,sc=[-2.6,1.2,0],K=[1.8,.6,0],K0=K,SKIN='#e9b896',BONE='#efe6cf',TEND='#f3ead0',Av=(a,b)=>V.add(a,b),sn=Math.sin(kick),cs=Math.cos(kick),dd=[sn,-cs,0],nn=[cs,sn,0];
+ draw:(c,p,t)=>{stage(c,330,262,260,150,'#e9a98a');const T=cycle(t,4),s=lit(c,{scale:46,cx:330,cy:262,yaw:.42,pitch:-.08}),kick=T>2.4?Math.sin(PI*Math.min(1,(T-2.4)/1.2))*.7*p.tap/100:0,sc=[-2.6,1.2,0],K=[1.8,.6,0],K0=K,SKIN='#e9b896',BONE='#efe6cf',TEND='#f3ead0',Av=(a,b)=>V.add(a,b),sn=Math.sin(kick),cs=Math.cos(kick),dd=[sn,-cs,0],nn=[cs,sn,0];
   if(!RFX){const drg=Av(sc,[.9,.45,.3]);RFX={THIGH:smooth3([[-.4,.6,0],[.2,.62,0],[.8,.62,0],K0],4),drg,aff:smooth3([[1.0,.82,.25],[.2,1.0,.3],[-1.0,1.5,.3],drg,Av(sc,[.5,.55,.2]),Av(sc,[.22,.32,.1]),Av(sc,[.25,-.2,.05])],4),eff:smooth3([Av(sc,[.25,-.25,-.05]),Av(sc,[.6,-.45,-.2]),Av(sc,[1.0,-.4,-.25]),[-1.2,.85,-.3],[0,.8,-.3],[.9,.82,-.22]],4)}}
   const {drg,aff,eff,THIGH}=RFX;
   /* spinal cord in cross-section (white matter shell, butterfly grey matter, central canal) with dorsal and ventral roots */
@@ -661,7 +661,7 @@ add({...ch(19,'Chemical Coordination and Integration'),id:'bio-glucose-homeostas
  tryText:'Compare the normal and diabetic curves after the same meal.',
  controls:[R('carb','Carbohydrate in meal',0,150,5,75,'g'),R('min','Time after meal',0,240,1,45,'min'),S('cond','Condition','normal',[['normal','Normal'],['dm','Diabetes mellitus']])],
  metrics:p=>{const g=gluc(p,p.min),i=insul(p,p.min);return[N('Blood glucose',g,'mg/dL',0),N('Insulin (relative)',i*100,'%',0),N('Glucagon',g<85?'Rising':'Low'),N('Liver','Glycogenesis when glucose is high')]},
- draw:(c,p,t)=>{stage(c,240,255,220,150,'#d9a05b');const s=P3.scene(c,{scale:56,cx:240,cy:255,pitch:.03}),ins=insul(p,p.min),g=gluc(p,p.min),C0=[-.2,.25,0];
+ draw:(c,p,t)=>{stage(c,240,255,220,150,'#d9a05b');const s=lit(c,{scale:56,cx:240,cy:255,pitch:.03}),ins=insul(p,p.min),g=gluc(p,p.min),C0=[-.2,.25,0];
   /* exocrine (acinar) tissue around the islet */
   for(let i=0;i<44;i++){const a=i*2.399,rr=1.3+.85*Math.sqrt(i/44),q=[C0[0]+rr*Math.cos(a)*1.2,C0[1]+rr*Math.sin(a)*.95,-.35];s.ball(q,.22,'#f2d3b0',{alpha:.7});s.ball([q[0]+.03,q[1],-.3],.07,'#b9926a',{flat:true})}
   /* islet: β-cells in the core, α-cells in the mantle; each cell has a nucleus */
@@ -687,7 +687,7 @@ add({...ch(19,'Chemical Coordination and Integration'),id:'bio-endocrine-glands'
  tryText:'Which gland sits on top of each kidney, and what does its medulla secrete?',
  controls:[S('g','Gland','thyroid',Object.keys(GL).map(k=>[k,GL[k][0]]))],
  metrics:p=>{const d=GL[p.g];return[N('Gland',d[0]),N('Main hormones',d[1])]},
- draw:(c,p,t)=>{stage(c,190,268,170,150,'#7e8ce0');const s=P3.scene(c,{scale:46,cx:190,cy:268,pitch:.02}),on=k=>k===p.g,col=(k,a)=>on(k)?'#ffd43b':a,SK='#fbe6d6';
+ draw:(c,p,t)=>{stage(c,190,268,170,150,'#7e8ce0');const s=lit(c,{scale:46,cx:190,cy:268,pitch:.02}),on=k=>k===p.g,col=(k,a)=>on(k)?'#ffd43b':a,SK='#fbe6d6';
   const L=(k,q,dx,dy)=>s.callout(q,GL[k][0],on(k)?'#ffd43b':'#cfdde8',dx,dy,on(k)?13:10),HL=(k,q,r)=>{if(on(k))s.ball(q,r*.55,'#ffd43b',{glow:true,flat:true,lift:6})};
   /* body outline: head, neck, torso, arms (translucent so the glands show through) */
   s.mesh([0,2.7,0],[.5,.62,.4],SK,{alpha:.4,rings:12,segs:18});s.tube([[0,2.2,0],[0,1.85,0]],.17,SK,{alpha:.3,segs:10});
@@ -718,7 +718,7 @@ add({...ch(19,'Chemical Coordination and Integration'),id:'bio-thyroid-feedback'
  tryText:'Lower iodine intake below 50 μg/day. What happens to TSH and gland size?',
  controls:[R('iod','Iodine intake',10,300,5,150,'μg/day')],
  metrics:p=>{const r=thy(p);return[N('Thyroid hormone (T₄) level',r.t4*100,'% of normal',0),N('TSH level',r.tsh*100,'% of normal',0),N('Thyroid size',r.size,'× normal',2),N('Condition',r.t4<.75?'Hypothyroidism, goitre risk':'Normal')]},
- draw:(c,p,t)=>{stage(c,250,268,220,150,'#f0b84a');const r=thy(p),s=P3.scene(c,{scale:46,cx:250,cy:268,pitch:.03}),X=-.4,
+ draw:(c,p,t)=>{stage(c,250,268,220,150,'#f0b84a');const r=thy(p),s=lit(c,{scale:46,cx:250,cy:268,pitch:.03}),X=-.4,
   along=(P,q)=>{const n=P.length-1,k=q*n,j=Math.min(n-1,Math.floor(k)),f2=k-j;return[P[j][0]+(P[j+1][0]-P[j][0])*f2,P[j][1]+(P[j+1][1]-P[j][1])*f2,.15]},
   pTSH=[[X-.2,1.2],[-1.8,1.2],[-1.8,-.9],[X-.5,-.9]],pT4=[[X+.5,-.9],[1.2,-.9],[1.2,1.7],[X+.35,1.7]];
   /* brain (sagittal): hypothalamus, pituitary on its stalk */

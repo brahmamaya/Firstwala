@@ -19,7 +19,7 @@ function helix(s,a,b,turns,r,seq='ATGCATGCGA',phase=0,opt={}){const d=V.sub(b,a)
   const pair={A:'T',T:'A',G:'C',C:'G',U:'A'};for(let i=0;i<=N;i++){const k=i/N,q=TAU*turns*k+phase,c=V.add(a,V.mul(n,k*L)),p1=V.add(c,V.add(V.mul(u,r*Math.cos(q)),V.mul(w,r*Math.sin(q)))),p2=V.add(c,V.add(V.mul(u,r*Math.cos(q+Math.PI*.82)),V.mul(w,r*Math.sin(q+Math.PI*.82)))),m=V.mul(V.add(p1,p2),.5),b1=seq[i%seq.length];
     s.seg(p1,m,BC[b1]||'#ccc',opt.rw||4);s.seg(m,p2,BC[pair[b1]]||'#ccc',opt.rw||4)}return s}
 // Generic eukaryotic cell body: translucent membrane, cytoplasm tint and nucleus.
-function cell(s,p,r,opt={}){s.mesh(p,[r,r*(opt.squash||.92),r],opt.col||BC.membrane,{alpha:opt.alpha??.22,rings:12,segs:18,shape:opt.shape});if(opt.nucleus!==false){s.mesh(V.add(p,opt.nOff||[0,0,0]),r*(opt.nr||.32),BC.nucleus,{rings:10,segs:14});s.ball(V.add(p,V.add(opt.nOff||[0,0,0],[r*.06,r*.08,r*.12])),r*.09,BC.nucleolus,{lift:.3})}return s}
+function cell(s,p,r,opt={}){s.mesh(p,[r,r*(opt.squash||.92),r],opt.col||BC.membrane,{alpha:opt.alpha??.22,rings:20,segs:30,shape:opt.shape,spec:.4});if(opt.nucleus!==false){s.mesh(V.add(p,opt.nOff||[0,0,0]),r*(opt.nr||.32),BC.nucleus,{rings:16,segs:24,spec:.5});s.ball(V.add(p,V.add(opt.nOff||[0,0,0],[r*.06,r*.08,r*.12])),r*.09,BC.nucleolus,{lift:.3})}return s}
 // Flat leaf blade (two-sided), with a midrib, attached at base a pointing along dir.
 function leaf(s,a,dir,len,wid,col=BC.leaf,tilt=0){const n=V.norm(dir),cr=V.cross(n,[0,1,0]),side=Math.hypot(...cr)>1e-3?V.norm(cr):[1,0,0],up=V.cross(side,n),sideT=V.add(V.mul(side,Math.cos(tilt)),V.mul(up,Math.sin(tilt)));const pts=[];
   for(let i=0;i<=10;i++){const k=i/10,w=Math.sin(Math.PI*k)*wid*(1-.3*k);pts.push([V.add(V.add(a,V.mul(n,k*len)),V.mul(sideT,w)),V.add(V.add(a,V.mul(n,k*len)),V.mul(sideT,-w))])}
@@ -77,5 +77,7 @@ function heart(s,p,k=1,o={}){const ry=o.rotY||0,cy=Math.cos(ry),sy=Math.sin(ry),
 // Soft studio backdrop for a 3D scene: a tinted glow behind the subject and a blurred contact shadow under it, so objects sit in a lit space instead of floating on the grid (cheap: two gradients per frame).
 function stage(c,x,y,rx,ry,col='#3b6a8f',shy=ry*.9){c.save();c.translate(x,y);c.scale(1,ry/rx);const g=c.createRadialGradient(0,0,rx*.1,0,0,rx);g.addColorStop(0,col+'55');g.addColorStop(.6,col+'1c');g.addColorStop(1,col+'00');c.fillStyle=g;c.beginPath();c.arc(0,0,rx,0,TAU);c.fill();c.restore();
   c.save();c.translate(x,y+shy);c.scale(1,.16);const s=c.createRadialGradient(0,0,0,0,0,rx*.62);s.addColorStop(0,'#000a');s.addColorStop(1,'#0000');c.fillStyle=s;c.beginPath();c.arc(0,0,rx*.62,0,TAU);c.fill();c.restore()}
-window.PhysicaBio={stage,BC,hash,capsule,chromosome,helix,cell,leaf,petal,soil,critter,heart};
+// Scene with real shading in every view mode: the 2D mode turns the kit's lighting off, which makes organs look like flat paper cut-outs, so here shading is switched on until render() ends, with the camera pinned to the 2D view (yaw 0, pitch .3, flat perspective) so the layout and labels stay where they were designed. In 3D modes it is just P3.scene.
+function lit(c,o){const P=window.Physica3D,cam=P.cam;if(!P.flat)return P.scene(c,o);const k=[cam.yaw,cam.pitch,cam.zoom];cam.yaw=0;cam.pitch=.3;cam.zoom=1;P.flat=false;const s=P.scene(c,{focal:600,...o});[cam.yaw,cam.pitch,cam.zoom]=k;const r=s.render;s.render=function(){const v=r.apply(s,arguments);P.flat=true;return v};return s}
+window.PhysicaBio={lit,stage,BC,hash,capsule,chromosome,helix,cell,leaf,petal,soil,critter,heart};
 })();

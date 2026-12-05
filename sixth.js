@@ -126,10 +126,17 @@ add('capacitor','isolated-dielectric','Dielectric in an isolated capacitor','Ins
  (c,p)=>{line(c,175,190,540,190,C.mint,6);line(c,175,320,540,320,C.mint,6);if(p.fraction)rr(c,177,195,360*p.fraction/100,120,C.purple+'55',C.purple,2);for(let i=0;i<8;i++){text(c,'+',195+i*45,165,C.gold,20,'center');text(c,'−',195+i*45,348,C.blue,20,'center');}title(c,`Battery disconnected · Q = ${p.charge} µC`);},
  'Empty capacitance 2 µF. Dielectric fills the plate gap over the selected area; edge fields and dielectric losses are neglected.');
 
+// the fixed copper ion (+) drawn once to a small canvas and reused for every lattice site
+let IONC;const ionSprite=()=>{if(IONC)return IONC;IONC=document.createElement('canvas');IONC.width=IONC.height=24;const x=IONC.getContext('2d'),g=x.createRadialGradient(9,9,2,12,12,11);g.addColorStop(0,'#ffe0b8');g.addColorStop(1,'#8a4a1f');x.fillStyle=g;x.beginPath();x.arc(12,12,10,0,6.3);x.fill();x.fillStyle='#4a2308';x.font='700 12px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('+',12,12.5);return IONC};
 add('circuit','electron-drift','Electron drift in a wire','Change wire thickness and current to see why electron drift is so slow.','vd = I/(neA)','A wider wire carries the same current with a lower electron drift speed.','Double the wire radius and see the drift speed fall to one quarter.',
  [R('current','Conventional current',.5,10,.5,3,'A',1),R('radius','Wire radius',.2,2,.1,1,'mm',1)],
  p=>[N('Drift speed',p.current/(8.5e28*1.602176634e-19*PI*(p.radius/1000)**2)*1000,'mm/s'),N('Current density',p.current/(PI*p.radius**2),'A/mm²'),N('Electron direction','Opposite conventional current')],
- (c,p,t)=>{const h=25+p.radius*30,v=p.current/(PI*p.radius**2);rr(c,90,255-h,520,2*h,C.gold+'22',C.gold,8);for(let i=0;i<30;i++)dot(c,105+cycle(i*73-t*v*9,490),255+(i%5-2)*h/3,3,C.mint);arrow(c,200,355,470,355,C.gold,3);text(c,'Conventional current',335,380,C.gold,15,'center');title(c,'Electron motion magnified; thermal motion omitted');},
+ (c,p,t)=>{const Rl=window.PhysicaReal,h=25+p.radius*30,v=p.current/(PI*p.radius**2),x0=90,x1=610;Rl.table(c);
+  c.save();const g=c.createLinearGradient(0,255-h,0,255+h);g.addColorStop(0,'#f2bd90');g.addColorStop(.45,'#c9743c');g.addColorStop(1,'#6e3515');c.shadowColor='#0007';c.shadowBlur=12;c.shadowOffsetY=6;c.fillStyle=g;c.beginPath();c.roundRect(x0,255-h,x1-x0,2*h,8);c.fill();c.shadowColor='transparent';
+  c.fillStyle='#ffffff40';c.fillRect(x0+10,255-h+4,x1-x0-20,3);c.fillStyle='#3a3f46';c.fillRect(x0,255-h,14,2*h);c.fillRect(x1-14,255-h,14,2*h);
+  c.beginPath();c.rect(x0+14,255-h+8,x1-x0-28,2*h-16);c.clip();const ion=ionSprite();for(let y=255-h+21;y<255+h-8;y+=26)for(let x=x0+34;x<x1-20;x+=26)c.drawImage(ion,x-12,y-12);c.restore();
+  for(let i=0;i<30;i++)dot(c,105+cycle(i*73-t*v*9,490),255+(i%5-2)*h/3,3.6,'#5ec8ff');
+  arrow(c,200,362,470,362,'#fff3c4',4);Rl.label(c,'Conventional current',335,388,'center',14);Rl.label(c,'Electron motion magnified; thermal motion omitted',50,100,'left',14);},
  'Copper-like carrier density n = 8.5×10²⁸ m⁻³, uniform circular wire and steady current; animation shows drift only, highly magnified.');
 
 add('lorentz','helical-particle','Helical motion in a magnetic field','Launch a proton at an angle to a magnetic field and separate circular and forward motion.','r = mv⊥/(qB); pitch = v∥·2πm/(qB)','A parallel velocity adds forward travel without altering the circular component.','Set the angle to 90° to get a circle with zero pitch.',
