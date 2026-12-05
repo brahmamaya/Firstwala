@@ -6,7 +6,7 @@
 const $=id=>document.getElementById(id),L=$('landing');if(!L)return;
 const sims=window.PhysicaSims||[],KEY='physica-start';if(!sims.length){L.hidden=true;return}
 const count=(sub,g)=>sims.filter(s=>s.subject===sub&&(g==null||s.grade===g)).length;
-let pick={subject:'physics',grade:11};try{const g=JSON.parse(localStorage.getItem(KEY)||'{}').grade;if(g===10||g===11||g===12)pick.grade=g}catch{}
+let pick={subject:'physics',grade:11};try{const g=JSON.parse(localStorage.getItem(KEY)||'{}').grade;if(g===8||g===9||g===10||g===11||g===12)pick.grade=g}catch{}
 const subs=[...L.querySelectorAll('.land-subject')],grades=[...L.querySelectorAll('.land-grade')];
 for(const b of subs)b.querySelector('small').textContent=`${count(b.dataset.subject)} simulations`;
 function paint(){for(const b of subs)b.setAttribute('aria-pressed',String(b.dataset.subject===pick.subject));

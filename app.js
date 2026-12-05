@@ -40,9 +40,9 @@
   // Physics packs extend an existing chapter (base); biology packs bring their own NCERT chapters.
   for(const extra of window.ExtraSimulations||[]){if(DROP.has(extra.id))continue;const base=extra.base&&chapters.find(s=>s.id===extra.base);if(base){sims.push({...base,...extra,draw:extra.id});continue}
     const s={...extra,subject:['chemistry','physics','botany','zoology'].includes(extra.subject)?extra.subject:bioSubject(extra),draw:extra.id};sims.push(s);if(!chapters.some(c=>sameChapter(c,s)))chapters.push(s)}
-  // Class 10 aliases (class10.js): own id, class and chapter; everything else is read live from the original experiment.
+  // Class 8, 9 and 10 aliases (class8.js, class9.js, class10.js): own id, class and chapter; everything else is read live from the original experiment.
   const own0=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-  for(const a of window.PhysicaClass10||[]){const o=sims.find(s=>s.id===a.of);if(!o)continue;const own={id:a.id,grade:a.grade,chapterNo:a.chapterNo,chapter:a.chapter,subject:a.subject,group:a.group};
+  for(const a of [...(window.PhysicaClass8||[]),...(window.PhysicaClass9||[]),...(window.PhysicaClass10||[])]){const o=sims.find(s=>s.id===a.of);if(!o)continue;const own={id:a.id,grade:a.grade,chapterNo:a.chapterNo,chapter:a.chapter,subject:a.subject,group:a.group};
     const s=new Proxy(o,{get:(t,k)=>own0(own,k)?own[k]:t[k],set:(t,k,v)=>{own[k]=v;return true},has:(t,k)=>k in own||k in t,deleteProperty:(t,k)=>{delete own[k];return true},
       ownKeys:t=>[...new Set([...Reflect.ownKeys(t),...Reflect.ownKeys(own)])],getOwnPropertyDescriptor:(t,k)=>own0(own,k)?{value:own[k],writable:true,enumerable:true,configurable:true}:Reflect.getOwnPropertyDescriptor(t,k)});
     sims.push(s);if(!chapters.some(c=>sameChapter(c,s)))chapters.push(s)}
@@ -106,7 +106,7 @@ const is3D=s=>mode==='ultra'&&!INT(s.id)?.allViews&&!(INT(s.id)||window.PhysicaU
     for(const s of entries){
       if(s.group!==group){group=s.group;const heading=document.createElement('div');heading.className='chapter-group';heading.textContent=group;nav.append(heading)}
       const button=document.createElement('button');button.type='button';button.dataset.testid='chapter-'+s.id;button.className='chapter-link'+(sameChapter(s,current)?' active':'');button.setAttribute('aria-current',sameChapter(s,current)?'page':'false');
-      const num=document.createElement('span');num.className='chapter-num';num.textContent=String(s.grade===10&&s.chapterNo?s.chapterNo:chapters.filter(inScope).indexOf(s)+1).padStart(2,'0');
+      const num=document.createElement('span');num.className='chapter-num';num.textContent=String(s.grade<=10&&s.chapterNo?s.chapterNo:chapters.filter(inScope).indexOf(s)+1).padStart(2,'0');
       const label=document.createElement('span');label.textContent=s.chapter;
       const arrow=document.createElement('span');arrow.className='chapter-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
       button.append(num,label,arrow);button.addEventListener('click',()=>{select(s);closeSidebar()});nav.append(button)
