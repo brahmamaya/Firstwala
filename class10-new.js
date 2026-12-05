@@ -60,11 +60,7 @@ add({...L9,id:'c10-glass-slab',title:'Refraction through a glass slab',
  tryText:'Increase the angle of incidence. Does the lateral shift grow? What happens at i = 0?',
  controls:[R('i','Angle of incidence i',0,80,1,40,'°',0),R('n','Refractive index of glass',1.3,1.9,.01,1.5,'',2),R('t','Slab thickness t',2,8,.5,5,'cm',1)],
  metrics:p=>{const r=Math.asin(Math.sin(rad(p.i))/p.n),d=p.t*Math.sin(rad(p.i)-r)/Math.cos(r);return[N('Angle of refraction r',deg(r),'°',1),N('Angle of emergence e',p.i,'°',1),N('Lateral displacement d',d,'cm',2),N('Speed of light in glass',3e8/p.n,'m/s',3)]},
-<<<<<<< HEAD
  draw:(c,p,t)=>{const K=28,top=245-p.t*K/2,bot=245+p.t*K/2,x0=150,x1=600,ix=330,i=rad(p.i),r=Math.asin(Math.sin(i)/p.n),L=125,E=115,ink='#1f3b57',paper='#fbfaf5';
-=======
- draw:(c,p,t)=>{const K=28,top=245-p.t*K/2,bot=245+p.t*K/2,x0=150,x1=600,ix=330,i=rad(p.i),r=Math.asin(Math.sin(i)/p.n),L=125,E=115,ink='#1f3b57',paper='#fbfaf5',PT=(c,s,x,y,col,size=13,al='left',w='600')=>{c.save();c.font=w+' '+size+'px system-ui,sans-serif';c.textAlign=al;c.fillStyle=col;c.fillText(s,x,y);c.restore()};
->>>>>>> origin/main
   // drawing board and a sheet of white paper pinned on it (the NCERT practical set-up)
   c.save();const wd=c.createLinearGradient(0,0,0,505);wd.addColorStop(0,'#7a5434');wd.addColorStop(1,'#5b3c22');c.fillStyle=wd;c.fillRect(20,12,650,480);
   c.globalAlpha=.08;c.strokeStyle='#000';for(let y=20;y<490;y+=7){c.beginPath();c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1);c.stroke()}c.globalAlpha=1;
