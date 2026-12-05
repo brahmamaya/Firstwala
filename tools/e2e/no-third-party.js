@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args: ['--no-sandbox'] } : {}), p = await b.newPage({ viewport: { width: 1100, height: 900 } }), hosts = new Set();
   p.on('request', r => { try { const u = new URL(r.url()); if (!/^(data|blob|about):$/.test(u.protocol) && u.host !== 'localhost:' + PORT) hosts.add(u.host) } catch {} });
   const go = async u => { await p.goto('http://localhost:' + PORT + u); await p.waitForTimeout(1500); await p.click('.sn-x').catch(() => {}) };
-  await go('/'); await p.click('.lc-card.lc-c-teach', { force: true }).catch(() => {}); await p.waitForTimeout(500); await p.keyboard.press('Escape');
+  await go('/'); 
   await p.click('text=Simulations', { force: true }).catch(() => {}); await p.waitForTimeout(500); await p.click('text=Open simulations', { force: true }).catch(() => {}); await p.waitForTimeout(2000);
   await go('/'); await p.click('.land-rank', { force: true }); await p.waitForTimeout(600); await p.click('text=JEE Mains', { force: true }); await p.waitForTimeout(800);
   await p.click('.rk-ch:has-text("Rotational Motion")', { force: true }); await p.waitForTimeout(1200); await p.click('button:has-text("PYQs")'); await p.waitForTimeout(2500);
