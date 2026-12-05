@@ -26,7 +26,7 @@ function chart(c,x,y,w,h,o){(window.__chartRects||(window.__chartRects=[])).push
 function pack(){
   const entries=[];
   function add(o){
-    const s={base:o.base,id:o.id,title:o.title,description:o.description,formula:o.formula,observe:o.observe,try:o.tryText,controls:o.controls,metrics:o.metrics,renderer:o.draw,draw:o.id,view3d:o.flat!==true};
+    const s={base:o.base,id:o.id,title:o.title,description:o.description,formula:o.formula,observe:o.observe,try:o.tryText,kidGoal:o.kidGoal,handles:o.handles,controls:o.controls,metrics:o.metrics,renderer:o.draw,draw:o.id,view3d:o.flat!==true};
     // Biology experiments declare their own NCERT chapter instead of extending a physics one.
     if(o.chapter)Object.assign(s,{subject:o.subject||'biology',grade:o.grade,group:o.group,chapter:o.chapter,chapterNo:o.chapterNo});
     entries.push(s);
