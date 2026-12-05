@@ -66,3 +66,4 @@ Rule: at the end of every task ask "did a tool, an agent or my own method misbeh
 - 2026-12-01: owner rule: no visitor IP may reach any third party. Removed Google Analytics, GoatCounter, the Google Form (help page is mailto:), the YouTube embed. Never add an external script, pixel, font, iframe or form post; run grep for 'https://' hosts after changes.
 - 2026-12-01: styles.min.css budget 36000 -> 37500 for the touch/smooth layer; the old neon rules are still in the file: delete them next to bring it down.
 - 2026-12-03: Conic Sections (MTG, 728 PYQs): writers copied one question into the next pn (577) and agents skipped node checks unless told; verifiers caught both. Keep the 'run the node check' line in every maths writer prompt.
+- Question bank PDF with a text layer (Atoms, 2026-12-05): crops came out cut at the right edge; tell writer agents to read stems/options from `pdftotext -layout` and use crops only for figures.
