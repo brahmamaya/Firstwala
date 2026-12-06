@@ -238,7 +238,7 @@ function dialog(L,kind){const paperMode=kind==='paper',items=selSet.items().map(
     group('Per slide','per',[['1','1 question'],['2','2 questions']],v=>per=+v,'1'),
     group('Logo','slogo',[['physica','Physica logo'],['none','No logo']],v=>slideLogo=v,'physica'));
   const bl=el('label','rk-ropt'),bc=el('input');bc.type='checkbox';bc.dataset.testid='dl-blank';bc.addEventListener('change',()=>{blank=bc.checked});bl.append(bc,el('b','','Blank working slide after each'));box.append(bl)}
-  const cl=el('label','rk-ropt','Download code '),wa=el('a','','Get the code on WhatsApp');ci.type='password';ci.dataset.testid='dl-code';wa.href='https://wa.me/916370112465';wa.target='_blank';wa.rel='noopener';cl.append(ci);box.append(cl,wa);
+  const cl=el('label','rk-ropt'),wa=el('a','','Contact for code');ci.type='password';ci.placeholder='Enter code';ci.setAttribute('aria-label','Code');ci.style.cssText='width:12em;padding:6px 8px';ci.dataset.testid='dl-code';wa.href='https://wa.me/916370112465';wa.target='_blank';wa.rel='noopener';cl.append(ci);box.append(cl,wa);
   const row=el('div','rk-dlgrow');row.append(btn('rk-link','Cancel',done),ok);box.append(row);
   /* the teacher's own logo: read in the browser, shrunk to a small canvas, never uploaded */
   const readLogo=async f=>{const bm=await createImageBitmap(f),k=Math.min(1,700/bm.width,280/bm.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c};
