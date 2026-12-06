@@ -222,7 +222,7 @@ function dialog(L,kind){const paperMode=kind==='paper',items=selSet.items().map(
   let inc='q',fmt='pdf',per=1,stop=false,blank=false,bgc='dark',cols=2,pno='y',ptitle=CH()+' · Practice paper',pfmt='pdf',logoMode='physica',logoFile=null,slideLogo='physica',ci=el('input');const done=()=>{stop=true;m.remove()};
   /* one compact row per choice (no explanations): the defaults are already ticked, so Download works at once */
   const group=(title,name,opts,set,cur)=>{const f=el('fieldset','rk-fs');f.append(el('legend','',title));for(const [v,l] of opts){const lb=el('label','rk-ropt'),r=el('input');r.type='radio';r.name=name;r.value=v;r.checked=v===cur;r.dataset.testid='dl-'+v;r.addEventListener('change',()=>set(v));lb.append(r,el('b','',l));f.append(lb)}return f};
-  const ok=btn('rk-btn','Download',async()=>{if(!paperMode&&slideLogo==='none'&&!await loadExport().then(()=>window.PhysicaRankExport.codeOk(ci.value),()=>false)){ci.value='';ci.placeholder='Wrong code';return}go2()});ok.dataset.testid='dl-go';
+  const ok=btn('rk-btn','Download',async()=>{if(!await loadExport().then(()=>window.PhysicaRankExport.codeOk(ci.value),()=>false)){ci.value='';ci.placeholder='Wrong code';return}go2()});ok.dataset.testid='dl-go';
   if(paperMode){const tl=el('label','rk-ropt'),ti=el('input');ti.type='text';ti.maxLength=80;ti.value=ptitle;ti.setAttribute('aria-label','Title of the paper');ti.dataset.testid='paper-title';ti.addEventListener('input',()=>{ptitle=ti.value});tl.append(el('b','','Title'),ti);
     box.append(el('h3','','Make a paper from '+items.length+' question'+(items.length>1?'s':'')),tl,
       group('Layout','cols',[['2','Two columns (left and right)'],['1','One column']],v=>cols=+v,'2'),
@@ -236,9 +236,9 @@ function dialog(L,kind){const paperMode=kind==='paper',items=selSet.items().map(
     group('Format','fmt',[['pdf','PDF'],['ppt','PowerPoint']],v=>fmt=v,fmt),
     group('Theme','bg',[['dark','Dark'],['light','Light']],v=>bgc=v,bgc),
     group('Per slide','per',[['1','1 question'],['2','2 questions']],v=>per=+v,'1'),
-    group('Logo','slogo',[['physica','Physica logo'],['none','No logo (code)']],v=>{slideLogo=v;cl.hidden=v!=='none'},'physica'));
-  const cl=el('label','rk-ropt','Code ');ci.type='password';ci.dataset.testid='dl-code';cl.append(ci);cl.hidden=true;box.append(cl);
+    group('Logo','slogo',[['physica','Physica logo'],['none','No logo']],v=>slideLogo=v,'physica'));
   const bl=el('label','rk-ropt'),bc=el('input');bc.type='checkbox';bc.dataset.testid='dl-blank';bc.addEventListener('change',()=>{blank=bc.checked});bl.append(bc,el('b','','Blank working slide after each'));box.append(bl)}
+  const cl=el('label','rk-ropt','Download code '),wa=el('a','','Get the code on WhatsApp');ci.type='password';ci.dataset.testid='dl-code';wa.href='https://wa.me/916370112465';wa.target='_blank';wa.rel='noopener';cl.append(ci);box.append(cl,wa);
   const row=el('div','rk-dlgrow');row.append(btn('rk-link','Cancel',done),ok);box.append(row);
   /* the teacher's own logo: read in the browser, shrunk to a small canvas, never uploaded */
   const readLogo=async f=>{const bm=await createImageBitmap(f),k=Math.min(1,700/bm.width,280/bm.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c};
