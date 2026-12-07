@@ -229,13 +229,12 @@ const encJpg=(cv,q=.93)=>{const P=getPool();if(!P)return toJpg(cv,q);
 
 const ARIAL='Arial,"Liberation Sans",Helvetica,sans-serif';
 async function make(o){const V=o.format==='ppt'?null:await vecStart({pageW:960,pageH:540,unitW:W}),f0=FONT;if(V)FONT=ARIAL;try{return await makeCore(o,V)}finally{FONT=f0}}   /* slides as a PDF are vector too (real, copyable text) */
-async function makeCore({items,withSol,blank,format,meta,theme,perSlide=1,noLogo=false,onProgress,cancelled},V){
+async function makeCore({items,withSol,blank,format,meta,theme,perSlide=1,onProgress,cancelled},V){
   setPalette(theme);
   const c0=document.createElement('canvas');c0.width=W;c0.height=H;cx=V?V.meter():c0.getContext('2d');
   const logo=await logoCanvas(),N=items.length,specs=[titleSlide(meta,N,withSol)];
   for(let i=0;i<N;i++){if(cancelled?.())throw new Error('cancelled');const two=perSlide===2&&i+1<N;specs.push(two?await pairSlide(items[i].q,i,items[i+1].q,N,withSol,meta):await questionSlide(items[i].q,i,N,withSol,meta,items[i].topic));if(blank)specs.push([rect(0,0,W,H,P.bg),{t:'img',k:'logo',...LOGO}]);if(two)i++;onProgress?.(i+1,N+1);if(i%4===3)await yld()}
   for(const sp of specs)for(const e of sp)if(e.t==='text')e.h=e.paras.reduce((a,p)=>a+layout(p.s,p.fs,e.w-(p.lw||0),p.b).h+(p.gap||0),0);
-  if(noLogo)for(let i=0;i<specs.length;i++)specs[i]=specs[i].filter(x=>x.k!=='logo');
   if(format==='ppt')return makePPTX(specs,logo);
   if(V){for(let i=0;i<specs.length;i++){if(cancelled?.())throw new Error('cancelled');drawSlide(specs[i],logo,V.page());onProgress?.(N+1,N+1,i+1,specs.length);if(i%6===5)await yld()}return V.finish('Physica '+meta.chapter+' PYQs')}
   const jp=[];for(let i=0;i<specs.length;i++){if(cancelled?.())throw new Error('cancelled');jp.push(encJpg(drawSlide(specs[i],logo))); /* toBlob keeps a copy of the page, so the same canvas is redrawn at once while the encoding runs off the main thread */
@@ -365,6 +364,5 @@ async function makeDocx({items,year,withSol,onProgress,cancelled,title,cols=1,pa
       ...(lg?[{name:'word/_rels/header1.xml.rels',data:XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdL" Type="'+R+'image" Target="media/logo.png"/></Relationships>'},{name:'word/media/logo.png',data:logoPng}]:[]),...imgs.map(m=>({name:'word/'+m.name,data:m.data}))],'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
   finally{FONT=FONT0}}
 /* the logo-free slide code is checked by its SHA-256 only (the code itself is not in the site files) */
-async function codeOk(v){try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('physica-logo-v1:'+v.trim().toLowerCase().replace(/\s+/g,' ')));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')==='6a19e5c3a51406aaf6c19e22ba122bb1eece81836b6d8acdc83bdedc18e77162'}catch{return false}}
-window.PhysicaRankExport={codeOk,make,makeSheet,makePaper,makeDocx};
+window.PhysicaRankExport={make,makeSheet,makePaper,makeDocx};
 })();

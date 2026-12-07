@@ -5,7 +5,7 @@ const root = path.join(__dirname, '..', '..'), mt = { '.js': 'text/javascript', 
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = path.resolve(root, '.' + u); if (u.endsWith('/')) f = path.join(f, 'index.html'); if (!f.startsWith(root + path.sep)) { r.writeHead(403); r.end(); return } fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end() } else { r.writeHead(200, { 'content-type': mt[path.extname(f)] || 'application/octet-stream' }); r.end(d) } }) }).listen(0, async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox'] }), p = await b.newPage({ viewport: { width: 1000, height: 900 }, acceptDownloads: true }); const errs = []; p.on('pageerror', e => errs.push(e.message));
   try {
-    await require('./testcode.js').route(p); await p.goto('http://localhost:' + srv.address().port + '/'); await p.waitForTimeout(1500);
+    await p.goto('http://localhost:' + srv.address().port + '/'); await p.waitForTimeout(1500);
     await p.click('[data-testid=mode-rank]'); await p.waitForTimeout(600); await p.click('[data-testid=rank-neet]'); await p.waitForSelector('[data-testid=rank-neet-page]');
     const pills = await p.$$eval('.rk-htabs button[data-k]', e => e.map(x => x.textContent));
     assert.deepStrictEqual(pills.slice(0, 4), ['Physics', 'Chemistry', 'Botany', 'Zoology'], 'four NEET subjects: ' + pills);
@@ -25,7 +25,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     // select and download as PDF
     await p.click('[data-testid=rk-select]'); await p.waitForTimeout(900); await p.click('.rk-subbtn >> nth=0'); await p.waitForTimeout(500); await p.click('button:has-text("Select all")'); await p.waitForTimeout(300);
     await p.click('[data-testid=rk-download]'); await p.waitForTimeout(500);
-    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), require('./testcode.js').fill(p).then(()=>p.click('[data-testid=dl-go]')).catch(() => p.click('.rk-dlg button:has-text("Download")'))]);
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('[data-testid=dl-go]').catch(() => p.click('.rk-dlg button:has-text("Download")'))]);
     assert(/\.pdf$/.test(dl.suggestedFilename()) && /NEET/.test(dl.suggestedFilename()), 'PDF name: ' + dl.suggestedFilename());
     const buf = fs.readFileSync(await dl.path()); assert(buf.slice(0, 5).toString() === '%PDF-' && buf.length > 20000, 'a real PDF was made');
     await p.evaluate(() => document.querySelector('.rk-modal')?.remove());
@@ -61,7 +61,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
       await p.click('[data-testid=rk-select]'); await p.waitForTimeout(800); await p.click('button:has-text("Open all")'); await p.waitForTimeout(1500); for (const bt of await p.locator('button:has-text("Select all")').all()) await bt.click();
       for (const fmt of ['pdf', 'ppt']) {
         await p.evaluate(() => document.querySelector('.rk-modal')?.remove()); await p.click('[data-testid=rk-download]'); await p.waitForTimeout(500); if (fmt === 'ppt') await p.click('.rk-modal >> text=PowerPoint');
-        const [d6] = await Promise.all([p.waitForEvent('download', { timeout: 120000 }), require('./testcode.js').fill(p).then(()=>p.click('[data-testid=dl-go]'))]); const b6 = fs.readFileSync(await d6.path());
+        const [d6] = await Promise.all([p.waitForEvent('download', { timeout: 120000 }), p.click('[data-testid=dl-go]')]); const b6 = fs.readFileSync(await d6.path());
         if (fmt === 'pdf') {
           assert(b6.slice(0, 5).toString() === '%PDF-' && b6.length < 400000, 'slides PDF is vector and small (' + b6.length + ' bytes)');
           const tf = path.join(os.tmpdir(), 'physica-e2e-slides-' + process.pid + '.pdf'); fs.writeFileSync(tf, b6);
