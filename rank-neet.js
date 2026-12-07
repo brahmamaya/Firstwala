@@ -219,10 +219,10 @@ function pyqMain(p,openKey){const L=PQ();prefetchPyq();
 const PAPERS=['JEE Main','JEE Advanced','IIT-JEE','AIEEE','NEET'];
 function dialog(L,kind){const paperMode=kind==='paper',items=selSet.items().map(q=>({q,topic:tname(q.tp)+' · '+q.st}));if(!items.length)return;
   const m=el('div','rk-modal'),box=el('div','rk-dlg');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',paperMode?'Make a paper':'Download slides');m.append(box);ov.append(m);
-  let inc='q',fmt='pdf',per=1,stop=false,blank=false,bgc='dark',cols=2,pno='y',ptitle=CH()+' · Practice paper',pfmt='pdf',logoMode='physica',logoFile=null,slideLogo='physica',ci=el('input');const done=()=>{stop=true;m.remove()};
+  let inc='q',fmt='pdf',per=1,stop=false,blank=false,bgc='dark',cols=2,pno='y',ptitle=CH()+' · Practice paper',pfmt='pdf',logoMode='physica',logoFile=null;const done=()=>{stop=true;m.remove()};
   /* one compact row per choice (no explanations): the defaults are already ticked, so Download works at once */
   const group=(title,name,opts,set,cur)=>{const f=el('fieldset','rk-fs');f.append(el('legend','',title));for(const [v,l] of opts){const lb=el('label','rk-ropt'),r=el('input');r.type='radio';r.name=name;r.value=v;r.checked=v===cur;r.dataset.testid='dl-'+v;r.addEventListener('change',()=>set(v));lb.append(r,el('b','',l));f.append(lb)}return f};
-  const ok=btn('rk-btn','Download',async()=>{if(!await loadExport().then(()=>window.PhysicaRankExport.codeOk(ci.value),()=>false)){ci.value='';ci.placeholder='Wrong code';return}go2()});ok.dataset.testid='dl-go';
+  const ok=btn('rk-btn','Download',()=>go2());ok.dataset.testid='dl-go';
   if(paperMode){const tl=el('label','rk-ropt'),ti=el('input');ti.type='text';ti.maxLength=80;ti.value=ptitle;ti.setAttribute('aria-label','Title of the paper');ti.dataset.testid='paper-title';ti.addEventListener('input',()=>{ptitle=ti.value});tl.append(el('b','','Title'),ti);
     box.append(el('h3','','Make a paper from '+items.length+' question'+(items.length>1?'s':'')),tl,
       group('Layout','cols',[['2','Two columns (left and right)'],['1','One column']],v=>cols=+v,'2'),
@@ -235,10 +235,8 @@ function dialog(L,kind){const paperMode=kind==='paper',items=selSet.items().map(
     group('Include','inc',[['q','Only questions'],['qs','Questions + solutions']],v=>inc=v,inc),
     group('Format','fmt',[['pdf','PDF'],['ppt','PowerPoint']],v=>fmt=v,fmt),
     group('Theme','bg',[['dark','Dark'],['light','Light']],v=>bgc=v,bgc),
-    group('Per slide','per',[['1','1 question'],['2','2 questions']],v=>per=+v,'1'),
-    group('Logo','slogo',[['physica','Physica logo'],['none','No logo']],v=>slideLogo=v,'physica'));
+    group('Per slide','per',[['1','1 question'],['2','2 questions']],v=>per=+v,'1'));
   const bl=el('label','rk-ropt'),bc=el('input');bc.type='checkbox';bc.dataset.testid='dl-blank';bc.addEventListener('change',()=>{blank=bc.checked});bl.append(bc,el('b','','Blank working slide after each'));box.append(bl)}
-  const cl=el('label','rk-ropt'),wa=el('a','','Contact for code');ci.type='password';ci.placeholder='Enter code';ci.setAttribute('aria-label','Code');ci.style.cssText='width:12em;padding:6px 8px';ci.dataset.testid='dl-code';wa.href='https://wa.me/916370112465';wa.target='_blank';wa.rel='noopener';cl.append(ci);box.append(cl,wa);
   const row=el('div','rk-dlgrow');row.append(btn('rk-link','Cancel',done),ok);box.append(row);
   /* the teacher's own logo: read in the browser, shrunk to a small canvas, never uploaded */
   const readLogo=async f=>{const bm=await createImageBitmap(f),k=Math.min(1,700/bm.width,280/bm.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c};
@@ -247,7 +245,7 @@ function dialog(L,kind){const paperMode=kind==='paper',items=selSet.items().map(
       const paper=y=>y.replace(/\s+(19|20)\d\d.*$/,''),papers=PAPERS.filter(a=>items.some(x=>paper(x.q.y)===a)),tps=[];
       for(const x of items){let t=tps.find(z=>z.tp===x.q.tp);if(!t)tps.push(t={tp:x.q.tp,name:tname(x.q.tp),n:0,subs:[]});t.n++;const s2=t.subs.find(z=>z[0]===x.q.st);s2?s2[1]++:t.subs.push([x.q.st,1])}
       const meta={chapter:CH(),exam:X.label,subject:SN(CH()),cls:NC(CH())?.cls||([...JEE_CH,...JEE_MATH].find(c=>c[1].includes(CH()))||['Class 11'])[0],papers,topics:tps};
-      const blob=paperMode?await window.PhysicaRankExport[pfmt==='docx'?'makeDocx':'makePaper']({items:items.map((x,i)=>({...x.q,pn:i+1})),withSol:inc==='qs',title:ptitle.trim()||CH()+' · Practice paper',cols,pageNum:pno==='y',logoCv:logoMode==='none'?false:logoMode==='own'&&logoFile?await readLogo(logoFile).catch(()=>undefined):undefined,cancelled:()=>stop,onProgress:(i,n)=>{fill.style.width=Math.round(i/n*100)+'%';pr.textContent='Making the paper…'}}):await window.PhysicaRankExport.make({items,withSol:inc==='qs',blank,noLogo:slideLogo==='none',format:fmt,meta,theme:bgc,perSlide:per,cancelled:()=>stop,onProgress:(i,n,j,t)=>{const v=j?(n+j)/(n+t):i/(n+t);fill.style.width=Math.round(v*100)+'%';pr.textContent=j?'Saving page '+j+' of '+t+'…':'Making slide '+i+' of '+n+'…'}});
+      const blob=paperMode?await window.PhysicaRankExport[pfmt==='docx'?'makeDocx':'makePaper']({items:items.map((x,i)=>({...x.q,pn:i+1})),withSol:inc==='qs',title:ptitle.trim()||CH()+' · Practice paper',cols,pageNum:pno==='y',logoCv:logoMode==='none'?false:logoMode==='own'&&logoFile?await readLogo(logoFile).catch(()=>undefined):undefined,cancelled:()=>stop,onProgress:(i,n)=>{fill.style.width=Math.round(i/n*100)+'%';pr.textContent='Making the paper…'}}):await window.PhysicaRankExport.make({items,withSol:inc==='qs',blank,format:fmt,meta,theme:bgc,perSlide:per,cancelled:()=>stop,onProgress:(i,n,j,t)=>{const v=j?(n+j)/(n+t):i/(n+t);fill.style.width=Math.round(v*100)+'%';pr.textContent=j?'Saving page '+j+' of '+t+'…':'Making slide '+i+' of '+n+'…'}});
       if(stop)return;const nm=['Physica',X.label,CH(),paperMode?'Paper':items.every(x=>x.q.y==='Question bank')?'Question-bank':items.some(x=>x.q.y==='Question bank')?'PYQs-and-Question-bank':'PYQs',inc==='qs'?'with-solutions':'questions',stamp()].join('-').replace(/[^A-Za-z0-9-]+/g,'-')+(paperMode&&pfmt==='docx'?'.docx':fmt==='ppt'?'.pptx':'.pdf'),url=URL.createObjectURL(blob),
         /* iPad / iPhone: a blob download there can be saved as a .txt file, so never use a download link on them.
            Instead the file opens in its own viewer (share button there saves it to Files), or the share sheet opens. */
