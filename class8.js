@@ -12,11 +12,8 @@ window.PhysicaClass8=window.PhysicaMakeAliases(8,[
  [2,'The Invisible Living World: Beyond Our Naked Eye',B,'THE WORLD OF THE LIVING',['bio-cell-explorer','bio-cell-sizes','bio-bacterial-growth','bio-bacteriophage']],
  [3,'Health: The Ultimate Treasure',Z,'THE WORLD OF THE LIVING',['bio-immune-response','bio-antibody-structure','bio-malaria-cycle']],
  [4,'Electricity: Magnetic and Heating Effects',P,'EFFECTS OF CURRENT',['circuit','magnet','solenoid','force-on-wire']],
- [5,'Exploring Forces',P,'MOTION, FORCE AND ENERGY',['forces','hooke']],
- [6,'Pressure, Winds, Storms, and Cyclones',P,'MOTION, FORCE AND ENERGY',['pressure-depth','hydraulic-lift']],
  [7,'Particulate Nature of Matter',C,'CHEMICAL SUBSTANCES',['kinetic','brownian-motion','pressure-collisions']],
  [10,'Light: Mirrors and Lenses',P,'NATURAL PHENOMENA',['spherical-mirrors','concave-mirror','mirror-images','lens']],
- [11,'Keeping Time with the Skies',P,'NATURAL PHENOMENA',['pendulum']],
  [12,'How Nature Works in Harmony',B,'NATURAL RESOURCES',['bio-energy-pyramid','bio-population-interactions','bio-decomposition','bio-predator-prey']]
 ]);
 })();
