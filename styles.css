@@ -1491,3 +1491,5 @@ html.kid[data-theme="light"] .controls-card .control-row input[type=range]::-moz
 html.kid[data-theme="light"] .controls-card .control-row input[type=range]{background:linear-gradient(to right,var(--kid) 0 var(--fill),#d5dde8 var(--fill) 100%)!important}
 html.kid body .transport .play-button,html.kid body #play{background:var(--kid)!important;border-color:transparent!important;color:#2b1700!important}html.kid body #play *{color:inherit}
 @media(max-width:480px){html.kid #kid-bubble{font-size:14px;padding:8px 12px;margin:10px 10px 4px}}
+/* Long PYQ lists (500+ questions): skip layout and paint of cards that are off screen; 'auto' remembers the real height once seen. */
+.rk-qcard{content-visibility:auto;contain-intrinsic-size:auto 420px}
