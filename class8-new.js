@@ -303,5 +303,190 @@ add({...E13,id:'c8-habitable-planet',title:'Why Earth supports life',
   if(zx1>zx0)PT(c,'Liquid water zone',(zx0+zx1)/2,114,'#8ef0b4',13,'center');if(win)cheer(c,t,330,190,150)},
  assumption:'Planet as a rotating sphere in radiative balance (S₀ = 1361 W/m² at 1 AU); the greenhouse warming is set by hand (Earth ≈ 33 °C). Real planets are more complicated.'});
 
+/* ======================= Chapter 5-6, 11: forces, springs, pendulum, pressure, Pascal (rebuilt as hands-on bench scenes) ======================= */
+// the handle's pixels-per-unit can depend on the current drawing scale: the sim updates it each frame so the grip stays under the finger
+const setPer=(key,v)=>{const s=window.PhysicaState?.sim?.handles?.find(h=>h.key===key);if(s)s.per=v};
+// a metal coil spring from x0 to x1 on centre line y: back strands darker, front strands bright, `hot` (0..1) warms the metal as energy is stored
+function coil(c,x0,x1,y,amp,turns,w,hot){const n=turns*9,P=[];for(let i=0;i<=n;i++){const a=i/n*turns*TAU;P.push([x0+10+(x1-x0-20)*i/n+Math.sin(a)*4,y+Math.cos(a)*amp,Math.sin(a)])}
+  c.save();c.lineCap='round';c.lineJoin='round';c.shadowColor='#0006';c.shadowBlur=6;c.shadowOffsetY=4;
+  for(const [front,col,lw,dy] of [[0,mix('#5c7080','#b04a22',hot),w,0],[1,mix('#a9bcc9','#ee6a2e',hot),w+1.5,0],[1,mix('#e8f1f6','#ffc08a',hot),w*.55,-w*.2]]){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();
+    for(let i=0;i<n;i++){if((P[i][2]+P[i+1][2]>=0)===!!front){c.moveTo(P[i][0],P[i][1]+dy);c.lineTo(P[i+1][0],P[i+1][1]+dy)}}c.stroke();c.shadowColor='transparent'}
+  c.strokeStyle=mix('#a9bcc9','#ee6a2e',hot);c.lineWidth=w;c.beginPath();c.moveTo(x0,y);c.lineTo(x0+10,y);c.moveTo(x1-10,y);c.lineTo(x1,y);c.stroke();c.restore()}
+// a wooden crate (planks, nails, metal plate) with its mass on the plate
+function crate(c,x,y,w,h,txt){c.save();c.shadowColor='#0007';c.shadowBlur=12;c.shadowOffsetY=6;const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#e3b575');g.addColorStop(1,'#b8803f');box(c,x,y,w,h,g,'#6d4521',5);c.restore();
+  c.strokeStyle='#8a5a2b';c.lineWidth=2;c.beginPath();c.moveTo(x+4,y+h*.33);c.lineTo(x+w-4,y+h*.33);c.moveTo(x+4,y+h*.66);c.lineTo(x+w-4,y+h*.66);c.stroke();
+  for(const [a,b] of [[x+7,y+7],[x+w-7,y+7],[x+7,y+h-7],[x+w-7,y+h-7]])dot(c,a,b,2,'#6d4521');
+  box(c,x+w/2-26,y+h/2-11,52,22,'#e9eef2','#78909c',4);PT(c,txt,x+w/2,y+h/2+1,'#1f3b57',13,'center')}
+// a small cartoon car (side view) with its bottom at y; fits in about 150 px
+function car(c,x,y){c.save();c.shadowColor='#0006';c.shadowBlur=9;c.shadowOffsetY=4;const g=c.createLinearGradient(0,y-46,0,y-10);g.addColorStop(0,'#ff6b5e');g.addColorStop(1,'#c92f2f');
+  c.fillStyle=g;c.beginPath();c.moveTo(x-72,y-12);c.lineTo(x-72,y-26);c.quadraticCurveTo(x-72,y-32,x-60,y-34);c.lineTo(x-38,y-36);c.lineTo(x-22,y-54);c.lineTo(x+30,y-54);c.lineTo(x+48,y-36);c.lineTo(x+64,y-32);c.quadraticCurveTo(x+72,y-30,x+72,y-22);c.lineTo(x+72,y-12);c.closePath();c.fill();c.shadowColor='transparent';
+  c.fillStyle='#bfe6ff';c.beginPath();c.moveTo(x-30,y-37);c.lineTo(x-18,y-50);c.lineTo(x-2,y-50);c.lineTo(x-2,y-37);c.closePath();c.fill();c.beginPath();c.moveTo(x+4,y-37);c.lineTo(x+4,y-50);c.lineTo(x+28,y-50);c.lineTo(x+42,y-37);c.closePath();c.fill();
+  dot(c,x+66,y-24,4,'#fff3b0');for(const wx of[-44,44]){dot(c,x+wx,y-10,13,'#222');dot(c,x+wx,y-10,6,'#cfd8dc')}c.restore()}
+// a round pressure gauge: scale 0..max with `n` labelled ticks and a needle at v
+function dial(c,x,y,r,v,max,n,unit){c.save();c.shadowColor='#0006';c.shadowBlur=10;c.shadowOffsetY=4;dot(c,x,y,r+6,'#8e9aa3','#59646d',3);c.restore();dot(c,x,y,r,'#f7fafb','#b0bec5',2);
+  const A0=PI*.75,A1=PI*2.25;for(let i=0;i<=n*2;i++){const a=A0+(A1-A0)*i/(n*2),big=i%2===0;ln(c,x+Math.cos(a)*(r-(big?9:5)),y+Math.sin(a)*(r-(big?9:5)),x+Math.cos(a)*(r-2),y+Math.sin(a)*(r-2),'#455a64',big?2:1)}
+  for(let i=0;i<=n;i++){const a=A0+(A1-A0)*i/n;PT(c,Math.round(max*i/n),x+Math.cos(a)*(r-20),y+Math.sin(a)*(r-20),'#1f3b57',10.5,'center')}
+  PT(c,unit,x,y+r*.62,'#607d8b',10.5,'center');const a=A0+(A1-A0)*clamp(v/max,0,1);ln(c,x,y,x+Math.cos(a)*(r-8),y+Math.sin(a)*(r-8),'#d62828',3);dot(c,x,y,5,'#37474f')}
+const FS5=['Ice','Polished wood','Wooden floor','Rough concrete','Sandpaper'],surf=m=>FS5[m<.1?0:m<.3?1:m<.5?2:m<.65?3:4];
+
+add({...ch(5,'Exploring Forces','physics','MOTION, FORCE AND ENERGY'),id:'c8-hooke',title:'Stretching a spring',
+ description:'Pull the block and see how spring stiffness sets its extension.',formula:'F = kx',
+ observe:'Doubling the applied force doubles extension while the spring stays in its elastic range.',tryText:'Keep the force fixed and choose a stiffer spring.',
+ controls:[R('force','Pulling force',5,50,1,22,'N'),R('stiffness','Spring constant',100,500,10,220,'N/m')],
+ metrics:p=>[N('Extension',`${(p.force/p.stiffness*100).toFixed(1)} cm`),N('Elastic energy',`${(.5*p.force*p.force/p.stiffness).toFixed(2)} J`)],
+ handles:[{key:'force',axis:'x',dir:1,per:2.2},{key:'stiffness',axis:'x',dir:1,per:.6}],
+ kidGoal:{ask:'Stretch the spring by 20 cm or more! Pull harder, or pick a softer spring.',win:'Hooke’s law: x = F / k. A bigger pull or a softer spring (smaller k) stretches the spring more.',test:p=>p.force/p.stiffness*100>=20},
+ draw:(c,p,t)=>{const k=p.stiffness,F=p.force,ext=F/k*100,ex=ext*5.2,bx=180+ex,Y=-38,by=289+Y,en=.5*F*F/k,win=ext>=20;bg(c,'bench');
+  // aluminium track, wall clamp and a trolley on wheels
+  c.save();c.shadowColor='#0007';c.shadowBlur=10;c.shadowOffsetY=5;let g=c.createLinearGradient(0,326+Y,0,336+Y);g.addColorStop(0,'#dfe6ea');g.addColorStop(1,'#8a979f');box(c,40,326+Y,600,10,g,'#5d6a72',3);
+  g=c.createLinearGradient(40,0,66,0);g.addColorStop(0,'#c9d3d9');g.addColorStop(1,'#7d8b94');box(c,40,252+Y,26,84,g,'#4b565d',4);c.restore();dot(c,53,272+Y,3,'#4b565d');dot(c,53,316+Y,3,'#4b565d');
+  // ruler under the track (0 = natural length of the spring), a dashed natural-length line and a red pointer
+  g=c.createLinearGradient(0,348+Y,0,372+Y);g.addColorStop(0,'#fbf3d6');g.addColorStop(1,'#e8dba8');box(c,176,348+Y,274,24,g,'#b8a86a',3);
+  for(let i=0;i<=50;i++){const x=180+i*5.2,L=i%10===0?10:i%5===0?7:4;ln(c,x,348+Y,x,348+Y+L,'#5a4a1e',1)}for(let i=0;i<=50;i+=10)PT(c,i,180+i*5.2,364+Y,'#3a2e0e',11,'center');PT(c,'cm',462,362+Y,'#fbf6e6',11,'left');
+  ln(c,180,246+Y,180,348+Y,'#fbf6e6aa',2,[5,4]);ln(c,bx,318+Y,bx,348+Y,'#d62828',2);dot(c,bx,348+Y,4,'#d62828','#fff',1.5);
+  // spring, warmed by the energy it stores
+  coil(c,66,bx,by,20,14,2.6+k/130,clamp(en/12.5,0,1));
+  // trolley
+  c.save();c.shadowColor='#0007';c.shadowBlur=9;c.shadowOffsetY=4;g=c.createLinearGradient(0,262+Y,0,314+Y);g.addColorStop(0,'#e3b575');g.addColorStop(1,'#b8803f');box(c,bx,262+Y,56,52,g,'#6d4521',5);c.restore();
+  ln(c,bx+4,288+Y,bx+52,288+Y,'#8a5a2b',2);dot(c,bx+14,319+Y,7,'#263238','#90a4ae',2);dot(c,bx+42,319+Y,7,'#263238','#90a4ae',2);dot(c,bx,by,3.5,'#cfd8dc','#546e7a');
+  // the pull: an arrow ending in a grip
+  const tx=bx+56+14+2.2*F;arrow(c,bx+58,by,tx,by,'#ff9800',6,14);grip(c,tx+10,by,false);window.PhysicaHandle(c,'force',tx+10,by,18);
+  LB(c,'Pull F = '+F+' N',bx+62,272+Y,'left');
+  // stretch bar and read-outs
+  if(ex>14){arrow(c,180+3,247+Y,bx-3,247+Y,'#2e7d32',3,8);arrow(c,bx-3,247+Y,180+3,247+Y,'#2e7d32',3,8)}LB(c,'Stretch x = '+ext.toFixed(1)+' cm',Math.max(150,180+ex/2),226+Y,'center');
+  LB(c,'Energy stored = '+en.toFixed(2)+' J',470,396+Y+4,'left');
+  // spring picker: drag the knob along the track (soft to stiff)
+  LB(c,'Spring k = '+k+' N/m',100,356,'left');ln(c,100,382,340,382,'#2a1a0c',7);ln(c,100,382,100+(k-100)*.6,382,'#ffb74d',4);PT(c,'soft',92,382,'#fbf6e6',12,'right');PT(c,'stiff',350,382,'#fbf6e6',12,'left');
+  grip(c,100+(k-100)*.6,382,false);window.PhysicaHandle(c,'stiffness',100+(k-100)*.6,382,16);
+  if(win)cheer(c,t,300,150,70)},
+ assumption:'Ideal spring inside its elastic limit (extension proportional to force); the trolley rolls without friction. The ruler is drawn about 5 px per cm.'});
+
+add({...ch(5,'Exploring Forces','physics','MOTION, FORCE AND ENERGY'),id:'c8-forces',title:'Forces and friction',
+ description:'Push a block and see when the applied force overcomes friction.',formula:'Fₙₑₜ = ma',
+ observe:'The block stays still until the applied force exceeds the maximum friction shown.',tryText:'Increase the mass without changing the applied force. Does it still move?',
+ controls:[R('mass','Block mass',2,15,1,6,'kg'),R('force','Applied force',0,100,1,55,'N'),R('friction','Friction coefficient',0,.8,.05,.35,'',2)],
+ metrics:p=>{let limit=p.friction*p.mass*9.8,actual=Math.min(p.force,limit),net=Math.max(0,p.force-limit);return[N('Friction force',`${actual.toFixed(1)} N`),N('Net force',`${net.toFixed(1)} N`),N('Acceleration',`${(net/p.mass).toFixed(2)} m/s²`)]},
+ handles:[{key:'force',axis:'x',dir:1,per:1.7}],
+ kidGoal:{ask:'Make the crate speed up faster than 8 m/s²! Pull harder, lighten the crate or use a slippery floor.',win:'a = (F − friction) / m: more pull, less friction or less mass gives more acceleration.',test:p=>Math.max(0,p.force-p.friction*p.mass*9.8)/p.mass>=8},
+ draw:(c,p,t)=>{const m=p.mass,F=p.force,mu=p.friction,lim=mu*m*9.8,fr=Math.min(F,lim),net=Math.max(0,F-lim),a=net/m,win=a>=8,cx=330,fy=300,w=60+m*3,h=50+m*2.2,x0=cx-w/2,y0=fy-h;
+  // room: wall and a floor whose roughness follows the friction coefficient (ice = smooth and blue, sandpaper = grainy)
+  let g=c.createLinearGradient(0,12,0,fy);g.addColorStop(0,'#cfe0ec');g.addColorStop(1,'#eef4f8');c.fillStyle=g;c.fillRect(20,12,650,fy-12);
+  g=c.createLinearGradient(0,fy,0,492);g.addColorStop(0,mix('#c6e6f6','#d2ae72',mu/.8));g.addColorStop(1,mix('#8fc3e0','#a58450',mu/.8));c.fillStyle=g;c.fillRect(20,fy,650,162);ln(c,20,fy,670,fy,'#ffffffaa',2);
+  const tau=cycle(t/4,1)*4,d=a?.5*a*tau*tau*14:0,v=a*tau;c.save();c.beginPath();c.rect(20,fy+2,650,150);c.clip();
+  if(mu<.12){c.globalAlpha=.55;for(let i=0;i<4;i++)ln(c,40+i*160-(d%160),fy+14+i*14,110+i*160-(d%160),fy+10+i*14,'#fff',3)}
+  else{c.fillStyle=mix('#8a6a3a','#6b4a22',mu/.8);c.globalAlpha=.55;const cnt=Math.round(mu*110);for(let i=0;i<cnt;i++){const x=20+(((i*137)%650)-d%650+650)%650,y=fy+8+(i*53)%96;c.fillRect(x,y,2+(i%3),2)}}c.restore();
+  if(v>1.5){c.save();c.globalAlpha=clamp(v/40,.15,.8);for(let i=0;i<5;i++){const yy=y0+8+i*h/5.5,L=20+Math.min(v,60);ln(c,x0-18-L-(i*9)%14,yy,x0-18-(i*9)%14,yy,'#90a4ae',2)}c.restore()}
+  // the crate, its force arrows and plain labels
+  crate(c,x0,y0,w,h,m+' kg');const ay=fy-h/2,vl=.5*m*9.8;
+  arrow(c,cx,y0-2,cx,y0-6-vl,'#2e7d32',5,12);LB(c,'N = '+(m*9.8).toFixed(0)+' N',cx+12,y0-6-vl/2-4,'left');
+  arrow(c,cx,fy+2,cx,fy+6+vl,'#6a4bc4',5,12);LB(c,'Weight '+(m*9.8).toFixed(0)+' N',cx+12,fy+26+vl/2,'left');
+  if(fr>.3){arrow(c,x0,fy-8,x0-Math.max(8,fr*1.7),fy-8,'#d62828',6,13);LB(c,'Friction '+fr.toFixed(1)+' N',x0-6,fy-34,'right')}
+  const tx=x0+w+14+1.7*F;if(F>0)arrow(c,x0+w+2,ay,tx,ay,'#ff9800',7,14);grip(c,tx+10,ay,false);window.PhysicaHandle(c,'force',tx+10,ay,18);LB(c,'Pull '+F+' N',x0+w+8,ay+26,'left');
+  LB(c,net>0?'Moving: a = '+a.toFixed(2)+' m/s²':F>0?'Not moving: friction holds the crate':'No pull, no motion',40,100,'left');
+  // floor and crate pickers: tap − / + (surface name follows the coefficient)
+  tapBtn(c,'friction',50,372,-1);LB(c,'Floor: '+surf(mu)+'  μ = '+mu.toFixed(2),160,372,'center');tapBtn(c,'friction',272,372,1);
+  tapBtn(c,'mass',480,372,-1);LB(c,'Crate '+m+' kg',555,372,'center');tapBtn(c,'mass',630,372,1);
+  if(win)cheer(c,t,200,170,60)},
+ assumption:'Friction is kinetic = static = μN; no air resistance. g = 9.8 m/s². Arrow lengths for the pull and friction use the same scale. The crate restarts from rest every 4 s.'});
+
+add({...E11,id:'c8-pendulum',title:'Simple pendulum',
+ description:'Set the length and release angle to watch a pendulum swing.',formula:'T ≈ 2π√(L / g)',
+ observe:'For small angles, the period depends mostly on length, not on the bob’s mass.',tryText:'Double the length and see whether the period doubles.',
+ controls:[R('length','String length',.5,2.5,.1,1.5,'m',1),R('amplitude','Release angle',5,35,1,22,'°')],
+ metrics:p=>[N('Period (small angle)',`${(2*Math.PI*Math.sqrt(p.length/9.8)).toFixed(2)} s`),N('Frequency',`${(1/(2*Math.PI*Math.sqrt(p.length/9.8))).toFixed(2)} Hz`)],
+ handles:[{key:'amplitude',axis:'ang',cx:420,cy:92,dir:-1,per:PI/180}],
+ kidGoal:{ask:'Build a “seconds pendulum”: one full swing (to and fro) should take 2 seconds. Change the string length!',win:'T = 2π√(L/g): a string of about 1 m gives T = 2 s. The bob’s mass and the angle do not matter.',test:p=>Math.abs(2*PI*Math.sqrt(p.length/9.8)-2)<.1},
+ draw:(c,p,t)=>{const L=p.length,A=p.amplitude,T=2*PI*Math.sqrt(L/9.8),w=Math.sqrt(9.8/L),th=rad(A)*Math.cos(w*t),cx=420,cy=92,S=108,Lp=L*S,win=Math.abs(T-2)<.1,
+   bxp=cx+Lp*Math.sin(th),byp=cy+Lp*Math.cos(th),gx=cx+112*Math.sin(rad(A)),gy=cy+112*Math.cos(rad(A));
+  // lab wall and bench, retort stand with a horizontal arm and a clamp that pinches the thread
+  let g=c.createLinearGradient(0,12,0,392);g.addColorStop(0,'#e4eef5');g.addColorStop(1,'#c5d6e3');c.fillStyle=g;c.fillRect(20,12,650,380);
+  g=c.createLinearGradient(0,392,0,492);g.addColorStop(0,'#a5753f');g.addColorStop(1,'#6e4a26');c.fillStyle=g;c.fillRect(20,392,650,100);ln(c,20,392,670,392,'#ffffffaa',2);
+  c.save();c.shadowColor='#0006';c.shadowBlur=9;c.shadowOffsetY=4;g=c.createLinearGradient(104,0,118,0);g.addColorStop(0,'#eef2f4');g.addColorStop(1,'#8c99a2');c.fillStyle=g;c.fillRect(104,92,12,292);
+  g=c.createLinearGradient(0,86,0,98);g.addColorStop(0,'#eef2f4');g.addColorStop(1,'#8c99a2');c.fillStyle=g;c.fillRect(104,86,330,10);box(c,60,380,100,13,'#37474f','#1c2429',3);box(c,96,80,28,26,'#78909c','#37474f',4);box(c,cx-12,94,24,10,'#78909c','#37474f',3);c.restore();
+  // protractor band behind the thread (grab the yellow knob on it to change the release angle)
+  c.save();c.fillStyle='#ffffffb0';c.strokeStyle='#8fa8ba';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,124,PI/2-rad(42),PI/2+rad(42));c.arc(cx,cy,100,PI/2+rad(42),PI/2-rad(42),true);c.closePath();c.fill();c.stroke();c.restore();
+  for(let a=-40;a<=40;a+=5){const q=PI/2+rad(a),big=a%10===0;ln(c,cx+Math.cos(q)*(124-(big?10:5)),cy+Math.sin(q)*(124-(big?10:5)),cx+Math.cos(q)*124,cy+Math.sin(q)*124,'#4a6a82',big?1.6:1);if(big&&a!==0&&Math.abs(a)<=30)PT(c,Math.abs(a),cx+Math.cos(q)*109,cy+Math.sin(q)*109,'#2c4a63',11,'center')}
+  ln(c,cx,cy,cx,cy+Lp+30,'#7f93a3aa',1.5,[5,5]);
+  // release marker: dashed thread and ghost bob at the release angle
+  c.save();c.globalAlpha=.55;ln(c,cx,cy,cx+Lp*Math.sin(rad(A)),cy+Lp*Math.cos(rad(A)),'#4a6a82',1.5,[6,5]);dot(c,cx+Lp*Math.sin(rad(A)),cy+Lp*Math.cos(rad(A)),15,'#ffffff55','#4a6a82',1.5);c.restore();
+  // thread and a steel bob with a highlight and a soft shadow on the bench
+  ln(c,cx,cy,bxp,byp,'#3a3a3a',1.8);c.save();c.shadowColor='#0006';c.shadowBlur=10;c.shadowOffsetY=5;const rg=c.createRadialGradient(bxp-5,byp-5,2,bxp,byp,16);rg.addColorStop(0,'#f4f7f9');rg.addColorStop(.5,'#a9b6bf');rg.addColorStop(1,'#4d5b64');c.fillStyle=rg;c.beginPath();c.arc(bxp,byp,15,0,TAU);c.fill();c.restore();dot(c,cx,cy,3.5,'#455a64');
+  c.save();c.globalAlpha=.25;c.fillStyle='#000';c.beginPath();c.ellipse(bxp,396,18,4,0,0,TAU);c.fill();c.restore();
+  grip(c,gx,gy,false);window.PhysicaHandle(c,'amplitude',gx,gy,16);
+  // read-outs and string-length buttons (left of the swing)
+  PT(c,'String length',124,135,'#1f3b57',12,'left');LB(c,'L = '+L.toFixed(1)+' m',124,160,'left');tapBtn(c,'length',140,202,-1);tapBtn(c,'length',198,202,1);
+  PT(c,'One full swing',124,255,'#1f3b57',12,'left');LB(c,'T = '+T.toFixed(2)+' s',124,280,'left');
+  PT(c,'Swings counted',124,330,'#1f3b57',12,'left');LB(c,String(Math.floor(t/T)),124,355,'left');
+  if(win)cheer(c,t,300,230,70)},
+ assumption:'Point bob on a light, inextensible thread, no air drag; the swing is drawn as a sine in time (exact for small angles), and g = 9.8 m/s².'});
+
+add({...E6,id:'c8-pressure-depth',title:'Pressure at depth in a tank',
+ description:'Lower a pressure probe into a tank and change the liquid. Find the force on one side wall too.',formula:'P = P₀ + ρgh ;  F_wall = ½ρgH²W',
+ observe:'Pressure depends only on depth and density — not on the tank’s shape or the amount of liquid.',tryText:'Switch to mercury and keep the probe depth fixed.',
+ controls:[S('fluid','Liquid',1000,[[1000,'Water (1000 kg/m³)'],[800,'Oil (800 kg/m³)'],[13600,'Mercury (13 600 kg/m³)']]),R('H','Liquid depth H',.5,5,.1,3,'m',1),R('h','Probe depth (fraction of H)',0,1,.05,.6,'',2),R('W','Wall width W',1,5,.5,2,'m',1)],
+ metrics:p=>{const rho=Number(p.fluid),d=p.h*p.H,P=101325+rho*9.81*d;return[N('Probe depth',d,'m'),N('Gauge pressure',rho*9.81*d/1000,'kPa',1),N('Absolute pressure',P/1000,'kPa',1),N('Force on side wall',.5*rho*9.81*p.H**2*p.W/1000,'kN',1)]},
+ handles:[{key:'h',axis:'y',dir:1,per:150},{key:'H',axis:'y',dir:-1,per:50}],
+ kidGoal:{ask:'Dive the probe deeper (or make the tank deeper) until the gauge reads 25 kPa or more!',win:'P = ρgh: pressure grows with depth and with the liquid’s density, whatever the width of the tank.',test:p=>Number(p.fluid)*9.81*p.h*p.H/1000>=25},
+ draw:(c,p,t)=>{const rho=Number(p.fluid),H=p.H,Hp=H*50,bot=382,sy=bot-Hp,yp=sy+p.h*Hp,gauge=rho*9.81*p.h*H/1000,top=rho*9.81*H/1000,max=[10,20,50,100,200,500,1000,2000].find(v=>v>=top)||2000,
+   dd=8+p.W*9,dx=dd*.6,dy=-dd*.45,X0=150,X1=390,col=rho>2000?['#d8dfe5','#8b98a3']:rho<900?['#f0c14a','#c88a12']:['#6bc2f2','#2b86c4'],win=gauge>=25;setPer('h',Hp);bg(c,'bench');
+  // glass tank (front face, right face and top edge) with liquid: a vertical gradient, side face and a bright surface line
+  c.save();c.shadowColor='#0007';c.shadowBlur=14;c.shadowOffsetY=6;c.fillStyle='#dff3ea33';c.fillRect(X0,110,X1-X0,bot-110);c.restore();
+  let g=c.createLinearGradient(0,sy,0,bot);g.addColorStop(0,col[0]+'dd');g.addColorStop(1,col[1]+'ee');c.fillStyle=g;c.fillRect(X0,sy,X1-X0,Hp);
+  c.fillStyle=col[1]+'bb';c.beginPath();c.moveTo(X1,sy);c.lineTo(X1+dx,sy+dy);c.lineTo(X1+dx,bot+dy);c.lineTo(X1,bot);c.closePath();c.fill();
+  c.fillStyle=col[0]+'cc';c.beginPath();c.moveTo(X0,sy);c.lineTo(X1,sy);c.lineTo(X1+dx,sy+dy);c.lineTo(X0+dx,sy+dy);c.closePath();c.fill();
+  c.strokeStyle='#d5efe6';c.lineWidth=2.5;c.beginPath();c.rect(X0,110,X1-X0,bot-110);c.moveTo(X1,110);c.lineTo(X1+dx,110+dy);c.lineTo(X1+dx,bot+dy);c.lineTo(X1,bot);c.moveTo(X0,110);c.lineTo(X0+dx,110+dy);c.lineTo(X1+dx,110+dy);c.stroke();ln(c,X0,sy,X1,sy,'#ffffffcc',2);ln(c,X0+8,sy+6,X0+8,bot-8,'#ffffff55',5);
+  // metre marks inside the glass
+  for(let m=1;m<=Math.floor(H);m++){const y=sy+m*50;if(y>bot-10)break;ln(c,X0,y,X0+14,y,'#12324f',1.8);PT(c,m+' m',X0+20,y,'#12324f',11.5,'left')}
+  // wall pressure arrows (liquid pushes outward; lower = harder), same scale for the five
+  const na=clamp(Math.floor(Hp/24),2,5);for(let i=1;i<=na;i++){const y=sy+i*Hp/na-(i===na?6:0),L=14+i*55/na;arrow(c,X0-2,y,X0-2-L,y,'#ffb300',3.5,9)}PT(c,'Side wall force',30,122,'#fbf6e6',12.5,'left');LB(c,(.5*rho*9.81*H*H*p.W/1000).toFixed(1)+' kN',30,146,'left');PT(c,'longer arrow = more',30,172,'#fbf6e6',11,'left');PT(c,'pressure',30,186,'#fbf6e6',11,'left');
+  // probe: rod from above, brass sensor with a red membrane; arrows show equal pressure from all sides
+  const px=270;ln(c,px,92,px,yp-12,'#cfd8dc',4);ln(c,px,92,px,yp-12,'#ffffff77',1.5);c.save();c.shadowColor='#0005';c.shadowBlur=6;c.shadowOffsetY=2;g=c.createLinearGradient(px-12,0,px+12,0);g.addColorStop(0,'#e8c36a');g.addColorStop(1,'#9a7420');c.fillStyle=g;c.beginPath();c.roundRect(px-12,yp-12,24,24,6);c.fill();c.restore();dot(c,px,yp,6.5,'#d62828','#fff',1.5);
+  const al=6+12*p.h;for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]])arrow(c,px+ax*(16+al),yp+ay*(16+al),px+ax*15,yp+ay*15,'#ffffff',2.4,6);
+  LB(c,'h = '+(p.h*H).toFixed(2)+' m',px+44,yp,'left');
+  grip(c,px,yp-30,true);window.PhysicaHandle(c,'h',px,yp-30,16);
+  // tube to the dial, and the dial itself
+  c.strokeStyle='#37474f';c.lineWidth=5;c.beginPath();c.moveTo(px,92);c.bezierCurveTo(px,64,520,64,540,140);c.stroke();c.strokeStyle='#ffffff40';c.lineWidth=1.5;c.stroke();
+  dial(c,570,190,46,gauge,max,max%4?5:4,'kPa');LB(c,gauge.toFixed(1)+' kPa gauge',570,252,'center');
+  // depth grip on the liquid surface (drag up = deeper tank)
+  grip(c,X1+dx+16,sy+dy,true);window.PhysicaHandle(c,'H',X1+dx+16,sy+dy,16);PT(c,'Tank depth',X1+dx+32,sy+dy,'#fbf6e6',11.5,'left');
+  // wall width buttons
+  PT(c,'Wall width (into the page)',495,296,'#fbf6e6',12,'left');tapBtn(c,'W',515,330,-1);LB(c,'W = '+p.W.toFixed(1)+' m',582,330,'center');tapBtn(c,'W',650,330,1);
+  if(win)cheer(c,t,300,140,80)},
+ assumption:'Liquid at rest, incompressible; atmospheric pressure P₀ = 101.3 kPa at the surface.'});
+
+add({...E6,id:'c8-hydraulic-lift',title:'Hydraulic lift (Pascal)',
+ description:'Press a small piston and lift a big load on the wide piston.',formula:'F₂ = F₁·A₂/A₁',
+ observe:'Pressure spreads equally, so a larger area multiplies the force.',tryText:'Widen the output piston and lift a heavier load.',
+ controls:[R('force','Input force',10,200,10,60,'N'),R('a1','Input area',1,10,1,2,'cm²'),R('a2','Output area',5,60,5,30,'cm²')],
+ metrics:p=>[N('Output force',p.force*p.a2/p.a1,'N',0),N('Pressure',p.force/(p.a1/1e4)/1000,'kPa',1),N('Force gain',p.a2/p.a1,'×',1)],
+ handles:[{key:'force',axis:'y',dir:-1,per:.3}],
+ kidGoal:{ask:'Lift the 1000 kg car (it weighs 9810 N)! Push harder, make the small piston thinner or the big piston wider.',win:'F₂ = F₁ × A₂/A₁: the same pressure on a bigger area gives a much bigger force, so a small push lifts a car.',test:p=>p.force*p.a2/p.a1>=9810},
+ draw:(c,p,t)=>{const F=p.force,F2=F*p.a2/p.a1,P=F/(p.a1/1e4)/1000,lift=F2>=9810,d1=10*Math.sqrt(p.a1),d2=10*Math.sqrt(p.a2),xi=150,xo=470,s1=lift?24*(1-Math.cos(t*1.3))/2:0,s2=s1*p.a1/p.a2,
+   hi=212+s1,ho=242-s2,pipeY=312,botY=340,win=lift;bg(c,'bench');
+  const cyl=(x,d,top,hd,liq)=>{c.save();c.shadowColor='#0006';c.shadowBlur=10;c.shadowOffsetY=4;let g=c.createLinearGradient(x-d/2-8,0,x+d/2+8,0);g.addColorStop(0,'#b8c2c9');g.addColorStop(.5,'#eef2f4');g.addColorStop(1,'#8a979f');c.fillStyle=g;c.beginPath();c.roundRect(x-d/2-8,top,d+16,botY-top,5);c.fill();c.restore();
+    g=c.createLinearGradient(x-d/2,0,x+d/2,0);g.addColorStop(0,liq[0]);g.addColorStop(.5,liq[1]);g.addColorStop(1,liq[0]);c.fillStyle=g;c.fillRect(x-d/2,hd+12,d,botY-hd-12-4)};
+  const liq=['#d9541e','#ff8a3d'];
+  // connecting pipe full of oil, then the two cylinders
+  c.save();c.shadowColor='#0006';c.shadowBlur=9;c.shadowOffsetY=4;let g=c.createLinearGradient(0,pipeY-8,0,botY);g.addColorStop(0,'#eef2f4');g.addColorStop(1,'#8a979f');box(c,xi,pipeY-8,xo-xi,botY-pipeY+8,g,'#59646d',5);c.restore();
+  g=c.createLinearGradient(0,pipeY,0,botY-6);g.addColorStop(0,liq[1]);g.addColorStop(1,liq[0]);c.fillStyle=g;c.fillRect(xi,pipeY,xo-xi,botY-pipeY-6);
+  cyl(xi,d1,200,hi,liq);cyl(xo,d2,200,ho,liq);
+  // pistons: steel head with a dark seal and a rod; the output carries a platform and the car
+  for(const [x,d,hd,rodTop] of [[xi,d1,hi,177+s1],[xo,d2,ho,187-s2]]){c.save();c.shadowColor='#0006';c.shadowBlur=6;c.shadowOffsetY=3;g=c.createLinearGradient(x-d/2,0,x+d/2,0);g.addColorStop(0,'#9aa6ae');g.addColorStop(.5,'#f2f5f7');g.addColorStop(1,'#7b8891');c.fillStyle=g;c.fillRect(x-4,rodTop,8,hd-rodTop);box(c,x-d/2,hd,d,12,g,'#37474f',3);c.restore();ln(c,x-d/2,hd+12,x+d/2,hd+12,'#263238',2)}
+  // input pad with the push arrow and its grip
+  const padY=177+s1;box(c,xi-26,padY-8,52,10,'#78909c','#37474f',3);const tail=padY-10-14-.3*F;arrow(c,xi,tail,xi,padY-12,'#ff9800',6,13);grip(c,xi,tail-8,true);window.PhysicaHandle(c,'force',xi,tail-8,18);
+  LB(c,'Push F₁ = '+F+' N',xi+22,(tail+padY)/2-6,'left');
+  // platform, car and the lifting force
+  const platY=187-s2;box(c,xo-85,platY-8,170,10,'#78909c','#37474f',3);car(c,xo,platY-8);
+  const ah=clamp(10+F2*.007,10,80);arrow(c,572,platY-8,572,platY-8-ah,lift?'#2e7d32':'#8a6d00',6,13);LB(c,'F₂ = '+Math.round(F2)+' N',620,platY-8-ah-16,'center');
+  LB(c,lift?'Car lifted!':'Needs 9810 N to lift',665,platY+30,'right');
+  // pressure label, pipe flow dots, and area pickers
+  LB(c,'Same pressure everywhere: '+P.toFixed(0)+' kPa',310,268,'center');
+  if(lift)for(let i=0;i<4;i++){const u=cycle(t*.5+i/4,1);dot(c,xi+(xo-xi)*u,(pipeY+botY)/2-3,3,'#ffe0b2')}
+  LB(c,'A₁ = '+p.a1+' cm²',xi,360,'center');tapBtn(c,'a1',xi-40,384,-1);tapBtn(c,'a1',xi+40,384,1);
+  LB(c,'A₂ = '+p.a2+' cm²',xo,360,'center');tapBtn(c,'a2',xo-40,384,-1);tapBtn(c,'a2',xo+40,384,1);
+  if(win)cheer(c,t,300,130,80)},
+ assumption:'Incompressible oil and ideal pistons (no friction or leaks). Piston diameters are drawn in proportion to the square root of their areas; the pump cycle repeats while the load can be lifted.'});
+
+
 done();
 })();
