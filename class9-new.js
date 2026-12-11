@@ -122,6 +122,193 @@ add({...E7,id:'c9-lever',title:'Lever: a simple machine',
 
 
 
+/* ======================= Rebuilt Class 9 sims: forces, motion, circular motion, work at an angle, waves (were flat diagrams) ======================= */
+const E4=ch(4,'Describing Motion Around Us','physics','MOTION, FORCE AND ENERGY'),E6=ch(6,'How Forces Affect Motion','physics','MOTION, FORCE AND ENERGY');
+// Outdoor backdrop: sky, sun, drifting clouds, two hills and a ground colour from y=gy down; written once so the road, pond and playground sims look like one family.
+const scene=(c,t,gy,g0,g1)=>{bg(c,'sky');
+  const sg=c.createRadialGradient(600,115,4,600,115,55);sg.addColorStop(0,'#fff6b0');sg.addColorStop(.35,'#ffd84a');sg.addColorStop(1,'#ffd84a00');c.fillStyle=sg;c.beginPath();c.arc(600,115,55,0,TAU);c.fill();
+  for(const [cx,cy,k] of[[130,112,1],[400,98,.8]]){const x=20+(cx+t*6*k-20)%650;c.fillStyle='#ffffffd9';for(const [dx,dy,r] of[[0,0,20],[22,-8,24],[46,0,19],[22,8,20]]){c.beginPath();c.arc(x+dx*k,cy+dy*k,r*k,0,TAU);c.fill()}}
+  c.fillStyle='#7fbf5f';c.beginPath();c.ellipse(170,gy,260,50,0,PI,TAU);c.fill();c.fillStyle='#6aae4e';c.beginPath();c.ellipse(540,gy,230,38,0,PI,TAU);c.fill();
+  const g=c.createLinearGradient(0,gy,0,492);g.addColorStop(0,g0);g.addColorStop(1,g1);c.fillStyle=g;c.fillRect(20,gy,650,492-gy)};
+// A child standing on the line gy, facing dir (+1 = right): legs swing by `step` (-1..1), the body leans `lean` px, every point in `hands` gets an arm from the shoulder;
+// mood 1 smile, 0 straining, -1 worried; sweat drops fall when `sweat` is set. One figure for the pusher (forces) and the puller (work at an angle).
+const person=(c,x,gy,dir,{k=1,shirt='#2d7ff9',pants='#2f4a7a',lean=0,step=0,hands=[],mood=1,sweat=0,t=0})=>{
+  const hip=[x+lean*.25,gy-44*k],sh=[x+lean*.7,gy-82*k],hd=[x+lean,gy-100*k];c.save();c.lineCap='round';
+  c.fillStyle='#0003';c.beginPath();c.ellipse(x,gy+3,24*k,5,0,0,TAU);c.fill();
+  for(const s of[-1,1]){const fx=x+s*step*20*k,lift=step*s>0?-4:0;c.strokeStyle=pants;c.lineWidth=10*k;c.beginPath();c.moveTo(hip[0],hip[1]);c.lineTo(fx,gy-6+lift);c.stroke();c.fillStyle='#2b2b3a';c.beginPath();c.ellipse(fx+dir*5,gy-3+lift,10*k,5*k,0,0,TAU);c.fill()}
+  c.strokeStyle=shirt;c.lineWidth=22*k;c.beginPath();c.moveTo(hip[0],hip[1]);c.lineTo(sh[0],sh[1]+4);c.stroke();
+  for(const h of hands){const m=[sh[0]+(h[0]-sh[0])*.5,sh[1]+6+(h[1]-sh[1]-6)*.5];c.strokeStyle=shirt;c.lineWidth=8*k;c.beginPath();c.moveTo(sh[0],sh[1]+6);c.lineTo(m[0],m[1]);c.stroke();c.strokeStyle='#f0b98f';c.lineWidth=6*k;c.beginPath();c.moveTo(m[0],m[1]);c.lineTo(h[0],h[1]);c.stroke();dot(c,h[0],h[1],4*k,'#f0b98f')}
+  dot(c,hd[0],hd[1],11*k,'#f6c9a0');c.fillStyle='#3b2a1a';c.beginPath();c.arc(hd[0],hd[1]-1.5*k,11.5*k,PI,TAU);c.fill();c.fillRect(dir>0?hd[0]-11.5*k:hd[0]+6.5*k,hd[1]-2*k,5*k,7*k);
+  dot(c,hd[0]+dir*4*k,hd[1]-1*k,1.7*k,'#222');c.strokeStyle='#a1432a';c.lineWidth=1.6;c.beginPath();
+  if(mood>0)c.arc(hd[0]+dir*3*k,hd[1]+1*k,4*k,.2,PI-.2);else if(mood===0){c.moveTo(hd[0]+dir*3*k-4*k,hd[1]+6*k);c.lineTo(hd[0]+dir*3*k+4*k,hd[1]+6*k)}else c.arc(hd[0]+dir*3*k,hd[1]+6*k,2.4*k,0,TAU);c.stroke();
+  if(sweat)for(let i=0;i<3;i++){c.globalAlpha=.8;c.fillStyle='#7cc7f2';const yy=hd[1]-12*k+((t*38+i*11)%24);c.beginPath();c.ellipse(hd[0]-dir*(14+i*5)*k,yy,2.2,3.4,0,0,TAU);c.fill()}c.restore()};
+// A wooden crate of side s standing on y=yb, with a cream label plate; dark planks, steel-grey corner bolts, a soft shadow.
+const crate=(c,x,yb,s,label)=>{c.save();c.shadowColor='#0006';c.shadowBlur=10;c.shadowOffsetY=4;const g=c.createLinearGradient(0,yb-s,0,yb);g.addColorStop(0,'#e0aa66');g.addColorStop(1,'#b0742f');c.fillStyle=g;c.beginPath();c.roundRect(x-s/2,yb-s,s,s,5);c.fill();c.restore();
+  c.strokeStyle='#8a5a22';c.lineWidth=2;for(let i=1;i<4;i++){c.beginPath();c.moveTo(x-s/2,yb-s*i/4);c.lineTo(x+s/2,yb-s*i/4);c.stroke()}
+  c.strokeStyle='#9c6528';c.lineWidth=7;c.strokeRect(x-s/2+4,yb-s+4,s-8,s-8);c.lineWidth=6;c.beginPath();c.moveTo(x-s/2+6,yb-s+6);c.lineTo(x+s/2-6,yb-6);c.stroke();
+  c.fillStyle='#ffffff30';c.fillRect(x-s/2+3,yb-s+3,s-6,4);for(const [dx,dy] of[[7,7],[s-7,7],[7,s-7],[s-7,s-7]])dot(c,x-s/2+dx,yb-s+dy,2.6,'#8f98a0');
+  box(c,x-24,yb-s/2-11,48,22,'#fbf6e6','#8a6a30',5);PT(c,label,x,yb-s/2+.5,'#1f3b57',13,'center','800')};
+
+/* ======================= Chapter 6: forces and friction (a boy pushes a crate) ======================= */
+add({...E6,id:'c9-forces',title:'Forces and friction',
+ description:'Push a block and see when the applied force overcomes friction.',
+ formula:'Fₙₑₜ = ma',
+ observe:'The block stays still until the applied force exceeds the maximum friction shown.',
+ tryText:'Increase the mass without changing the applied force. Does it still move?',
+ controls:[R('mass','Block mass',2,15,1,6,'kg'),R('force','Applied force',0,100,1,55,'N'),R('friction','Friction coefficient',0,.8,.05,.35,'',2)],
+ handles:[{key:'force',axis:'x',dir:1,per:1.6},{key:'mass',axis:'y',dir:-1,per:10},{key:'friction',axis:'y',dir:-1,per:60}],
+ kidGoal:{ask:'Load the crate to 12 kg or more and still make it slide! Push harder than the friction can hold.',win:'It slides! The push was bigger than the friction force (μ × m × g), so there is a net force and the crate speeds up.',test:p=>p.mass>=12&&p.force>p.friction*p.mass*9.8},
+ metrics:p=>{const limit=p.friction*p.mass*9.8,actual=Math.min(p.force,limit),net=Math.max(0,p.force-limit);return[N('Friction force',`${actual.toFixed(1)} N`),N('Net force',`${net.toFixed(1)} N`),N('Acceleration',`${(net/p.mass).toFixed(2)} m/s²`)]},
+ draw:(c,p,t)=>{const lim=p.friction*p.mass*9.8,fr=Math.min(p.force,lim),net=Math.max(0,p.force-lim),a=net/p.mass,u=cycle(t,5),tt=Math.min(u,4),av=a<10?a:10+(a-10)*.15,off=18*.5*av*tt*tt,
+   moving=a>0&&u<4,yg=340,s=70+p.mass*3,cx=395,win=p.mass>=12&&net>0,strain=!moving&&p.force>0,shake=strain?Math.sin(t*45)*Math.min(2.5,p.force/Math.max(lim,1)*2):0,cl=cx-s/2+shake,top=yg-s;
+  // a bright room: pale wall, a window with drifting cloud, a skirting board and a wooden floor whose seams slide past as the crate moves
+  const wg=c.createLinearGradient(0,12,0,yg);wg.addColorStop(0,'#fbefd5');wg.addColorStop(1,'#efd9b0');c.fillStyle=wg;c.fillRect(20,12,650,yg-12);
+  c.save();c.shadowColor='#0003';c.shadowBlur=8;c.shadowOffsetY=3;c.fillStyle='#fff';c.fillRect(66,92,132,112);c.restore();const sk=c.createLinearGradient(0,98,0,198);sk.addColorStop(0,'#6fb4ec');sk.addColorStop(1,'#d6ecf8');c.fillStyle=sk;c.fillRect(72,98,56,100);c.fillRect(136,98,56,100);
+  c.fillStyle='#ffffffcc';c.beginPath();c.ellipse(100+Math.sin(t*.3)*8,130,18,9,0,0,TAU);c.fill();c.beginPath();c.ellipse(165,150,16,8,0,0,TAU);c.fill();c.fillStyle='#d8c39a';c.fillRect(60,204,144,8);
+  c.fillStyle='#b98547';c.fillRect(20,yg-14,650,14);
+  const fg=c.createLinearGradient(0,yg,0,492);fg.addColorStop(0,'#cf9858');fg.addColorStop(1,'#946130');c.fillStyle=fg;c.fillRect(20,yg,650,152);
+  const rows=[yg,yg+22,yg+52,yg+92,yg+142];c.strokeStyle='#0000002e';c.lineWidth=1.5;c.beginPath();for(let r=0;r<4;r++){c.moveTo(20,rows[r+1]);c.lineTo(670,rows[r+1]);const sp=70+r*30;for(let i=0;i<10;i++){const x=20+(((i*sp+r*37-off*(1+r*.3))%672)+672)%672;if(x<670){c.moveTo(x,rows[r]);c.lineTo(x,rows[r+1])}}}c.stroke();
+  // the rough floor surface: sawtooth bumps whose height is the friction coefficient (a smooth floor is nearly flat)
+  const amp=1+p.friction*7,sh0=off%12;c.strokeStyle='#6b4220';c.lineWidth=2.5;c.beginPath();c.moveTo(20,yg);for(let i=0;i<=109;i++){const x=20+i*6-sh0;if(x>=20&&x<=670)c.lineTo(x,yg+(i%2?amp:0))}c.lineTo(670,yg);c.stroke();
+  if(moving)for(let i=0;i<3;i++){const y=yg-s*(.25+i*.25),len=Math.min(60,av*tt*5);ln(c,cx+s/2+10,y,cx+s/2+10+len,y,'#ffffffcc',3)}
+  crate(c,cx+shake,yg+1,s,p.mass+' kg');
+  const lean=Math.min(26,p.force*.3);person(c,cl-42-lean*.7,yg,1,{lean,step:moving?Math.sin(off/9)*.9:p.force>0?.6:0,hands:[[cl,yg-s*.62],[cl,yg-s*.42]],mood:win||moving?1:strain?0:1,sweat:strain,t});
+  // arrows: the push (orange) above the crate, the friction (red) along the floor; drag the orange tip to push harder
+  const ay=top-26,len=p.force*1.6;if(len>3)arrow(c,cl,ay,cl+len,ay,'#ff8a00',6,14);dot(c,cl+len,ay,7,'#fff','#ff8a00',3);window.PhysicaHandle(c,'force',cl+len,ay,22);LB(c,'Push '+p.force+' N',cl+len+16,ay,'left');
+  const xr=cx+s/2;if(fr>1)arrow(c,xr,yg+22,xr-fr*1.6,yg+22,'#d62828',6,14);LB(c,'Friction '+fr.toFixed(1)+' N',xr+14,yg+22,'left');LB(c,'Most friction can hold: '+lim.toFixed(1)+' N',xr+14,yg+48,'left',11.5);
+  LB(c,moving?'Sliding!  a = '+a.toFixed(2)+' m/s²':p.force>0?'Stuck: push is not more than friction':'No push yet',500,135,'center',13);
+  LB(c,'Crate '+p.mass+' kg',105,388,'center');pm(c,40,388,'mass',-1);pm(c,170,388,'mass',1);LB(c,'Floor grip '+p.friction.toFixed(2),280,388,'center');pm(c,215,388,'friction',-1);pm(c,345,388,'friction',1);
+  if(win)cheer(c,t,'It slides!')},
+ assumption:'A crate on a level floor; friction is the same whether it is still or sliding (F = μ m g, g = 9.8 m/s²). The floor pattern slides past faster as the acceleration grows but is not drawn to the exact scale for large accelerations.'});
+
+/* ======================= Chapter 4: position-time graph of a toy car ======================= */
+add({...E4,id:'c9-kinematics',title:'Motion in one dimension',
+ description:'Follow a cart and watch its position graph curve as its velocity changes.',
+ formula:'x = ut + ½at²',
+ observe:'With constant acceleration, velocity changes steadily while the position graph bends.',
+ tryText:'Set acceleration to zero. What happens to the graph?',
+ controls:[R('velocity','Initial velocity',1,18,1,7,'m/s'),R('acceleration','Acceleration',0,5,.2,2,'m/s²',1)],
+ handles:[{key:'velocity',axis:'x',dir:1,per:8},{key:'acceleration',axis:'y',dir:-1,per:30}],
+ kidGoal:{ask:'Race the toy car to the golden 250 m post before 8 s are over! Start faster and speed up.',win:'Goal! Both the start speed and the acceleration add distance: x = ut + ½at².',test:p=>p.velocity*8+32*p.acceleration>=250},
+ metrics:(p,t)=>{const q=t%8;return[N('Position',`${(p.velocity*q+.5*p.acceleration*q*q).toFixed(1)} m`),N('Current speed',`${(p.velocity+p.acceleration*q).toFixed(1)} m/s`),N('Acceleration',`${p.acceleration.toFixed(1)} m/s²`)]},
+ draw:(c,p,t)=>{const q=t%8,v0=p.velocity,ac=p.acceleration,pos=m=>v0*m+.5*ac*m*m,x=pos(q),v=v0+ac*q,X=m=>70+m*1.75,ex=pos(8),Ym=Math.max(50,Math.ceil(ex/50)*50),win=ex>=250;
+  scene(c,t,296,'#79c257','#56983c');
+  // the road with a dashed yellow centre line and distance posts every 50 m (the 250 m post is gold: the goal)
+  const rg=c.createLinearGradient(0,312,0,372);rg.addColorStop(0,'#6a6f78');rg.addColorStop(1,'#464b53');c.fillStyle=rg;c.fillRect(20,312,650,60);ln(c,20,316,670,316,'#fff',2);ln(c,20,368,670,368,'#fff',2);for(let i=0;i<15;i++)ln(c,28+i*42,339,52+i*42,339,'#ffd43b',3);
+  for(let m=0;m<=300;m+=50){const px=X(m);ln(c,px,278,px,312,'#8a8f98',4);c.save();c.shadowColor='#0003';c.shadowBlur=4;c.shadowOffsetY=2;box(c,px-23,258,46,20,m===250?'#ffd43b':'#fff','#d62828',4);c.restore();PT(c,m+' m',px,268.5,'#1f3b57',11,'center','800')}
+  PT(c,'★',X(250),249,'#ffc107',16,'center');
+  // yellow dots: where the car was at each whole second (they spread out when it speeds up)
+  for(let k=0;k<=q;k++)dot(c,X(pos(k)),363,3.2,'#ffd43b','#fff',1);
+  // the toy car: wheels turn as far as it rolls
+  const px=X(x),cy=349,ang=x*1.75/9;c.save();c.shadowColor='#0005';c.shadowBlur=6;c.shadowOffsetY=3;c.fillStyle='#e5484d';c.beginPath();c.roundRect(px-30,cy-24,60,22,8);c.fill();c.fillStyle='#d03a40';c.beginPath();c.roundRect(px-17,cy-40,36,18,7);c.fill();c.restore();
+  c.fillStyle='#bfe6ff';c.beginPath();c.roundRect(px-13,cy-37,28,12,4);c.fill();dot(c,px+2,cy-31,5,'#f6c9a0');dot(c,px+4,cy-32,1.2,'#222');dot(c,px+28,cy-14,3,'#ffe066');c.fillStyle='#ffffff55';c.fillRect(px-26,cy-21,52,3);
+  for(const dx of[-18,18]){dot(c,px+dx,cy-2,9,'#2b2f36');dot(c,px+dx,cy-2,4.6,'#cfd6de');c.strokeStyle='#2b2f36';c.lineWidth=1.6;c.beginPath();for(let s=0;s<2;s++){c.moveTo(px+dx+4.6*Math.cos(ang+s*PI/2),cy-2+4.6*Math.sin(ang+s*PI/2));c.lineTo(px+dx-4.6*Math.cos(ang+s*PI/2),cy-2-4.6*Math.sin(ang+s*PI/2))}c.stroke()}
+  const vl=6+v*1.1;arrow(c,px,306,px+vl,306,'#2f9e44',4,11);LB(c,'v = '+v.toFixed(1)+' m/s',clamp(px,90,600),291,'center');
+  // start speed: a green arrow above the start line; drag its tip
+  arrow(c,70,238,70+v0*8,238,'#2f9e44',5,13);dot(c,70+v0*8,238,8,'#fff','#2f9e44',3);window.PhysicaHandle(c,'velocity',70+v0*8,238,22);LB(c,'Start speed '+v0+' m/s',70+v0*8+16,238,'left');
+  // the position-time graph on a paper card
+  c.save();c.shadowColor='#0004';c.shadowBlur=10;c.shadowOffsetY=3;box(c,385,80,275,164,'#fffdf5','#d8cfae',10);c.restore();
+  const ox=440,oy=206,wx=205,hy=92,GX=s=>ox+s/8*wx,GY=m=>oy-m/Ym*hy;PT(c,'Position–time graph',397,94,'#1f3b57',12.5,'left','800');PT(c,'t = '+q.toFixed(1)+' s',650,94,'#1f3b57',12,'right');
+  for(const m of[0,Ym/2,Ym]){ln(c,ox,GY(m),ox+wx,GY(m),'#e7dfc3',1);ln(c,ox-4,GY(m),ox,GY(m),'#1f3b57',1.5);PT(c,m,ox-7,GY(m),'#1f3b57',11,'right')}
+  ln(c,ox,oy,ox+wx+6,oy,'#1f3b57',2);ln(c,ox,oy,ox,oy-hy-6,'#1f3b57',2);for(let s=0;s<=8;s+=2){ln(c,GX(s),oy,GX(s),oy+4,'#1f3b57',1.5);PT(c,s,GX(s),oy+14,'#1f3b57',11,'center')}
+  PT(c,'Time (s)',ox+wx/2,oy+30,'#1f3b57',11.5,'center');c.save();c.translate(398,oy-hy/2);c.rotate(-PI/2);PT(c,'Position (m)',0,0,'#1f3b57',11.5,'center');c.restore();
+  for(const [lim,col,w] of[[8,'#a9c8f2',3],[q,'#2d7ff9',4]]){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();const n=Math.max(2,Math.ceil(lim*4));for(let i=0;i<=n;i++){const s=lim*i/n;i?c.lineTo(GX(s),GY(pos(s))):c.moveTo(GX(s),GY(pos(s)))}c.stroke()}
+  ln(c,GX(q),GY(x),GX(q),oy,'#ff8a00',1.5,[4,4]);ln(c,ox,GY(x),GX(q),GY(x),'#ff8a00',1.5,[4,4]);dot(c,GX(q),GY(x),6,'#ff8a00','#fff',2);
+  LB(c,'Throttle: a = '+ac.toFixed(1)+' m/s²',140,388,'center');pm(c,42,388,'acceleration',-1);pm(c,238,388,'acceleration',1);LB(c,'Yellow dots: where the car was each second',335,388,'left',12);
+  if(win)cheer(c,t,'Goal!')},
+ assumption:'Straight road, constant acceleration, the car starts at the 0 m post. The picture repeats every 8 s. Posts are 50 m apart.'});
+
+/* ======================= Chapter 4: uniform circular motion (a stone on a string, seen from above) ======================= */
+add({...E4,id:'c9-circular-motion',title:'Uniform circular motion',
+ description:'Watch speed stay constant while velocity changes direction.',
+ formula:'a = v²/r',
+ observe:'Acceleration points toward the centre, perpendicular to velocity.',
+ tryText:'Double speed and compare centripetal acceleration.',
+ controls:[R('radius','Radius',1,5,.5,3,'m',1),R('speed','Speed',1,8,.5,4,'m/s',1)],
+ presets:[['Slow circle',{speed:2,radius:3}],['Faster circle',{speed:6,radius:3}]],
+ handles:[{key:'radius',axis:'x',dir:1,per:20},{key:'speed',axis:'y',dir:-1,per:20}],
+ kidGoal:{ask:'Whirl the stone so hard that the string pulls with 20 m/s² or more! Spin it faster or use a shorter string.',win:'A strong pull! a = v²/r: double the speed and the pull becomes 4 times bigger.',test:p=>p.speed**2/p.radius>=20},
+ metrics:p=>[N('Acceleration',p.speed**2/p.radius,'m/s²',2),N('Period',TAU*p.radius/p.speed,'s',2)],
+ draw:(c,p,t)=>{const cx=400,cy=235,R=36+p.radius*20,w=p.speed/p.radius,ang=t*w,ac=p.speed**2/p.radius,T=TAU*p.radius/p.speed,win=ac>=20,ca=Math.cos(ang),sa=Math.sin(ang),sx=cx+R*ca,sy=cy+R*sa;
+  // a grass field seen from above with mowing stripes, flowers and a dirt track where the stone runs
+  const gg=c.createLinearGradient(0,12,0,492);gg.addColorStop(0,'#8fd16a');gg.addColorStop(1,'#5da843');c.fillStyle=gg;c.fillRect(20,12,650,480);c.fillStyle='#ffffff14';for(let x=20;x<670;x+=80)c.fillRect(x,12,40,480);
+  [[60,170,'#fff'],[95,300,'#ffd43b'],[610,160,'#ff8fab'],[640,330,'#fff'],[560,430,'#ffd43b'],[45,410,'#ff8fab'],[620,250,'#ffd43b']].forEach(([x,y,col])=>{dot(c,x,y,3.2,col);dot(c,x,y,1.2,'#f0a020')});
+  c.save();c.strokeStyle='#d9bd86';c.lineWidth=22;c.globalAlpha=.75;c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();c.globalAlpha=1;c.strokeStyle='#c4a46a';c.lineWidth=2;for(const d of[-11,11]){c.beginPath();c.arc(cx,cy,R+d,0,TAU);c.stroke()}c.restore();
+  // a wooden ruler lies from the child: its marks are the string length in metres; drag the orange peg to change it
+  c.save();c.shadowColor='#0003';c.shadowBlur=5;c.shadowOffsetY=2;box(c,cx+24,cy+14,140,22,'#f2d98b','#b8943f',3);c.restore();
+  for(let r=1;r<=5;r+=.5){const x=cx+36+20*r;ln(c,x,cy+14,x,cy+(r%1?22:28),'#7a5a1a',1.2);if(r%1===0)PT(c,r,x,cy+31,'#4a3510',10,'center','700')}
+  c.fillStyle='#e03131';c.beginPath();c.moveTo(cx+R,cy+37);c.lineTo(cx+R-7,cy+50);c.lineTo(cx+R+7,cy+50);c.closePath();c.fill();ln(c,cx+R,cy+50,cx+R,cy+84,'#e03131',2);dot(c,cx+R,cy+84,10,'#ff8a00','#fff',3);
+  c.save();for(let i=10;i>=1;i--){const a2=ang-i*w*.03;c.globalAlpha=.4-i*.035;dot(c,cx+R*Math.cos(a2),cy+R*Math.sin(a2),6.5-i*.4,'#6e757d')}c.restore();
+  const hx=cx+16*ca,hy=cy+16*sa;ln(c,hx,hy,sx,sy,'#6b5a3a',4);ln(c,hx,hy,sx,sy,'#f4efe2',2);
+  c.fillStyle='#0004';c.beginPath();c.ellipse(sx+3,sy+4,11,9,0,0,TAU);c.fill();const sg=c.createRadialGradient(sx-4,sy-4,2,sx,sy,12);sg.addColorStop(0,'#d5dae0');sg.addColorStop(1,'#6e757d');c.fillStyle=sg;c.beginPath();c.arc(sx,sy,11,0,TAU);c.fill();
+  const al=Math.min(R-26,14+ac*1.5),vl=14+p.speed*7;arrow(c,sx-11*ca,sy-11*sa,sx-(11+al)*ca,sy-(11+al)*sa,'#e03131',5,13);arrow(c,sx-11*sa,sy+11*ca,sx-(11+vl)*sa,sy+(11+vl)*ca,'#1c7ed6',5,13);
+  c.save();c.translate(cx,cy);c.rotate(ang+PI/2);c.fillStyle='#2d7ff9';c.beginPath();c.ellipse(0,0,15,9,0,0,TAU);c.fill();c.restore();ln(c,cx,cy,hx,hy,'#2d7ff9',6);dot(c,hx,hy,4,'#f0b98f');dot(c,cx,cy,8,'#f6c9a0');dot(c,cx,cy-1,6.5,'#d8352a');
+  window.PhysicaHandle(c,'radius',cx+R,cy+84,22);
+  arrow(c,28,92,52,92,'#1c7ed6',4,9);LB(c,'Velocity (along the path)',62,92,'left');arrow(c,52,118,28,118,'#e03131',4,9);LB(c,'String pull (to centre)',62,118,'left');LB(c,'String length r = '+p.radius.toFixed(1)+' m',34,144,'left');
+  LB(c,'One lap takes '+T.toFixed(1)+' s',660,358,'right');LB(c,'a = v²/r = '+p.speed+'² / '+p.radius+' = '+ac.toFixed(1)+' m/s²',660,386,'right');
+  LB(c,'Speed '+p.speed.toFixed(1)+' m/s',130,388,'center');pm(c,50,388,'speed',-1);pm(c,210,388,'speed',1);
+  if(win)cheer(c,t,'Strong pull!')},
+ assumption:'The stone moves at constant speed on a horizontal circle; the string is straight and weightless, and the arrow lengths show direction, not a shared numerical scale.'});
+
+/* ======================= Chapter 7: work done by a force at an angle (a wagon pulled by a rope) ======================= */
+add({...E7,id:'c9-work-angle',title:'Work done by a force at an angle',
+ description:'Change the direction of a force and see how much work it does.',
+ formula:'W = Fd cosθ',
+ observe:'Only the component along the motion does work; a perpendicular force does none.',
+ tryText:'Set the angle to 90° — the work drops to zero.',
+ controls:[R('force','Force',5,50,1,20,'N'),R('distance','Distance',1,10,1,5,'m'),R('angle','Angle to motion',0,90,5,30,'°')],
+ handles:[{key:'angle',axis:'y',dir:-1,per:1.7},{key:'distance',axis:'x',dir:1,per:30},{key:'force',axis:'y',dir:-1,per:1}],
+ kidGoal:{ask:'Pull hard (30 N or more) but do ZERO work! Where must the rope point? Drag the hand up.',win:'Zero work! A pull at 90° to the motion has no part along the path, so W = F d cos 90° = 0.',test:p=>p.force>=30&&p.angle>=90},
+ metrics:p=>{const th=p.angle*PI/180;return[N('Work done',p.force*p.distance*Math.cos(th),'J',2),N('Useful component',p.force*Math.cos(th),'N',2)]},
+ draw:(c,p,t)=>{const th=p.angle*PI/180,yg=360,x0=110,pxm=30,u=cycle(t,4),prog=clamp(u/3,0,1),xb=x0+prog*p.distance*pxm,xF=x0+p.distance*pxm,Fc=p.force*Math.cos(th),W=Fc*p.distance,H=[xb+40,336],Lr=130,hp=[H[0]+Lr*Math.cos(th),H[1]-Lr*Math.sin(th)],win=p.force>=30&&p.angle>=90;
+  scene(c,t,336,'#79c257','#56983c');c.fillStyle='#e6d3a3';c.fillRect(20,340,650,42);ln(c,20,340,670,340,'#cdb780',2);ln(c,20,382,670,382,'#cdb780',2);
+  // start flag (green) and finish flag (red, drag it to change the distance)
+  for(const [x,col] of[[x0,'#2f9e44'],[xF,'#e03131']]){ln(c,x,340,x,298,'#6b6b6b',3);c.fillStyle=col;c.beginPath();c.moveTo(x,298);c.lineTo(x+22,306);c.lineTo(x,314);c.closePath();c.fill()}
+  // the red wagon with a cardboard box on it
+  c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=4;c.fillStyle='#e5484d';c.beginPath();c.roundRect(xb-38,322,76,24,6);c.fill();c.restore();c.fillStyle='#d9a864';c.beginPath();c.roundRect(xb-26,296,52,26,3);c.fill();c.fillStyle='#b9822f';c.fillRect(xb-3,296,6,26);
+  for(const dx of[-22,22]){dot(c,xb+dx,350,10,'#2b2f36');dot(c,xb+dx,350,5,'#cfd6de');const a=xb/10;ln(c,xb+dx-5*Math.cos(a),350-5*Math.sin(a),xb+dx+5*Math.cos(a),350+5*Math.sin(a),'#2b2f36',1.6)}
+  ln(c,xb+38,336,H[0],336,'#555',4);ln(c,H[0],H[1],hp[0],hp[1],'#8a5a30',3);
+  // the angle wedge, the useful horizontal part (green) and the whole pull (orange) with its dashed upward part
+  if(th>.02){c.fillStyle='#ffd43b77';c.beginPath();c.moveTo(H[0],H[1]);c.arc(H[0],H[1],40,-th,0);c.closePath();c.fill();c.strokeStyle='#b8860b';c.lineWidth=1.5;c.beginPath();c.arc(H[0],H[1],40,-th,0);c.stroke()}
+  const Ft=Math.min(120,p.force*2.4),T=[H[0]+Ft*Math.cos(th),H[1]-Ft*Math.sin(th)];if(Ft*Math.cos(th)>3)arrow(c,H[0],H[1],T[0],H[1],'#2f9e44',6,13);if(th>.05)ln(c,T[0],T[1],T[0],H[1],'#555',1.5,[4,4]);arrow(c,H[0],H[1],T[0],T[1],'#ff8a00',5,13);
+  person(c,hp[0]+16,yg,1,{shirt:'#7950f2',pants:'#364fc7',lean:Math.min(18,p.force*.35),step:u<3?Math.sin(xb/8)*.9:0,hands:[hp]});
+  window.PhysicaHandle(c,'angle',hp[0],hp[1],24);dot(c,hp[0],hp[1],5,'#f0b98f','#fff',2);window.PhysicaHandle(c,'distance',xF+10,306,24);
+  ln(c,x0,370,xF,370,'#1f3b57',2);ln(c,x0,364,x0,376,'#1f3b57',2);ln(c,xF,364,xF,376,'#1f3b57',2);LB(c,'Distance d = '+p.distance+' m',(x0+xF)/2,390,'center');
+  arrow(c,28,92,52,92,'#ff8a00',4,9);LB(c,'Pull F = '+p.force+' N',62,92,'left');arrow(c,28,118,52,118,'#2f9e44',4,9);LB(c,'Useful part F cos θ = '+Fc.toFixed(1)+' N',62,118,'left');
+  LB(c,'Angle θ = '+p.angle+'° between rope and path',34,144,'left');LB(c,'Work W = F cos θ × d = '+Fc.toFixed(1)+' × '+p.distance+' = '+W.toFixed(1)+' J',34,170,'left',13);
+  LB(c,'Pull '+p.force+' N',590,388,'center');pm(c,530,388,'force',-1);pm(c,650,388,'force',1);
+  if(win)cheer(c,t,'Zero work!')},
+ assumption:'The rope is straight and the wagon moves along level ground at steady speed; only the part of the pull along the path (F cos θ) does work.'});
+
+/* ======================= Chapter 10: a travelling wave on a pond ======================= */
+add({...E10,id:'c9-wave',title:'Travelling wave',
+ description:'Change amplitude, wavelength and frequency to see a wave move through a medium.',
+ formula:'v = fλ',
+ observe:'The pattern travels while each marked point oscillates about its own equilibrium position.',
+ tryText:'Double frequency while keeping wavelength fixed. How does speed change?',
+ controls:[R('amplitude','Amplitude',.5,2.5,.1,1.3,'units',1),R('frequency','Frequency',.2,2,.1,.7,'Hz',1),R('wavelength','Wavelength',1,4,.1,2.5,'m',1)],
+ handles:[{key:'amplitude',axis:'y',dir:-1,per:22},{key:'wavelength',axis:'x',dir:1,per:60},{key:'frequency',axis:'y',dir:-1,per:20}],
+ kidGoal:{ask:'Make a fast wave that travels at 3 m/s or more! More waves per second or longer waves both help.',win:'A fast wave! Wave speed = frequency × wavelength, so a higher frequency or a longer wavelength makes it faster.',test:p=>p.frequency*p.wavelength>=3},
+ metrics:p=>[N('Wave speed',`${(p.frequency*p.wavelength).toFixed(2)} m/s`),N('Period',`${(1/p.frequency).toFixed(2)} s`)],
+ draw:(c,p,t)=>{const y0=262,lam=p.wavelength*60,A=p.amplitude*22,k=TAU/lam,W=TAU*p.frequency*t,yAt=x=>y0-A*Math.sin(k*x-W),sp=p.frequency*p.wavelength,win=sp>=3;
+  scene(c,t,296,'#4cc3e8','#4cc3e8');
+  // pond water: a gradient body under the moving surface, two fainter swells below it, a bright surface line and the calm-water level
+  const wg=c.createLinearGradient(0,y0-60,0,492);wg.addColorStop(0,'#5fd0ee');wg.addColorStop(1,'#1f78ad');c.fillStyle=wg;c.beginPath();c.moveTo(20,492);for(let x=20;x<=670;x+=6)c.lineTo(x,yAt(x));c.lineTo(670,yAt(670));c.lineTo(670,492);c.closePath();c.fill();
+  c.lineWidth=2;for(const j of[1,2]){c.strokeStyle='#ffffff2a';c.beginPath();for(let x=20;x<=670;x+=6){const y=yAt(x)+j*30;x===20?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()}
+  c.strokeStyle='#ffffffdd';c.lineWidth=3.5;c.lineJoin='round';c.beginPath();for(let x=20;x<=670;x+=6)x===20?c.moveTo(x,yAt(x)):c.lineTo(x,yAt(x));c.stroke();ln(c,20,y0,670,y0,'#ffffffaa',1.5,[6,6]);
+  // buoys and a duck: each only bobs up and down in its own place while the wave passes
+  for(const x of[330,430,530,620]){ln(c,x,y0-66,x,y0+66,'#ffffff77',1.2,[3,4]);const y=yAt(x);dot(c,x,y-4,7,'#e03131','#fff',2);c.fillStyle='#fff';c.fillRect(x-6,y-6,12,3)}
+  const dx=210,dyy=yAt(dx)-3;c.save();c.translate(dx,dyy);c.rotate(Math.atan(clamp(-A*k*Math.cos(k*dx-W)*.6,-.9,.9)));c.fillStyle='#ffd43b';c.beginPath();c.ellipse(0,-9,19,11,0,0,TAU);c.fill();c.beginPath();c.moveTo(-17,-12);c.lineTo(-27,-20);c.lineTo(-14,-6);c.fill();dot(c,14,-24,8.5,'#ffd43b');c.fillStyle='#ff8a00';c.beginPath();c.ellipse(24,-22,6,3,0,0,TAU);c.fill();dot(c,16,-26,1.8,'#222');c.fillStyle='#f2b705';c.beginPath();c.ellipse(-2,-9,10,6,-.2,0,TAU);c.fill();c.restore();
+  ln(c,dx,y0-66,dx,y0+66,'#ffffff77',1.2,[3,4]);
+  // amplitude marker (drag its top) and wavelength bracket (drag its right end)
+  arrow(c,76,y0,76,y0-A,'#ff8a00',4,10);dot(c,76,y0-A,8,'#fff','#ff8a00',3);window.PhysicaHandle(c,'amplitude',76,y0-A,22);LB(c,'Amplitude A = '+p.amplitude.toFixed(1),112,y0-A-22,'left');
+  const bx=250;ln(c,bx,168,bx+lam,168,'#1f3b57',2.5);ln(c,bx,160,bx,176,'#1f3b57',2.5);ln(c,bx+lam,160,bx+lam,176,'#1f3b57',2.5);dot(c,bx+lam,168,8,'#fff','#1f3b57',3);window.PhysicaHandle(c,'wavelength',bx+lam,168,22);LB(c,'Wavelength λ = '+p.wavelength.toFixed(1)+' m (crest to crest)',bx+lam/2,146,'center');
+  LB(c,'Wave travels this way',515,86,'center',12);arrow(c,470,106,560,106,'#d62828',4,11);
+  LB(c,'Wave speed v = f × λ = '+p.frequency.toFixed(1)+' × '+p.wavelength.toFixed(1)+' = '+sp.toFixed(2)+' m/s',34,360,'left',13);
+  LB(c,'Frequency '+p.frequency.toFixed(1)+' Hz',560,388,'center');pm(c,475,388,'frequency',-1);pm(c,645,388,'frequency',1);
+  if(win)cheer(c,t,'Fast wave!')},
+ assumption:'A smooth sine wave on deep water; every floating thing only moves up and down, the pattern moves along at v = fλ. One metre of wavelength is drawn 60 pixels long.'});
+
 /* ======================= Chapter 8: building atoms ======================= */
 const EL=['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca'],NM=['Hydrogen','Helium','Lithium','Beryllium','Boron','Carbon','Nitrogen','Oxygen','Fluorine','Neon','Sodium','Magnesium','Aluminium','Silicon','Phosphorus','Sulphur','Chlorine','Argon','Potassium','Calcium'];
 // electrons in shells K, L, M, N (capacities 2, 8, 8, 2 up to calcium)
