@@ -13,7 +13,7 @@ window.PhysicaClass8=window.PhysicaMakeAliases(8,[
  [3,'Health: The Ultimate Treasure',Z,'THE WORLD OF THE LIVING',['bio-immune-response','bio-antibody-structure','bio-malaria-cycle']],
  [4,'Electricity: Magnetic and Heating Effects',P,'EFFECTS OF CURRENT',['circuit','magnet','solenoid','force-on-wire']],
  [7,'Particulate Nature of Matter',C,'CHEMICAL SUBSTANCES',['kinetic','brownian-motion','pressure-collisions']],
- [10,'Light: Mirrors and Lenses',P,'NATURAL PHENOMENA',['spherical-mirrors','concave-mirror','mirror-images','lens']],
+ [10,'Light: Mirrors and Lenses',P,'NATURAL PHENOMENA',['concave-mirror','mirror-images','lens']],
  [12,'How Nature Works in Harmony',B,'NATURAL RESOURCES',['bio-energy-pyramid','bio-population-interactions','bio-decomposition','bio-predator-prey']]
 ]);
 })();
