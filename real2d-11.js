@@ -1,0 +1,79 @@
+/* Class 11 simulations whose flat 2D picture is redone in the realistic, hands-on style of docs/REALISTIC-SIMS.md
+   (recipe: 'Class 11/12 2D redesign recipe'). Only the default 2D drawing changes: controls, metrics, lesson text and
+   the Ultra-Realistic 3D scene stay exactly as the library built them. Works through labkit.js pack(): an entry whose id
+   already exists replaces that sim's 2D renderer and adds drag handles and a kid challenge. Runs after class8-new.js. */
+(() => {
+'use strict';
+const {clamp,rad,cycle,pack,PI,TAU}=window.PhysicaLab;
+const {ln,arrow,dot,box,mix,PT,grip,pm,cheer}=window.PhysicaGradeKit;
+// the sandbox that indexes the packs (tools/subject-manifest.js) has no library yet: nothing to redo there
+const lib=window.PhysicaSims;
+if(!lib)return;
+const {add,done}=pack();
+// Replaces the 2D drawing of an existing sim. Title, text, controls and metrics are copied from the live sim, never retyped;
+// the lesson (worked line, presets) that pack() would overwrite is put back exactly as it was (or removed if there was none).
+function redo(id,spec){const o=lib.find(s=>s.id===id);if(!o)return;const old=window.SimulationLessons[id];
+  add({base:o.base,id,title:o.title,description:o.description,formula:o.formula,observe:o.observe,tryText:o.try,controls:o.controls,metrics:o.metrics,flat:true,...spec});
+  if(old)window.SimulationLessons[id]=old;else delete window.SimulationLessons[id]}
+// cream label card, 13 px
+const lb=(c,s,x,y,al='left')=>window.PhysicaGradeKit.LB(c,s,x,y,al,13);
+// soft shadow ellipse on a surface
+const shd=(c,x,y,rx,a=.22)=>{c.save();c.fillStyle='rgba(30,20,10,'+a+')';c.beginPath();c.ellipse(x,y,rx,rx*.16+1,0,0,TAU);c.fill();c.restore()};
+// the room: pastel wall, skirting board and a wooden table top at height yT (one place for every sim here)
+function room(c,wall,yT){c.save();let g=c.createLinearGradient(0,12,0,yT);g.addColorStop(0,wall[0]);g.addColorStop(1,wall[1]);c.fillStyle=g;c.fillRect(20,12,650,yT-12);
+  c.fillStyle=mix(wall[1],'#000000',.1);c.fillRect(20,yT-10,650,10);
+  g=c.createLinearGradient(0,yT,0,492);g.addColorStop(0,'#d9a066');g.addColorStop(1,'#8f5d2e');c.fillStyle=g;c.fillRect(20,yT,650,492-yT);
+  c.fillStyle='#ffffff66';c.fillRect(20,yT,650,3);c.strokeStyle='#00000024';c.lineWidth=1.5;c.beginPath();for(let y=yT+16;y<492;y+=20){c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1)}c.stroke();c.restore()}
+// a steel rod / pole with a light-to-dark gradient (horizontal gradient for a vertical pole, vertical for a horizontal rod)
+function rod(c,x,y,w,h,vert){const g=vert?c.createLinearGradient(x,0,x+w,0):c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#eef2f5');g.addColorStop(.5,'#a9b4be');g.addColorStop(1,'#66727d');c.fillStyle=g;c.beginPath();c.roundRect(x,y,w,h,3);c.fill()}
+// a small tick ruler strip: wooden yellow, ticks every `gap` px (long every 5th), vertical or horizontal
+function ruler(c,x,y,w,h,gap){c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,x,y,w,h,'#ffd54a','#c99a12',3);c.shadowColor='transparent';c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();
+  for(let i=0,v=y+4;v<y+h-3;i++,v+=gap){const L=i%5?7:13;c.moveTo(x,v);c.lineTo(x+L,v)}c.stroke();c.restore()}
+// blue and orange cord colours / arrow colours used by the force arrows
+const COL={weight:'#f08c00',pull:'#1c7ed6',fric:'#e03131',goal:'#fff8dc'};
+// goal card at the top left, or the cheer when the challenge is solved (the card is plain text: the kid bubble is not shown for Class 11)
+const goal=(c,t,won,ask,msg)=>won?cheer(c,t,msg):lb(c,ask,34,92);
+
+/* ===================== Block on an incline: a wooden ramp with a red toy box and a protractor ===================== */
+const IP_WIN=p=>p.mu>=.5&&Math.tan(rad(p.angle))>p.mu;
+redo('inclined-plane',{
+ assumption:window.SimulationLessons['inclined-plane']?.assumption,
+ handles:[{key:'angle',axis:'y',dir:-1,per:4.5}],
+ kidGoal:{ask:'Make the box slide on a rough ramp! Set the grip to 0.5 or more, then lift the ramp until the box slides.',win:'It slides! Friction can hold the box only while tan θ is not bigger than μ (the grip). Lift the ramp past that and the box slides down.',test:IP_WIN},
+ draw:(c,p,t)=>{const th=rad(p.angle),cs=Math.cos(th),sn=Math.sin(th),yT=355,F=[600,yT],L=262,T=[F[0]-L*cs,F[1]-L*sn],acc=Math.max(0,9.8*(sn-p.mu*cs)),won=IP_WIN(p);
+  room(c,['#bfe3fb','#eaf6ff'],yT);
+  // a stack of books on the table
+  [[44,92,'#e8590c'],[52,78,'#2f9e44'],[40,86,'#1c7ed6']].forEach(([x,w,col],i)=>{box(c,x,yT-14*(i+1),w,14,col,'#00000055',2);c.fillStyle='#ffffff88';c.fillRect(x+4,yT-14*(i+1)+4,w-8,2)});
+  shd(c,(T[0]+F[0])/2,yT+5,(F[0]-T[0])/2+14,.12);
+  // the wooden wedge under the plank (end grain) and the plank itself on a brass hinge
+  let g=c.createLinearGradient(T[0],T[1],F[0],yT);g.addColorStop(0,'#e8b273');g.addColorStop(1,'#b97d3f');c.fillStyle=g;c.beginPath();c.moveTo(T[0],T[1]);c.lineTo(F[0],F[1]);c.lineTo(T[0],yT);c.closePath();c.fill();c.strokeStyle='#8a5a2b';c.lineWidth=2;c.stroke();
+  c.save();c.beginPath();c.rect(0,0,960,yT);c.clip();c.translate(T[0],T[1]);c.rotate(th);
+  g=c.createLinearGradient(0,0,0,12);g.addColorStop(0,'#f6d49b');g.addColorStop(1,'#d9a05a');c.fillStyle=g;c.beginPath();c.roundRect(-4,0,L+8,12,4);c.fill();c.strokeStyle='#9a6a33';c.lineWidth=1.5;c.stroke();
+  // sandpaper grit: the rougher the surface (friction coefficient), the more dark grains; a polished shine when it is smooth
+  c.fillStyle='#6b3f17';for(let i=0,n=Math.round(p.mu*100);i<n;i++)c.fillRect(8+(i*97)%(L-30),1+(i*53)%9,1.8,1.8);
+  c.fillStyle='rgba(255,255,255,'+(.7*(1-p.mu/.8)).toFixed(2)+')';c.fillRect(6,1.5,L-12,2);
+  // green wooden stopper at the foot
+  box(c,L-14,-26,14,26,'#40c057','#2b8a3e',3);
+  const sMax=L-14-26,s=60+Math.min(sMax-60,.5*acc*cycle(t,5)**2*22);
+  c.save();c.translate(s,0);c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;g=c.createLinearGradient(0,-34,0,0);g.addColorStop(0,'#ff7a6e');g.addColorStop(1,'#d6342a');box(c,-26,-34,52,34,g,'#9c1f17',5);c.shadowColor='transparent';
+  c.fillStyle='#ffd43b';c.fillRect(-26,-22,52,7);c.fillStyle='#ffffff88';c.fillRect(-22,-31,44,3);c.restore();
+  c.restore();
+  dot(c,F[0],F[1],6,'#e6b422','#8a6a00',2);
+  // protractor (clear plastic quarter disc) at the foot, then the angle arc
+  c.save();c.fillStyle='rgba(255,255,255,.38)';c.strokeStyle='#3b6ea5';c.lineWidth=1.5;c.beginPath();c.moveTo(F[0],F[1]);c.lineTo(F[0]-78,F[1]);c.arc(F[0],F[1],78,PI,1.5*PI);c.closePath();c.fill();c.stroke();
+  c.beginPath();for(let k=0;k<=90;k+=10){const r0=k%30?70:62;c.moveTo(F[0]-r0*Math.cos(rad(k)),F[1]-r0*Math.sin(rad(k)));c.lineTo(F[0]-78*Math.cos(rad(k)),F[1]-78*Math.sin(rad(k)))}c.stroke();
+  c.fillStyle='rgba(255,196,0,.55)';c.strokeStyle='#f59f00';c.lineWidth=3;c.beginPath();c.moveTo(F[0],F[1]);c.arc(F[0],F[1],50,PI,PI+th);c.closePath();c.fill();c.beginPath();c.arc(F[0],F[1],50,PI,PI+th);c.stroke();c.restore();
+  // force arrows from the middle of the box: weight, friction (up the slope) and, in blue, the push of the ramp
+  const s0=s,C=[T[0]+s0*cs+17*sn,T[1]+s0*sn-17*cs],fr=Math.min(9.8*sn,p.mu*9.8*cs)*5;
+  arrow(c,C[0],C[1],C[0]+sn*9.8*cs*4,C[1]-cs*9.8*cs*4,COL.pull,4,11);
+  arrow(c,C[0],C[1],C[0],C[1]+40,COL.weight,5,12);
+  if(fr>6){const tx=C[0]-cs*fr,ty=C[1]-sn*fr;arrow(c,C[0],C[1],tx,ty,COL.fric,5,12)}
+  // controls: the angle is dragged at the top end of the plank; the grip has - / + buttons
+  grip(c,T[0],T[1],true);window.PhysicaHandle(c,'angle',T[0],T[1],20);
+  lb(c,'Ramp angle '+p.angle+'°',34,132);pm(c,50,178,'mu',-1);lb(c,'Grip '+p.mu.toFixed(2),120,178,'center');pm(c,190,178,'mu',1);
+  lb(c,acc>0?'It slides down':'Friction holds it',34,224);PT(c,'↓ Weight',34,252,'#c2410c',13);PT(c,'↖ Friction',34,272,'#c92a2a',13);PT(c,'↗ Push of the ramp',34,292,'#1864ab',13);
+  goal(c,t,won,'Goal: grip 0.5 or more, box must slide','It slides!  tan θ > μ')},
+});
+
+done();
+})();
