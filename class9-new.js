@@ -601,5 +601,46 @@ add({...E10,id:'c9-doppler',title:'Doppler effect',
   if(v>=170)cheer(c,t,'Pitch doubled!')},
  assumption:'Subsonic source, stationary observers and still air. Source frequency is deliberately low for visible wavefronts; no sonic boom is modelled.'});
 
+/* ======================= Chapter 6: apparent weight (a boy on a bathroom scale in a real lift) ======================= */
+add({...E6,id:'c9-elevator-weight',title:'Apparent weight in an elevator',
+ description:'Accelerate an elevator and see how the floor’s normal reaction changes a weighing-scale reading.',
+ formula:'N − mg = ma',
+ observe:'A scale measures the normal force. During ideal free fall it reads zero even though gravity still acts.',
+ tryText:'Try the free-fall preset, then reveal the free-body diagram.',
+ controls:[R('mass','Passenger mass',40,100,5,60,'kg'),R('acceleration','Elevator acceleration (up +)',-9.8,9.8,.1,2,'m/s²',1)],
+ handles:[{key:'acceleration',axis:'y',dir:-1,per:6.12},{key:'mass',axis:'y',dir:-1,per:3}],
+ kidGoal:{ask:'Make the boy feel 50% heavier! Move the lift lever until the scale reads 1½ times his real mass.',win:'N = m(g + a): with a = g/2 = 4.9 m/s² upward, the scale reads 1½ × his real mass.',test:p=>Math.abs(p.acceleration-4.9)<.06},
+ metrics:p=>{const N_=p.mass*(9.8+p.acceleration);return[N('Scale force N',N_,'N',1),N('Scale reading (kg)',p.mass*(1+p.acceleration/9.8),'kg',1),N('True weight mg',p.mass*9.8,'N',1)]},
+ draw:(c,p,t)=>{const {mass:m,acceleration:a}=p,Nf=m*(9.8+a),W=m*9.8,rd=m*(1+a/9.8),tau=cycle(t,3),dist=.5*a*tau*tau*10,k=.92+(m-40)/60*.16,float=Nf<.5,lift=float?8+3*Math.sin(t*3):0,yf=364,bx=315;
+  // building: pale wall and a dark shaft whose concrete bands and guide rails slide past the car (a lift going up = the shaft moves down)
+  const wg=c.createLinearGradient(0,12,0,492);wg.addColorStop(0,'#e4ebf1');wg.addColorStop(1,'#cdd7df');c.fillStyle=wg;c.fillRect(20,12,650,480);
+  const sh=c.createLinearGradient(150,0,480,0);sh.addColorStop(0,'#2a3441');sh.addColorStop(.5,'#46566a');sh.addColorStop(1,'#2a3441');c.fillStyle=sh;c.fillRect(150,76,330,300);
+  c.save();c.beginPath();c.rect(150,76,330,300);c.clip();for(let i=0;i<4;i++){const y=76+((i*110+dist)%440+440)%440-20;c.fillStyle='#6b7a8c';c.fillRect(150,y,330,10);c.fillStyle='#ffffff22';c.fillRect(150,y,330,2);for(const x of[162,468]){dot(c,x,y+5,3,'#aab4bf')}}
+  for(const x of[160,470]){c.fillStyle='#9aa5b1';c.fillRect(x-3,76,6,300)}c.restore();
+  // cables, roof frame and the car: cream panelled walls, steel handrail, ceiling light, dark floor
+  ln(c,285,76,285,186,'#9aa5b1',3);ln(c,345,76,345,186,'#9aa5b1',3);
+  c.save();c.shadowColor='#0007';c.shadowBlur=14;c.shadowOffsetY=4;const rf=c.createLinearGradient(0,184,0,204);rf.addColorStop(0,'#c9d0d6');rf.addColorStop(1,'#7c8791');c.fillStyle=rf;c.fillRect(189,184,256,20);c.fillStyle='#f3ead6';c.fillRect(195,204,240,168);c.restore();
+  c.fillStyle='#e6d9b8';c.fillRect(195,300,240,64);c.strokeStyle='#d6c79f';c.lineWidth=2;for(let x=235;x<435;x+=40)ln(c,x,204,x,364,'#d6c79f',2);ln(c,195,300,435,300,'#b89a5c',3);
+  box(c,265,206,100,7,'#fff6c8',null,3);c.fillStyle='#fff6c855';c.beginPath();c.moveTo(265,213);c.lineTo(365,213);c.lineTo(395,300);c.lineTo(235,300);c.closePath();c.fill();
+  ln(c,205,268,425,268,'#c9d0d6',7);ln(c,205,266,425,266,'#fff',2);for(const x of[215,415])ln(c,x,268,x,276,'#7c8791',5);
+  const fl=c.createLinearGradient(0,yf,0,yf+8);fl.addColorStop(0,'#5c6670');fl.addColorStop(1,'#3b434b');c.fillStyle=fl;c.fillRect(195,yf,240,8);c.fillStyle='#8d98a3';c.fillRect(195,204,8,168);c.fillRect(427,204,8,168);
+  // bathroom scale with a little LCD that shows the reading in kg
+  c.save();c.shadowColor='#0006';c.shadowBlur=6;c.shadowOffsetY=2;box(c,bx-42,342,84,22,'#e9edf1','#8d98a3',5);c.restore();box(c,bx-31,345,62,16,'#14301f',null,3);PT(c,rd.toFixed(1)+' kg',bx,353.5,'#6bffa0',13,'center','800');
+  // the boy: bigger for a bigger mass; strained when pressed down, floating with arms up when the scale reads zero
+  person(c,bx,342-lift,1,{k,shirt:'#ff922b',pants:'#364a7a',hands:float?[[bx-20,342-lift-108*k],[bx+20,342-lift-108*k]]:[],mood:float||a<-3?-1:a>3?0:1,sweat:0,t});
+  // forces: red weight mg pulls down at his belly, green scale force N pushes up at his feet (lengths drawn to the same scale)
+  arrow(c,262,284,262,284+W*.07,'#e03131',5,13);if(Nf>.5)arrow(c,368,342,368,342-Math.min(Nf*.07,100),'#2f9e44',5,13);
+  LBc(c,'mg = '+W.toFixed(0)+' N',205,224,'left','#c92a2a');LBc(c,'N = '+Nf.toFixed(0)+' N',425,224,'right','#2b8a3e');
+  if(Math.abs(a)>.05)arrow(c,458,285,458,285-a*9,'#339af0',6,15);
+  // control panel: the yellow lever slides up (lift speeds up going up) or down; − / + taps change it by 1 m/s²
+  c.save();c.shadowColor='#0005';c.shadowBlur=10;c.shadowOffsetY=4;const pg=c.createLinearGradient(505,0,640,0);pg.addColorStop(0,'#d3d9de');pg.addColorStop(1,'#8d98a3');c.fillStyle=pg;c.beginPath();c.roundRect(505,100,135,262,14);c.fill();c.restore();
+  ln(c,572,190,572,310,'#2b3138',14);ln(c,572,250,572,250,'#fff',2);ln(c,552,250,592,250,'#ffffff99',2);
+  const kn=250-a*6.12;dot(c,572,kn,13,'#ffd43b','#fff',3);window.PhysicaHandle(c,'acceleration',572,kn,16);
+  pm(c,572,130,'acceleration',10);pm(c,572,342,'acceleration',-10);window.PhysicaHandle(c,'mass',bx,288,36);
+  LBc(c,'a = '+(a>0?'+':'')+a.toFixed(1)+' m/s²',572,376,'center','#1971c2');
+  LB(c,'Boy '+m+' kg',130,388,'center',13);pm(c,46,388,'mass',-1);pm(c,214,388,'mass',1);
+  if(Math.abs(a-4.9)<.06)cheer(c,t,'1½ times heavier!')},
+ assumption:'Passenger stays in contact with the floor for a ≥ −g. The scale is calibrated in kg using g = 9.8 m/s². Elevator motion is enlarged and restarts.'});
+
 done();
 })();
