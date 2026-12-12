@@ -111,5 +111,38 @@ redo('calorimetry',{
   goal(c,t,won,'Goal: both settle at 40 °C','40 °C!  heat lost = heat gained')},
 });
 
+/* ===================== Newton's cooling: a mug of hot tea beside a graph of its temperature ===================== */
+const NC_WIN=p=>Math.abs(p.rate-.1)<.005,NC_X=s=>315+s*325/80,NC_Y=T=>330-1.8*T,NC_T=(p,s)=>p.ambient+(p.initial-p.ambient)*Math.exp(-p.rate*s);
+redo('newton-cooling',{
+ handles:[{key:'initial',axis:'y',dir:-1,per:1.8},{key:'ambient',axis:'y',dir:-1,per:1.8}],
+ kidGoal:{ask:'Give the tea a time constant of 10 s: set the cooling constant k to 0.10.',win:'Time constant 10 s! The gap to room temperature shrinks to 37% every 1/k seconds, and it shrinks slowly once the tea is nearly cool.',test:NC_WIN},
+ draw:(c,p,t)=>{const s=((t*4)%80+80)%80,T=NC_T(p,s),won=NC_WIN(p),hotk=clamp((T-25)/75,0,1);
+  layer(c,'nc',p.initial+'|'+p.ambient+'|'+p.rate,c=>{room(c,['#fff1e0','#fff9ef'],388);
+   // a mug with tea
+   c.save();c.fillStyle='#0003';c.beginPath();c.ellipse(96,389,52,6,0,0,TAU);c.fill();c.restore();
+   c.strokeStyle='#e8590c';c.lineWidth=7;c.beginPath();c.arc(138,360,15,-1.3,1.3);c.stroke();
+   let g=c.createLinearGradient(54,0,138,0);g.addColorStop(0,'#ff8787');g.addColorStop(.35,'#ffc9c9');g.addColorStop(1,'#e03131');c.fillStyle=g;c.beginPath();c.moveTo(54,336);c.lineTo(138,336);c.lineTo(134,380);c.quadraticCurveTo(134,388,126,388);c.lineTo(66,388);c.quadraticCurveTo(58,388,58,380);c.closePath();c.fill();
+   c.strokeStyle='#9c1f17';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff';c.fillRect(60,358,74,7);
+   c.fillStyle='#fff5f5';c.beginPath();c.ellipse(96,336,42,8,0,0,TAU);c.fill();c.fillStyle='#b5651d';c.beginPath();c.ellipse(96,337,37,6,0,0,TAU);c.fill();c.fillStyle='#ffffff50';c.beginPath();c.ellipse(86,336,14,2.5,0,0,TAU);c.fill();
+   // the graph paper
+   c.save();c.shadowColor='#0003';c.shadowBlur=8;c.shadowOffsetY=3;box(c,258,112,404,266,'#fffdf5','#d8cfae',12);c.restore();
+   c.strokeStyle='#00000018';c.lineWidth=1;c.beginPath();for(let k=0;k<=4;k++){c.moveTo(NC_X(k*20),NC_Y(100));c.lineTo(NC_X(k*20),330)}for(const T of[25,50,75,100]){c.moveTo(315,NC_Y(T));c.lineTo(640,NC_Y(T))}c.stroke();
+   arrow(c,315,330,650,330,'#4a4a4a',2,8);arrow(c,315,330,315,142,'#4a4a4a',2,8);
+   for(let k=0;k<=4;k++)PT(c,k*20,NC_X(k*20),346,'#4a4a4a',13,'center');for(const v of[0,50,100])PT(c,v,648,NC_Y(v)-(v?0:12),'#4a4a4a',13,'right');PT(c,'°C',648,126,'#4a4a4a',13,'right');PT(c,'Time (s)',480,364,'#4a4a4a',13,'center');
+   // room temperature line and the cooling curve (the same formula as the sim)
+   ln(c,315,NC_Y(p.ambient),640,NC_Y(p.ambient),'#12b886',2.5,[7,5]);
+   c.beginPath();c.moveTo(315,330);for(let q=0;q<=80;q+=2)c.lineTo(NC_X(q),NC_Y(NC_T(p,q)));c.lineTo(640,330);c.closePath();c.fillStyle='#ff922b22';c.fill();
+   c.beginPath();for(let q=0;q<=80;q+=2)q?c.lineTo(NC_X(q),NC_Y(NC_T(p,q))):c.moveTo(NC_X(q),NC_Y(NC_T(p,q)));c.strokeStyle='#e8590c';c.lineWidth=4;c.lineJoin='round';c.stroke();
+   ln(c,528,134,552,134,'#e8590c',4);PT(c,'Tea',560,134,'#1f3b57',13);ln(c,528,156,552,156,'#12b886',3,[5,4]);PT(c,'Room',560,156,'#1f3b57',13)});
+  // steam from the mug: stronger while the tea is hot
+  c.save();c.lineCap='round';c.strokeStyle='#8a8f98';c.lineWidth=3;for(let i=0;i<3;i++){c.globalAlpha=hotk*.55;c.beginPath();const x0=76+i*20;for(let y=0;y<=24;y+=3){const x=x0+Math.sin(y*.3+t*3+i*2)*4;y?c.lineTo(x,330-y):c.moveTo(x,330)}c.stroke()}c.restore();
+  // moving marker on the curve and the knobs: tea start temperature and room temperature
+  const mx=NC_X(s),my=NC_Y(T),pul=1+.25*Math.sin(t*6);dot(c,mx,my,10*pul,'#ff922b55');dot(c,mx,my,6.5,'#e8590c','#fff',2.5);
+  knob(c,315,NC_Y(p.initial),true,'initial',20);knob(c,610,NC_Y(p.ambient),true,'ambient',20);
+  row(c,150,'initial','Tea start '+p.initial+' °C');row(c,200,'ambient','Room '+p.ambient+' °C');row(c,250,'rate','Cooling k '+p.rate.toFixed(2));
+  lbd(c,'Tea '+T.toFixed(1)+' °C',34,292);
+  goal(c,t,won,'Goal: time constant 10 s (k = 0.10)','10 s!  gap shrinks to 37% every 1/k')},
+});
+
 done();
 })();
