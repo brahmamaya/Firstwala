@@ -85,5 +85,49 @@ redo('projectile',{
   lb(c,'Range '+R.toFixed(1)+' m',(x0+X(T))/2,390,'center');
   goal(c,t,won,'Goal: hit the bullseye, 70 m away','Bullseye!  R = v² sin 2θ / g')},
 });
+
+/* ===================== Kinematics: a toy car on a road with metre posts, and its position-time graph ===================== */
+const KN_WIN=p=>p.acceleration===0&&p.velocity>=10;
+// horizontal bar with a draggable knob on it (a round yellow grip): value v between lo and hi runs over x0..x0+w
+function hbar(c,x0,y,w,fillCol,frac){c.save();c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;box(c,x0-6,y-6,w+12,12,'#ffd54a','#c99a12',5);c.restore();box(c,x0-6,y-6,w*frac+12,12,fillCol,null,5)}
+redo('kinematics',{
+ handles:[{key:'velocity',axis:'x',dir:1,per:130/17},{key:'acceleration',axis:'x',dir:1,per:26}],
+ kidGoal:{ask:'Make a straight-line graph at 10 m/s or more: no speeding up!',win:'Straight line! With a = 0 the speed never changes, so the position is simply x = v t.',test:KN_WIN},
+ draw:(c,p,t)=>{const v=p.velocity,a=p.acceleration,tt=cycle(t,8),x=v*tt+.5*a*tt*tt,mx=Math.max(90,8*v+32*Math.max(0,a)),sc=520/mx,px=90+x*sc,vn=v+a*tt,won=KN_WIN(p),
+   step=[10,20,25,50,100].find(s=>mx/s<=6)||100,gx=424,gy=122,gw=214,gh=112;
+  // sky, hills, lawn with the metre posts, the road with its centre line and the start flag (cached; the posts follow the zoom)
+  layer(c,'kn',mx.toFixed(1),c=>{sky(c,300,[96,90]);
+   let g=c.createLinearGradient(0,300,0,330);g.addColorStop(0,'#86d672');g.addColorStop(1,'#4aa650');c.fillStyle=g;c.fillRect(20,300,650,30);
+   for(const [x,h] of[[560,44],[640,36],[300,40]]){ln(c,x,306,x,306-h*.4,'#7a4b22',5);dot(c,x,306-h*.4-14,15,'#2f9e44');dot(c,x-4,306-h*.4-18,7,'#51cf66')}
+   g=c.createLinearGradient(0,330,0,384);g.addColorStop(0,'#6b7480');g.addColorStop(1,'#444b54');c.fillStyle=g;c.fillRect(20,330,650,54);c.fillStyle='#d8dde2';c.fillRect(20,328,650,4);
+   c.strokeStyle='#ffe066';c.lineWidth=3;c.setLineDash([22,16]);c.beginPath();c.moveTo(20,357);c.lineTo(670,357);c.stroke();c.setLineDash([]);
+   c.save();c.shadowColor='#0004';c.shadowBlur=4;c.shadowOffsetY=2;c.font='700 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+   for(let m=step;m*sc+90<=640;m+=step){const X=90+m*sc;ln(c,X,330,X,295,'#8a96a3',3);box(c,X-17,276,34,19,'#1c7ed6','#fff',4);c.shadowColor='transparent';c.fillStyle='#fff';c.fillText(m,X,286);c.shadowColor='#0004'}
+   c.restore();ln(c,90,330,90,290,'#fff',3);c.fillStyle='#e03131';c.beginPath();c.moveTo(90,290);c.lineTo(114,297);c.lineTo(90,304);c.fill()});
+  // the car: wheels turn with the distance driven, speed lines and a puff of exhaust behind it
+  const wy=366,ang=x/9;
+  if(vn>2){c.save();c.strokeStyle='#ffffffb0';c.lineWidth=2.5;c.lineCap='round';for(let i=0;i<3;i++){const L=Math.min(46,4+vn*2.2)*(1-i*.2);c.beginPath();c.moveTo(px-44-i*5,342+i*10);c.lineTo(px-44-L-i*5,342+i*10);c.stroke()}c.restore()}
+  if(a>0){c.save();for(let i=0;i<3;i++){const r=cycle(t*1.5+i/3,1);c.globalAlpha=(1-r)*.5;dot(c,px-48-r*26,360-r*10,3+r*7,'#e9ecef')}c.restore()}
+  shd(c,px,376,36,.3);
+  c.save();c.translate(px,0);spr(c,'toycar',-42,326,84,42,g=>{g.shadowColor='#0005';g.shadowBlur=5;g.shadowOffsetY=2;let q=g.createLinearGradient(0,340,0,364);q.addColorStop(0,'#ffa94d');q.addColorStop(1,'#e8590c');box(g,-38,342,76,22,q,'#9c3d08',8);
+   g.shadowColor='transparent';g.fillStyle='#fd7e14';g.beginPath();g.moveTo(-22,343);g.lineTo(-14,327);g.lineTo(14,327);g.lineTo(24,343);g.closePath();g.fill();g.strokeStyle='#9c3d08';g.lineWidth=1.5;g.stroke();
+   g.fillStyle='#a5d8ff';g.beginPath();g.moveTo(-17,342);g.lineTo(-12,330);g.lineTo(-1,330);g.lineTo(-1,342);g.fill();g.beginPath();g.moveTo(3,342);g.lineTo(3,330);g.lineTo(12,330);g.lineTo(19,342);g.fill();
+   dot(g,35,349,3.5,'#fff3bf','#b8860b',1);box(g,-38,347,5,7,'#ff6b6b',null,2);g.fillStyle='#ffffff66';g.fillRect(-30,346,50,2)});c.restore();
+  for(const wx of[-22,22]){c.save();c.translate(px+wx,wy-3);c.rotate(ang);dot(c,0,0,10,'#2b2f36','#111',1.5);dot(c,0,0,5.5,'#ced4da');ln(c,-5,0,5,0,'#868e96',2);ln(c,0,-5,0,5,'#868e96',2);c.restore()}
+  // velocity arrow above the car (its length is the speed now)
+  ar(c,px,314,px+Math.min(130,vn*6.5)+6,314,'#2f9e44',4,11);
+  // position-time graph: the curve x = v t + a t^2 / 2, with a dot for 'now'
+  c.save();c.shadowColor='#0004';c.shadowBlur=8;c.shadowOffsetY=3;box(c,gx-30,gy-22,gw+52,gh+46,'#fbf6e6','#d8cfae',8);c.restore();
+  const GX=u=>gx+u/8*gw,GY=m=>gy+gh-m/mx*gh;
+  ln(c,gx,gy+gh,gx+gw+8,gy+gh,'#3b4a5a',2);ln(c,gx,gy+gh,gx,gy-8,'#3b4a5a',2);PT(c,'x',gx-14,gy-6,'#1864ab',13,'center');PT(c,'t',gx+gw+16,gy+gh+13,'#1864ab',13,'center');
+  c.save();c.strokeStyle='#e8590c';c.lineWidth=3.5;c.lineJoin='round';c.beginPath();for(let i=0;i<=40;i++){const u=i/5,m=v*u+.5*a*u*u;i?c.lineTo(GX(u),GY(m)):c.moveTo(GX(u),GY(m))}c.stroke();
+  c.strokeStyle='#e8590c66';c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(GX(tt),GY(x));c.lineTo(GX(tt),gy+gh);c.moveTo(GX(tt),GY(x));c.lineTo(gx,GY(x));c.stroke();c.restore();dot(c,GX(tt),GY(x),6,'#fcc419','#e8590c',2);
+  PT(c,'→ green arrow = speed now',34,250,'#1b5e20',13);
+  // the two control bars in the sky: start speed and push (acceleration); drag the knobs
+  PT(c,'Start speed',238,203,'#0b3d6b',13);hbar(c,238,172,130,'#40c057',(v-1)/17);knob(c,238+(v-1)*130/17,172,false,'velocity',20);
+  PT(c,'Push (acceleration)',238,264,'#0b3d6b',13);hbar(c,238,232,130,'#ff922b',a/5);knob(c,238+a*26,232,false,'acceleration',20);
+  row(c,150,'velocity','Start '+v+' m/s');row(c,200,'acceleration','Push '+a.toFixed(1)+' m/s²');
+  goal(c,t,won,'Goal: straight-line graph at 10 m/s or more','Straight line!  a = 0, so x = v t')},
+});
 done();
 })();
