@@ -6,7 +6,8 @@
 const $ = id => document.getElementById(id), mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
 // rebuilt in the realistic kid style: shown with a "New" tag
 const NEW = new Set(('c8-hooke c8-pendulum c8-forces c8-pressure-depth c8-hydraulic-lift c8-error-propagation c8-spherical-mirrors c9-forces c9-kinematics c9-circular-motion c9-wave c9-work-angle c9-average-instant c9-connected-blocks '
-  + 'c9-dimensional-analysis c9-doppler c9-elevator-weight c9-energy c9-gun-recoil c9-standing-wave c9-vt-area c9-resonance-tube inclined-plane atwood pendulum').split(' '));
+  + 'c9-dimensional-analysis c9-doppler c9-elevator-weight c9-energy c9-gun-recoil c9-standing-wave c9-vt-area c9-resonance-tube inclined-plane atwood pendulum '
+  + 'spring-shm collision circular-motion rolling forces buoyancy banked-turn conical-pendulum vertical-circle torricelli').split(' '));
 const sims = () => window.PhysicaSims || [], byId = id => sims().find(s => s.id === id);
 // Challenge = the sim sets the child a goal, or it has many controls, or it is Class 12; everything else is Basic
 const level = s => (s.kidGoal || (s.controls || []).length >= 5 || s.grade >= 12) ? 'Challenge' : 'Basic';

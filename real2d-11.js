@@ -159,5 +159,147 @@ redo('pendulum',{
   lb(c,'One swing = '+T.toFixed(2)+' s',34,285);
   goal(c,t,won,'Goal: one swing in exactly 2 s','Seconds pendulum!  T = 2 s')},
 });
+// one control row: a - button, a cream card with the value, a + button
+const row=(c,y,s,key)=>{pmb(c,50,y,key,-1);lb(c,s,131,y,'center');pmb(c,212,y,key,1)};
+
+/* ===================== Mass-spring oscillation: a trolley on a rail with a steel spring, slotted weights and a ruler ===================== */
+const SP_T=p=>TAU*Math.sqrt(p.mass/p.k),SP_WIN=p=>Math.abs(SP_T(p)-1)<.06;
+redo('spring-shm',{
+ assumption:window.SimulationLessons['spring-shm']?.assumption,
+ handles:[{key:'amplitude',axis:'x',dir:1,per:150}],
+ kidGoal:{ask:'Make one full swing take exactly 1 second! Use a lighter mass or a stiffer spring until the swing time reads 1.0 s.',win:'T = 2π√(m/k): a lighter mass or a stiffer spring swings faster, and the size of the swing does not change the time. Here T is about 1 s.',test:SP_WIN},
+ draw:(c,p,t)=>{const yT=312,eq=455,S=150,A=p.amplitude*S,cs=Math.cos(Math.sqrt(p.k/p.mass)*t),x=eq+cs*A,n=Math.round(p.mass*2),Y=277,won=SP_WIN(p);
+  // the room, steel plate, rail, ruler with the two red amplitude flags (changes only with the amplitude)
+  layer(c,'sp',p.amplitude,c=>{room(c,['#ffd9e6','#fff1f6'],yT);
+  c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;box(c,240,232,26,80,'#78909c','#37474f',4);c.restore();
+  c.strokeStyle='#ffffff66';c.lineWidth=1.5;c.beginPath();for(let y=240;y<306;y+=9){c.moveTo(244,y+6);c.lineTo(262,y)}c.stroke();
+  rod(c,266,300,394,12,false);ln(c,eq,262,eq,338,'#00000040',1.5,[5,4]);
+  c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,eq-110,338,220,24,'#ffd54a','#c99a12',3);c.restore();
+  c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();for(let k=-7;k<=7;k++){const X=eq+15*k;c.moveTo(X,338);c.lineTo(X,338+(k%5?8:14))}c.stroke();
+  c.fillStyle='#e03131';for(const X of[eq-A,eq+A]){c.beginPath();c.moveTo(X-7,375);c.lineTo(X+7,375);c.lineTo(X,362);c.fill()}
+  PT(c,'Rest',eq,390,'#7a2e4a',13,'center')});
+  // the spring (a zig-zag coil) from the plate to the trolley, then the trolley with its slotted weights (one disc per 0.5 kg)
+  const xe=x-42,pts=[[266,Y]];for(let i=1;i<26;i++)pts.push([266+(xe-266)*i/26,Y+(i%2?-13:13)]);pts.push([xe,Y]);
+  c.save();c.lineJoin='round';c.lineCap='round';for(const [col,w] of[['#0b7285',5],['#66d9e8',2]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.stroke()}c.restore();
+  c.save();c.translate(x,0);spr(c,'sptr'+n,-56,188,112,120,g=>{g.shadowColor='#0005';g.shadowBlur=7;g.shadowOffsetY=3;const q=g.createLinearGradient(0,262,0,292);q.addColorStop(0,'#74c0fc');q.addColorStop(1,'#1c7ed6');box(g,-42,262,84,30,q,'#124a8c',6);g.shadowColor='transparent';
+   for(const wx of[-26,26]){dot(g,wx,294,6,'#343a40','#1a1d20',1.5);dot(g,wx,294,2,'#ced4da')}
+   for(let i=0;i<n;i++){const y=262-8*(i+1),q2=g.createLinearGradient(0,y,0,y+7);q2.addColorStop(0,'#ffe066');q2.addColorStop(1,'#e8a317');box(g,-28,y,56,7,q2,'#9a6a00',2)}
+   PT(g,(n/2).toFixed(1)+' kg',0,277,'#fff',13,'center','800')});c.restore();
+  dot(c,xe,Y,3.5,'#ffd43b','#8a6a00',1.5);
+  // energy bar: blue = stored in the spring, orange = moving
+  box(c,470,96,180,18,'#fff','#c9b1bb',5);box(c,470,96,Math.max(2,180*cs*cs),18,'#4dabf7',null,5);c.fillStyle='#ffa94d';c.fillRect(470+180*cs*cs,97,180-180*cs*cs-3,16);box(c,470,96,180,18,null,'#7a2e4a',5);
+  PT(c,'Stored',470,132,'#1864ab',13);PT(c,'Moving',650,132,'#c2410c',13,'right');
+  knob(c,eq+A,350,false,'amplitude',20);
+  row(c,132,'Mass '+p.mass.toFixed(1)+' kg','mass');row(c,178,'Spring k '+p.k+' N/m','k');row(c,224,'Swing '+p.amplitude.toFixed(1)+' m','amplitude');
+  lb(c,'One swing = '+SP_T(p).toFixed(2)+' s',34,270);
+  goal(c,t,won,'Goal: one swing in exactly 1 s','1 s swing!  T = 2π√(m/k)')},
+});
+
+/* ===================== Elastic collision: a blue and an orange trolley on a rail with a start flag ===================== */
+const CO_WIN=p=>p.m1===p.m2;
+redo('collision',{
+ assumption:window.SimulationLessons.collision?.assumption,
+ handles:[{key:'u',axis:'x',dir:-1,per:28}],
+ kidGoal:{ask:'Make the blue trolley stop dead after the hit! Give both trolleys the same mass.',win:'Equal masses swap their velocities in an elastic collision: the blue trolley stops and the orange one moves off with its speed. Momentum and kinetic energy are both conserved.',test:CO_WIN},
+ draw:(c,p,t)=>{const s=14,xK=370,yT=326,u=p.u,W1=56+p.m1*9,W2=56+p.m2*9,v1=(p.m1-p.m2)/(p.m1+p.m2)*u,v2=2*p.m1/(p.m1+p.m2)*u,q=cycle(t,7),won=CO_WIN(p);
+  // the motion stops when the first trolley reaches an end stop
+  let tau=Math.max(0,q-2);const tB=v2>0?(650-W2-xK)/(v2*s):9,tA=v1<0?(xK-W1-46)/(-v1*s):9;tau=Math.min(tau,tA,tB);
+  const xA=q<2?xK-W1/2-(2-q)*u*s:xK-W1/2+v1*s*tau,xB=xK+W2/2+v2*s*tau,xf=xK-2*u*s;
+  layer(c,'co','x',c=>{room(c,['#dbe4ff','#f1f4ff'],yT);rod(c,30,314,634,12,false);
+   for(const X of[34,652]){box(c,X,278,12,36,'#ff6b6b','#a61e1e',4);c.fillStyle='#ffffff88';c.fillRect(X+3,284,3,24)}});
+  const tr=(x,W,m,c1,c2,k)=>{const h=30+m*4;c.save();c.translate(x,0);spr(c,'cotr|'+m+k,-W/2-8,250,W+16,70,g=>{g.shadowColor='#0005';g.shadowBlur=7;g.shadowOffsetY=3;const q=g.createLinearGradient(0,308-h,0,308);q.addColorStop(0,c1);q.addColorStop(1,c2);box(g,-W/2,308-h,W,h-4,q,mix(c2,'#000000',.4),6);g.shadowColor='transparent';
+    g.fillStyle='#ffffff77';g.fillRect(-W/2+6,308-h+4,W-12,3);for(const wx of[-W/2+14,W/2-14]){dot(g,wx,308,6,'#343a40','#1a1d20',1.5);dot(g,wx,308,2,'#ced4da')}
+    PT(g,m+' kg',0,308-h/2-2,'#fff',14,'center','800')});c.restore()};
+  // start flag (behind the trolleys): drag its knob left to launch the blue trolley faster
+  ln(c,xf,314,xf,284,'#495057',3);c.fillStyle='#40c057';c.beginPath();c.moveTo(xf,284);c.lineTo(xf-20,291);c.lineTo(xf,298);c.fill();
+  tr(xA,W1,p.m1,'#74c0fc','#1c7ed6','a');tr(xB,W2,p.m2,'#ffc078','#e8590c','b');
+  // velocity arrows above the trolleys (longer arrow = faster, pointing the way it moves)
+  const va=q<2?u:v1,vb=q<2?0:v2;if(Math.abs(va)>.05)arrow(c,xA,240,xA+va*9,240,'#1864ab',5,12);if(Math.abs(vb)>.05)arrow(c,xB,222,xB+vb*9,222,'#d9480f',5,12);
+  if(q>=2&&q<2.25){c.save();c.strokeStyle='#ffd43b';c.lineWidth=4;c.lineCap='round';c.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10,r0=14+(q-2)*40,r1=r0+14;c.moveTo(xK+r0*Math.cos(a),288+r0*Math.sin(a));c.lineTo(xK+r1*Math.cos(a),288+r1*Math.sin(a))}c.stroke();c.restore()}
+  knob(c,xf,358,false,'u',20);PT(c,'Start',xf,388,'#364fc7',13,'center');
+  row(c,130,'Blue '+p.m1.toFixed(1)+' kg','m1');row(c,174,'Orange '+p.m2.toFixed(1)+' kg','m2');row(c,218,'Speed '+u+' m/s','u');
+  lb(c,q<2?'Before the hit':'After the hit',655,96,'right');
+  goal(c,t,won,'Goal: blue trolley stops after the hit','It stops!  m₁ = m₂')},
+});
+
+/* ===================== Uniform circular motion: a ball on a string whirled round a post, seen from above ===================== */
+const CM_WIN=p=>p.speed*p.speed/p.radius>=20;
+redo('circular-motion',{
+ assumption:window.SimulationLessons['circular-motion']?.assumption,
+ handles:[{key:'radius',axis:'y',dir:-1,per:27}],
+ kidGoal:{ask:'Whirl it hard! Make the pull toward the centre 20 m/s² or more: speed it up or use a smaller circle.',win:'a = v²/r: the pull grows with the square of the speed (double the speed, four times the pull) and is bigger on a smaller circle. It always points to the centre, at right angles to the velocity.',test:CM_WIN},
+ draw:(c,p,t)=>{const cx=400,cy=248,S=27,R=p.radius*S,a=t*p.speed/p.radius,bx=cx+R*Math.cos(a),by=cy+R*Math.sin(a),ac=p.speed*p.speed/p.radius,won=CM_WIN(p);
+  layer(c,'cm',p.radius,c=>{let g=c.createLinearGradient(0,12,0,492);g.addColorStop(0,'#c9f0b0');g.addColorStop(1,'#98d684');c.fillStyle=g;c.fillRect(20,12,650,480);c.fillStyle='#ffffff26';for(let x=20;x<670;x+=70)c.fillRect(x,12,35,480);
+   c.strokeStyle='#efdca8';c.lineWidth=34;c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();c.strokeStyle='#c9a85a';c.lineWidth=2;c.setLineDash([7,6]);for(const r of[R-17,R+17]){c.beginPath();c.arc(cx,cy,r,0,TAU);c.stroke()}c.setLineDash([]);
+   // metre ruler: its zero is level with the post, the red marker shows the radius
+   c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,598,cy-5*S-8,16,5*S+16,'#ffd54a','#c99a12',3);c.restore();c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();for(let k=0;k<=10;k++){const y=cy-k*S/2;c.moveTo(598,y);c.lineTo(598+(k%2?7:13),y)}c.stroke();
+   for(let k=1;k<=5;k++)PT(c,k,592,cy-k*S,'#2b5a45',13,'right');
+   ln(c,614,cy-R,634,cy-R,'#e03131',2.5);c.fillStyle='#e03131';c.beginPath();c.moveTo(614,cy-R);c.lineTo(622,cy-R-6);c.lineTo(622,cy-R+6);c.fill()});
+  // string, fading trail, ball with its shadow, arrows: green = velocity (sideways), blue = pull to the centre
+  for(let j=1;j<=12;j++){c.globalAlpha=.5-j*.04;dot(c,cx+R*Math.cos(a-j*.07),cy+R*Math.sin(a-j*.07),6-j*.3,'#e03131')}c.globalAlpha=1;
+  ln(c,cx,cy,bx,by,'#8d5524',3);
+  c.save();c.translate(cx,cy);spr(c,'cmpost',-16,-16,32,32,g=>{g.shadowColor='#0005';g.shadowBlur=5;g.shadowOffsetY=2;dot(g,0,0,10,'#a9743a','#5c3a14',2);g.shadowColor='transparent';dot(g,-2,-2,5,'#d6a366')});c.restore();
+  c.save();c.translate(bx,by);spr(c,'cmball',-22,-22,44,44,g=>{g.shadowColor='#0006';g.shadowBlur=8;g.shadowOffsetY=4;const q=g.createRadialGradient(-4,-4,2,0,0,14);q.addColorStop(0,'#ffd8d0');q.addColorStop(.4,'#ff5a4f');q.addColorStop(1,'#a51d14');dot(g,0,0,14,q,'#7a130d',1.5)});c.restore();
+  const vl=10+6*p.speed,al=Math.min(R*.8,14+9*Math.sqrt(ac));
+  arrow(c,bx,by,bx-vl*Math.sin(a),by+vl*Math.cos(a),'#2f9e44',5,12);arrow(c,bx,by,bx-al*Math.cos(a),by-al*Math.sin(a),'#1c7ed6',5,12);
+  knob(c,634,cy-R,true,'radius',18);
+  row(c,132,'Speed '+p.speed.toFixed(1)+' m/s','speed');row(c,178,'Radius '+p.radius.toFixed(1)+' m','radius');
+  lb(c,'Pull '+ac.toFixed(1)+' m/s²',34,224);lb(c,'One lap = '+(TAU*p.radius/p.speed).toFixed(1)+' s',34,270);
+  PT(c,'→ Velocity: sideways',34,316,'#1b6b2c',13);PT(c,'→ Pull: to the centre',34,336,'#1864ab',13);
+  goal(c,t,won,'Goal: pull of 20 m/s² or more','Big pull!  a = v²/r')},
+});
+
+/* ===================== Rolling without slipping: a toy wheel with a marked point on a table, and a radius ruler ===================== */
+const RO_WIN=p=>Math.abs(2*p.speed-4)<.01;
+redo('rolling',{
+ assumption:window.SimulationLessons.rolling?.assumption,
+ handles:[{key:'radius',axis:'y',dir:-1,per:90}],
+ kidGoal:{ask:'Make the top of the wheel race at 4 m/s! The top moves twice as fast as the centre, so set the centre speed.',win:'The top of a rolling wheel moves at 2v, twice as fast as the centre, while the point touching the table is at rest (that is why it does not slip). Top 4 m/s means centre 2 m/s.',test:RO_WIN},
+ draw:(c,p,t)=>{const yT=380,S=90,R=p.radius*S,x0=310,span=Math.max(60,556-Math.max(R,20*p.speed)-x0),travel=cycle(t*p.speed*S,span),x=x0+travel,y=yT-R,a=travel/R,won=RO_WIN(p);
+  layer(c,'ro','x',c=>{room(c,['#e7dcff','#f6f1ff'],yT);
+   c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,598,yT-S-3,16,S+3,'#ffd54a','#c99a12',3);c.restore();c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();for(let i=0,v=yT-S+1;v<yT-3;i++,v+=S/10){c.moveTo(598,v);c.lineTo(598+(i%5?7:13),v)}c.stroke();
+   PT(c,'1 m',592,yT-S,'#4b3a7a',13,'right');PT(c,'0.5',592,yT-S/2,'#4b3a7a',13,'right')});
+  // the cycloid traced by the red valve, the wheel (tyre, rim and hub are one cached picture; the spokes turn)
+  c.save();c.strokeStyle='#f76707';c.lineWidth=3;c.lineCap='round';c.beginPath();for(let z=0;z<=travel;z+=4){const X=x0+z-R*Math.sin(z/R),Y=yT-R+R*Math.cos(z/R);z?c.lineTo(X,Y):c.moveTo(X,Y)}c.lineTo(x-R*Math.sin(a),y+R*Math.cos(a));c.stroke();c.restore();
+  shd(c,x,yT+4,R*.8,.2);
+  c.save();c.translate(x,y);spr(c,'rowh'+p.radius,-R-8,-R-8,2*R+16,2*R+16,g=>{g.shadowColor='#0004';g.shadowBlur=6;g.shadowOffsetY=3;dot(g,0,0,R,'#e03131','#9c1f17',1.5);g.shadowColor='transparent';dot(g,0,0,R-8,'#fff3bf','#e0a800',1.5);dot(g,0,0,R-8,'#ffe27a22')});c.restore();
+  c.strokeStyle='#f59f00';c.lineWidth=3;c.beginPath();for(let i=0;i<8;i++){const b=a+i*TAU/8;c.moveTo(x,y);c.lineTo(x-(R-9)*Math.sin(b),y+(R-9)*Math.cos(b))}c.stroke();
+  dot(c,x,y,6,'#e6b422','#8a6a00',2);dot(c,x-(R-4)*Math.sin(a),y+(R-4)*Math.cos(a),6,'#1c7ed6','#fff',2);dot(c,x,yT-2,3.5,'#212529');
+  // centre velocity v (blue) and top velocity 2v (green)
+  arrow(c,x,y,x+p.speed*10,y,'#1864ab',5,12);arrow(c,x,y-R,x+p.speed*20,y-R,'#2f9e44',5,12);
+  knob(c,638,yT-R,true,'radius',16);
+  row(c,132,'Radius '+p.radius.toFixed(1)+' m','radius');row(c,178,'Speed '+p.speed.toFixed(1)+' m/s','speed');lb(c,'Turning '+(p.speed/p.radius).toFixed(1)+' rad/s',34,224);
+  PT(c,'→ Centre speed v',34,290,'#1864ab',13);PT(c,'→ Top speed 2v',34,310,'#1b6b2c',13);PT(c,'● Touching point: 0',34,330,'#343a40',13);
+  goal(c,t,won,'Goal: top of the wheel at 4 m/s','Top = 2v = 4 m/s!')},
+});
+
+/* ===================== Forces and friction: a wooden crate pushed along a table, with a push meter ===================== */
+const FO_WIN=p=>p.force>=30&&p.friction*p.mass*9.8>=p.force;
+redo('forces',{
+ assumption:window.SimulationLessons.forces?.assumption,
+ handles:[{key:'force',axis:'x',dir:1,per:2.4}],
+ kidGoal:{ask:'Push with 30 N or more but keep the crate still! Make the floor grippier (friction) or the crate heavier.',win:'Friction can match any push up to μ m g. While the push is not bigger than that limit the net force is zero, so the crate does not move; the push and friction are equal and opposite.',test:FO_WIN},
+ draw:(c,p,t)=>{const yT=340,lim=p.friction*p.mass*9.8,f=Math.min(p.force,lim),a=Math.max(0,p.force-lim)/p.mass,W=54+p.mass*2.6,H=40+p.mass*2.4,tt=cycle(t,4.5),xl=300+Math.min(150,.5*a*tt*tt*14),ym=yT-H/2,won=FO_WIN(p),mx=250+2.4*p.force;
+  layer(c,'fo',p.friction,c=>{room(c,['#ffe9cc','#fff5e6'],yT);
+   c.fillStyle='#5a3414';for(let i=0,n=Math.round(p.friction*300);i<n;i++)c.fillRect(24+(i*97)%640,yT+4+(i*53)%18,2,2);
+   c.fillStyle='rgba(255,255,255,'+(.6*(1-p.friction/.8)).toFixed(2)+')';c.fillRect(20,yT+5,650,3);
+   // push meter: a tube with a 0-100 N scale; its knob is the push
+   c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,238,354,264,14,'#dee2e6','#868e96',7);c.restore();
+   c.strokeStyle='#495057';c.lineWidth=1.2;c.beginPath();for(let k=0;k<=10;k++){c.moveTo(250+24*k,368);c.lineTo(250+24*k,k%5?373:378)}c.stroke();
+   PT(c,'0',250,392,'#7a3b00',13,'center');PT(c,'50',370,392,'#7a3b00',13,'center');PT(c,'100 N',490,392,'#7a3b00',13,'center')});
+  box(c,244,357,mx-244,8,'#4dabf7',null,4);
+  shd(c,xl+W/2,yT+3,W*.6,.2);
+  c.save();c.translate(xl,yT);spr(c,'fobx'+p.mass,-6,-H-6,W+12,H+10,g=>{g.shadowColor='#0005';g.shadowBlur=7;g.shadowOffsetY=3;const q=g.createLinearGradient(0,-H,0,0);q.addColorStop(0,'#f2b36b');q.addColorStop(1,'#c47a2c');box(g,0,-H,W,H,q,'#7a4a14',4);g.shadowColor='transparent';
+   g.strokeStyle='#8a5a22';g.lineWidth=2;g.beginPath();g.moveTo(5,-H+5);g.lineTo(W-5,-5);g.moveTo(W-5,-H+5);g.lineTo(5,-5);g.stroke();g.strokeRect(5,-H+5,W-10,H-10);
+   box(g,W/2-22,-H/2-9,44,18,'#fff8dc','#8a5a22',4);PT(g,p.mass+' kg',W/2,-H/2,'#5a3414',13,'center','800')});c.restore();
+  // push arrow (blue, pushing from the left) and friction arrow (red, from the right), both pointing at the crate
+  const L1=p.force,L2=f;if(L1>3)arrow(c,xl-L1-2,ym,xl-2,ym,'#1c7ed6',6,13);if(L2>3)arrow(c,xl+W+2+L2,yT-10,xl+W+2,yT-10,'#e03131',6,13);
+  knob(c,mx,361,false,'force',20);
+  row(c,132,'Mass '+p.mass+' kg','mass');row(c,178,'Grip '+p.friction.toFixed(2),'friction');lb(c,'Push '+p.force+' N',34,224);
+  lb(c,a>0?'The crate slides':'Friction holds it',34,270);
+  PT(c,'→ Push',660,100,'#1864ab',13,'right');PT(c,'← Friction',660,120,'#c92a2a',13,'right');
+  goal(c,t,won,'Goal: push 30 N or more, crate stays','Still!  push = friction')},
+});
+
 done();
 })();
