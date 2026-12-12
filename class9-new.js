@@ -846,5 +846,7 @@ add({...E10,id:'c9-resonance-tube',title:'Resonance tube: speed of sound',
  assumption:'Tube diameter 5 cm, end correction e = 0.3 d = 1.5 cm; v = 331 + 0.6 T m/s; loudness from a damped resonance model. The jar is raised or lowered so that the water in the tube and in the jar stay level.'});
 }
 
+// shared with real2d-11.js (the Class 11 2D redesigns): written once, used by both
+Object.assign(window.PhysicaGradeKit,{cheer});
 done();
 })();
