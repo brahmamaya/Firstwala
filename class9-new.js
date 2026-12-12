@@ -200,12 +200,10 @@ add({...E4,id:'c9-kinematics',title:'Motion in one dimension',
   // yellow dots: where the car was at each whole second (they spread out when it speeds up)
   for(let k=0;k<=q;k++)dot(c,X(pos(k)),363,3.2,'#ffd43b','#fff',1);
   // the toy car: wheels turn as far as it rolls
-  const px=X(x),cy=349,ang=x*1.75/9;c.save();c.shadowColor='#0005';c.shadowBlur=6;c.shadowOffsetY=3;c.fillStyle='#e5484d';c.beginPath();c.roundRect(px-30,cy-24,60,22,8);c.fill();c.fillStyle='#d03a40';c.beginPath();c.roundRect(px-17,cy-40,36,18,7);c.fill();c.restore();
-  c.fillStyle='#bfe6ff';c.beginPath();c.roundRect(px-13,cy-37,28,12,4);c.fill();dot(c,px+2,cy-31,5,'#f6c9a0');dot(c,px+4,cy-32,1.2,'#222');dot(c,px+28,cy-14,3,'#ffe066');c.fillStyle='#ffffff55';c.fillRect(px-26,cy-21,52,3);
-  for(const dx of[-18,18]){dot(c,px+dx,cy-2,9,'#2b2f36');dot(c,px+dx,cy-2,4.6,'#cfd6de');c.strokeStyle='#2b2f36';c.lineWidth=1.6;c.beginPath();for(let s=0;s<2;s++){c.moveTo(px+dx+4.6*Math.cos(ang+s*PI/2),cy-2+4.6*Math.sin(ang+s*PI/2));c.lineTo(px+dx-4.6*Math.cos(ang+s*PI/2),cy-2-4.6*Math.sin(ang+s*PI/2))}c.stroke()}
+  const px=X(x);toyCar(c,px,349,x*1.75/9);
   const vl=6+v*1.1;arrow(c,px,306,px+vl,306,'#2f9e44',4,11);LB(c,'v = '+v.toFixed(1)+' m/s',clamp(px,90,600),291,'center');
   // start speed: a green arrow above the start line; drag its tip
-  arrow(c,70,238,70+v0*8,238,'#2f9e44',5,13);dot(c,70+v0*8,238,8,'#fff','#2f9e44',3);window.PhysicaHandle(c,'velocity',70+v0*8,238,22);LB(c,'Start speed '+v0+' m/s',70+v0*8+16,238,'left');
+  arrow(c,70,214,70+v0*8,214,'#2f9e44',5,13);dot(c,70+v0*8,214,8,'#fff','#2f9e44',3);window.PhysicaHandle(c,'velocity',70+v0*8,214,22);LB(c,'Start '+v0+' m/s',70+v0*8+40,214,'left');
   // the position-time graph on a paper card
   c.save();c.shadowColor='#0004';c.shadowBlur=10;c.shadowOffsetY=3;box(c,385,80,275,164,'#fffdf5','#d8cfae',10);c.restore();
   const ox=440,oy=206,wx=205,hy=92,GX=s=>ox+s/8*wx,GY=m=>oy-m/Ym*hy;PT(c,'Position–time graph',397,94,'#1f3b57',12.5,'left','800');PT(c,'t = '+q.toFixed(1)+' s',650,94,'#1f3b57',12,'right');
@@ -422,6 +420,64 @@ add({...E13,id:'c9-water-cycle',title:'The water cycle and energy from the Sun',
   LB(c,'Wind to land '+p.f+'%',170,232,'left',12);LB(c,'Sunlight '+p.i+' W/m²',30,100,'left',12);LB(c,'Evaporation '+ev.toFixed(1)+' mm/day',30,284,'left',12);LB(c,'Cloud: vapour condenses',470,100,'left',12);LB(c,'Rain '+rain.toFixed(1)+' mm/day',590,385,'right',12);LB(c,'River back to the sea',305,372,'left',12);
   if(rain>=3)cheer(c,t,'It is pouring!')},
  assumption:'Steady state: 60% of the absorbed sunlight goes into evaporation (the rest heats the air and water); latent heat 2.45 MJ/kg; all the vapour that goes over land falls as rain and flows back by rivers.'});
+
+/* ======================= Rebuilt Class 9 sims, batch 2: average vs instantaneous velocity, connected trolleys, pendulum dimensions, Doppler, elevator (were flat diagrams) ======================= */
+const E1=ch(1,'Exploration: Entering the World of Secondary Science','physics','EXPLORING SCIENCE');
+// the red toy car with a passenger, centred at px, wheels turned by ang: one place for the car of every motion sim
+const toyCar=(c,px,cy,ang)=>{c.save();c.shadowColor='#0005';c.shadowBlur=6;c.shadowOffsetY=3;c.fillStyle='#e5484d';c.beginPath();c.roundRect(px-30,cy-24,60,22,8);c.fill();c.fillStyle='#d03a40';c.beginPath();c.roundRect(px-17,cy-40,36,18,7);c.fill();c.restore();
+  c.fillStyle='#bfe6ff';c.beginPath();c.roundRect(px-13,cy-37,28,12,4);c.fill();dot(c,px+2,cy-31,5,'#f6c9a0');dot(c,px+4,cy-32,1.2,'#222');dot(c,px+28,cy-14,3,'#ffe066');c.fillStyle='#ffffff55';c.fillRect(px-26,cy-21,52,3);
+  for(const dx of[-18,18]){dot(c,px+dx,cy-2,9,'#2b2f36');dot(c,px+dx,cy-2,4.6,'#cfd6de');c.strokeStyle='#2b2f36';c.lineWidth=1.6;c.beginPath();for(let s=0;s<2;s++){c.moveTo(px+dx+4.6*Math.cos(ang+s*PI/2),cy-2+4.6*Math.sin(ang+s*PI/2));c.lineTo(px+dx-4.6*Math.cos(ang+s*PI/2),cy-2-4.6*Math.sin(ang+s*PI/2))}c.stroke()}};
+// like LB but the text has its own ink colour, so a label can match the colour of the arrow or line it names (one place for every sim below)
+const LBc=(c,s,x,y,align,ink,size=13)=>{c.save();c.font='700 '+size+'px system-ui,sans-serif';const w=c.measureText(String(s)).width+14,x0=align==='center'?x-w/2:align==='right'?x-w:x;c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;box(c,x0,y-11,w,22,'#fbf6e6','#d8cfae',6);c.shadowColor='transparent';c.textAlign='left';c.textBaseline='middle';c.fillStyle=ink;c.fillText(String(s),x0+7,y+.5);c.restore()};
+
+/* ======================= Chapter 4: average vs instantaneous velocity (a toy car, a stopwatch and an x-t graph) ======================= */
+// the kid goal is solved when the interval is so short that the average and the instantaneous speed differ by less than 0.1 m/s while the car speeds up
+const aiWin=p=>p.a>=1&&Math.abs(p.a*p.dt/2)<.1;
+add({...E4,id:'c9-average-instant',title:'Average vs instantaneous velocity',
+ description:'Shrink the time interval and watch the secant slope approach the tangent slope on the x–t graph.',
+ formula:'v̄ = Δx/Δt → v = dx/dt as Δt → 0',
+ observe:'For uniform acceleration the average over [t₁, t₁+Δt] equals the instantaneous velocity at the interval midpoint.',
+ tryText:'Make Δt very small. How close do the two velocities get?',
+ controls:[R('u','Initial velocity u',0,10,.5,2,'m/s',1),R('a','Acceleration a',-2,4,.1,1.5,'m/s²',1),R('t1','Start time t₁',0,5,.1,2,'s',1),R('dt','Interval Δt',.1,4,.1,2,'s',1)],
+ handles:[{key:'t1',axis:'x',dir:1,per:16.3},{key:'dt',axis:'x',dir:1,per:16.3}],
+ kidGoal:{ask:'Make the two speeds almost equal! Squeeze the gold point towards the green one (tiny Δt) while the car is speeding up.',win:'As Δt gets tiny, the average speed over the interval becomes the speed at one instant: v = dx/dt.',test:aiWin},
+ metrics:p=>{const x=t=>p.u*t+.5*p.a*t*t,avg=(x(p.t1+p.dt)-x(p.t1))/p.dt,inst=p.u+p.a*p.t1;return[N('Average velocity',avg,'m/s'),N('Instantaneous v(t₁)',inst,'m/s'),N('Difference = aΔt/2',avg-inst,'m/s')]},
+ draw:(c,p,t)=>{const {u,a,t1,dt}=p,X=s=>u*s+.5*a*s*s,t2=t1+dt,tau=cycle(t,Math.max(6,t2+.5)),avg=(X(t2)-X(t1))/dt,inst=u+a*t1,v=u+a*tau;
+  let lo=0,hi=10;for(let s=0;s<=10;s+=.5){lo=Math.min(lo,X(s));hi=Math.max(hi,X(s))}lo=Math.floor(lo/10)*10;hi=Math.ceil(hi/10)*10;
+  scene(c,t,296,'#79c257','#56983c');
+  // stopwatch (one lap = 10 s): the orange wedge is the interval, the red hand is the car's clock
+  const sx=86,sy=152,sr=42,ag=s=>-PI/2+s/10*TAU;
+  c.save();c.shadowColor='#0005';c.shadowBlur=9;c.shadowOffsetY=4;box(c,sx-6,sy-sr-13,12,10,'#aab2ba','#6a7279',3);dot(c,sx,sy,sr+5,'#c9d0d6');c.restore();dot(c,sx,sy,sr,'#fff');
+  c.fillStyle='#ffa94d';c.beginPath();c.moveTo(sx,sy);c.arc(sx,sy,sr-4,ag(t1),ag(Math.min(t2,10)));c.closePath();c.fill();
+  for(let i=0;i<10;i++)ln(c,sx+Math.cos(ag(i))*(sr-5),sy+Math.sin(ag(i))*(sr-5),sx+Math.cos(ag(i))*(sr-1),sy+Math.sin(ag(i))*(sr-1),'#1f3b57',2);
+  ln(c,sx,sy,sx+Math.cos(ag(tau))*(sr-8),sy+Math.sin(ag(tau))*(sr-8),'#d62828',3);dot(c,sx,sy,4,'#1f3b57');box(c,sx-23,sy+11,46,19,'#ffffffe6',null,8);PT(c,tau.toFixed(1)+' s',sx,sy+21,'#1f3b57',13,'center','800');
+  // speedometer: needle shows the car's speed right now (instantaneous velocity)
+  const vx=194,vr=42,va=s=>PI*.75+(clamp(s,-10,50)+10)/60*PI*1.5;
+  c.save();c.shadowColor='#0005';c.shadowBlur=9;c.shadowOffsetY=4;dot(c,vx,sy,vr+5,'#c9d0d6');c.restore();dot(c,vx,sy,vr,'#1b2a3d');
+  c.lineWidth=6;c.lineCap='butt';for(const [s0,s1,col] of[[-10,20,'#2fbf71'],[20,35,'#ffd43b'],[35,50,'#ff6b6b']]){c.strokeStyle=col;c.beginPath();c.arc(vx,sy,vr-8,va(s0),va(s1));c.stroke()}
+  ln(c,vx,sy,vx+Math.cos(va(v))*(vr-10),sy+Math.sin(va(v))*(vr-10),'#fff',3);dot(c,vx,sy,4,'#fff');PT(c,v.toFixed(1)+' m/s',vx,sy+24,'#fff',13,'center','800');
+  PT(c,'Stopwatch',sx,206,'#1f3b57',13,'center','800');PT(c,'Speedometer',vx,206,'#1f3b57',13,'center','800');
+  LBc(c,'Average speed (orange)',30,232,'left','#d9480f');LBc(c,'Speed at the instant (green)',30,257,'left','#2b8a3e');
+  // road with two flags: green at t1 (cloth to the left) and gold at t1+Δt (cloth to the right), so they never hide each other
+  const TX=m=>90+(m-lo)/(hi-lo)*480,rg=c.createLinearGradient(0,312,0,372);rg.addColorStop(0,'#6a6f78');rg.addColorStop(1,'#464b53');c.fillStyle=rg;c.fillRect(20,312,650,60);ln(c,20,316,670,316,'#fff',2);ln(c,20,368,670,368,'#fff',2);for(let i=0;i<15;i++)ln(c,28+i*42,339,52+i*42,339,'#ffd43b',3);
+  const flag=(x,dir,col)=>{ln(c,x,312,x,284,'#6b7480',4);c.fillStyle=col;c.beginPath();c.moveTo(x,285);c.lineTo(x+dir*30,293);c.lineTo(x,301);c.closePath();c.fill();dot(c,x,282,3.5,'#fff')};
+  flag(TX(X(t1)),-1,'#2f9e44');flag(TX(X(t2)),1,'#f59f00');
+  for(let k=0;k<=tau;k++)dot(c,TX(X(k)),363,3.2,'#ffd43b','#fff',1);
+  toyCar(c,TX(X(tau)),349,X(tau)*480/(hi-lo)/9);
+  // the position-time graph: blue curve, orange secant through the two points, green tangent at the first point
+  c.save();c.shadowColor='#0004';c.shadowBlur=10;c.shadowOffsetY=3;box(c,385,78,277,196,'#fffdf5','#d8cfae',10);c.restore();
+  const ox=445,oy=236,wx=195,hy=108,GX=s=>ox+32+s*(wx-32)/10,GY=m=>oy-(m-lo)/(hi-lo)*hy,ink='#1f3b57';
+  for(const m of[...new Set([lo,0,hi])].filter(m=>m===lo||m===hi||Math.abs(m-lo)>(hi-lo)*.15&&Math.abs(m-hi)>(hi-lo)*.15)){ln(c,ox,GY(m),ox+wx,GY(m),'#e7dfc3',1);PT(c,m,ox-7,GY(m),ink,12.5,'right')}
+  ln(c,ox,oy,ox+wx+6,oy,ink,2);ln(c,ox,oy,ox,oy-hy-6,ink,2);for(let s=0;s<=10;s+=2){ln(c,GX(s),oy,GX(s),oy+4,ink,1.5);PT(c,s,GX(s),oy+14,ink,12.5,'center')}
+  PT(c,'Time (s)',ox+wx/2,oy+31,ink,13,'center');c.save();c.translate(399,oy-hy/2);c.rotate(-PI/2);PT(c,'Position (m)',0,0,ink,13,'center');c.restore();
+  c.save();c.beginPath();c.rect(ox,oy-hy-3,wx,hy+6);c.clip();
+  c.strokeStyle='#2d7ff9';c.lineWidth=4;c.lineCap='round';c.beginPath();for(let i=0;i<=40;i++){const s=i/4;i?c.lineTo(GX(s),GY(X(s))):c.moveTo(GX(s),GY(X(s)))}c.stroke();
+  ln(c,GX(t1-1.6),GY(X(t1)-inst*1.6),GX(t1+1.6),GY(X(t1)+inst*1.6),'#2f9e44',3.5,[8,5]);ln(c,GX(t1-1.6),GY(X(t1)-avg*1.6),GX(t2+1.6),GY(X(t1)+avg*(dt+1.6)),'#e8590c',3.5);c.restore();
+  ln(c,GX(t1),GY(X(t1)),GX(t1),oy,'#2f9e44',1.5,[4,4]);ln(c,GX(t2),GY(X(t2)),GX(t2),oy,'#f59f00',1.5,[4,4]);dot(c,GX(tau),GY(X(tau)),5,'#e5484d','#fff',1.5);
+  dot(c,GX(t1),GY(X(t1)),7,'#2f9e44','#fff',2.5);dot(c,GX(t2),GY(X(t2)),7,'#f59f00','#fff',2.5);window.PhysicaHandle(c,'t1',GX(t1),GY(X(t1)),14);window.PhysicaHandle(c,'dt',GX(t2),GY(X(t2)),14);
+  LB(c,'Interval Δt = '+dt.toFixed(1)+' s',140,388,'center',13);pm(c,42,388,'dt',-1);pm(c,238,388,'dt',1);LB(c,'Start t₁ = '+t1.toFixed(1)+' s',398,388,'center',13);pm(c,300,388,'t1',-1);pm(c,496,388,'t1',1);
+  if(aiWin(p))cheer(c,t,'Almost equal!')},
+ assumption:'Straight road, constant acceleration, the car starts at the origin at t = 0. The picture repeats; the stopwatch lap is 10 s.'});
 
 done();
 })();

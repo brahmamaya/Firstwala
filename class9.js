@@ -7,7 +7,7 @@ window.PhysicaClass9=window.PhysicaMakeAliases(9,[
  [1,'Exploration: Entering the World of Secondary Science',P,'EXPLORING SCIENCE',['screw-gauge','dimensional-analysis']],
  [2,'Cell: The Building Block of Life',B,'THE WORLD OF THE LIVING',['bio-cell-explorer','bio-surface-volume','bio-fluid-mosaic','bio-cell-sizes']],
  [3,'Tissues in Action',Z,'THE WORLD OF THE LIVING',['bio-epithelial-tissue','bio-stem-anatomy','bio-annual-rings']],
- [4,'Describing Motion Around Us',P,'MOTION, FORCE AND ENERGY',['vt-area','average-instant']],
+ [4,'Describing Motion Around Us',P,'MOTION, FORCE AND ENERGY',['vt-area']],
  [5,'Exploring Mixtures and their Separation',C,'CHEMICAL SUBSTANCES',['chem-chromatography']],
  [6,'How Forces Affect Motion',P,'MOTION, FORCE AND ENERGY',['connected-blocks','gun-recoil','elevator-weight']],
  [7,'Work, Energy, and Simple Machines',P,'MOTION, FORCE AND ENERGY',['energy','well-pulley','incline-pulley']],
