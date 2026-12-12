@@ -778,6 +778,6 @@ add({...E4,id:'c9-vt-area',title:'Area under a v–t graph',
  assumption:'Straight road, constant acceleration. The blue rectangle is u × t, the orange triangle is ½ a t² (red when the car slows down); together they are the displacement. The road is scaled to fit the whole trip.'});
 
 // shared with real2d-11.js (the Class 11 2D redesigns): written once, used by both
-Object.assign(window.PhysicaGradeKit,{pm,cheer});
+Object.assign(window.PhysicaGradeKit,{cheer});
 done();
 })();
