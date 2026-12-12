@@ -22,7 +22,7 @@ function PT(c,s,x,y,ink='#1f3b57',size=13,align='left',weight='700'){c.save();c.
 function LB(c,s,x,y,align='left',size=12.5){c.save();c.font='700 '+size+'px system-ui,sans-serif';const w=c.measureText(String(s)).width+14,x0=align==='center'?x-w/2:align==='right'?x-w:x;c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;box(c,x0,y-11,w,22,'#fbf6e6','#d8cfae',6);c.shadowColor='transparent';c.textAlign='left';c.textBaseline='middle';c.fillStyle='#1f3b57';c.fillText(String(s),x0+7,y+.5);c.restore()}
 // a background panel: a wooden lab bench, a sky, or deep space (keeps the measurement panel at x >= 689 free)
 function bg(c,kind){c.save();let g;
-  if(kind==='bench'){g=c.createLinearGradient(0,0,0,505);g.addColorStop(0,'#7a5434');g.addColorStop(1,'#573a21');c.fillStyle=g;c.fillRect(20,12,650,480);c.globalAlpha=.08;c.strokeStyle='#000';for(let y=22;y<490;y+=12){c.beginPath();c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1);c.stroke()}}
+  if(kind==='bench'){g=c.createLinearGradient(0,0,0,505);g.addColorStop(0,'#7a5434');g.addColorStop(1,'#573a21');c.fillStyle=g;c.fillRect(20,12,650,480);c.globalAlpha=.08;c.strokeStyle='#000';c.beginPath();for(let y=22;y<490;y+=12){c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1)}c.stroke();}
   else if(kind==='sky'){g=c.createLinearGradient(0,12,0,360);g.addColorStop(0,'#5aa0e0');g.addColorStop(1,'#d6ecf8');c.fillStyle=g;c.fillRect(20,12,650,480)}
   else{g=c.createLinearGradient(0,12,0,492);g.addColorStop(0,'#050a1a');g.addColorStop(1,'#101a38');c.fillStyle=g;c.fillRect(20,12,650,480);c.fillStyle='#fff';for(let i=0;i<70;i++){c.globalAlpha=.25+.5*((i*37)%10)/10;c.fillRect(24+(i*173)%640,16+(i*89)%470,i%5?1.2:2,i%5?1.2:2)}}
   c.restore()}
@@ -42,7 +42,7 @@ function thermometer(c,x,y,h,v,lo,hi,step,unit='°C'){c.save();const bulb=y+h+14
 // a hot plate / heater block whose glow follows `heat` (0..1)
 function plate(c,x,y,w,heat){c.save();c.shadowColor='#0006';c.shadowBlur=10;c.shadowOffsetY=4;const g=c.createLinearGradient(0,y,0,y+34);g.addColorStop(0,'#b8c1c8');g.addColorStop(1,'#59646d');box(c,x,y,w,34,g,'#3c444b',6);c.shadowColor='transparent';
   const gl=c.createLinearGradient(0,y,0,y+8);gl.addColorStop(0,mix('#7a8791','#ff6a2b',heat));gl.addColorStop(1,'#59646d');c.fillStyle=gl;c.fillRect(x+6,y+2,w-12,7);dot(c,x+w-16,y+22,4,mix('#445','#ff3b30',heat));c.restore()}
-window.PhysicaGradeKit={ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer,plate,ch};
+window.PhysicaGradeKit={ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer,plate,ch,trk,grip};
 
 // ---- kid-style helpers (Class 8): handle buttons, a drag grip and the winning stars
 // a round yellow tap button (+ or -) that is also a handle: one tap changes control `key` by d x its step
@@ -51,6 +51,8 @@ function tapBtn(c,key,x,y,d){c.save();c.shadowColor='#0004';c.shadowBlur=5;c.sha
 function grip(c,x,y,vert){c.save();c.shadowColor='#0005';c.shadowBlur=5;c.shadowOffsetY=2;dot(c,x,y,10,'#ffd43b','#fff',2.5);c.restore();c.fillStyle='#3a2200';c.beginPath();for(const s of[-1,1]){if(vert){c.moveTo(x,y+s*7);c.lineTo(x-4,y+s*2);c.lineTo(x+4,y+s*2)}else{c.moveTo(x+s*7,y);c.lineTo(x+s*2,y-4);c.lineTo(x+s*2,y+4)}}c.fill()}
 // stars that circle a spot while the challenge is won
 function cheer(c,t,x,y,r){for(let i=0;i<6;i++){const a=t*1.4+i*1.05;PT(c,'★',x+Math.cos(a)*(r+i*8),y+Math.sin(a*1.3)*(r*.5+i*4),'#ffc107',22+(i%3)*4,'center')}}
+// a slider drawn on the scene: a dark groove from x0 to x1 at height y, coloured up to the knob; the knob is a drag handle for control `key` (value v between lo and hi); returns the knob x. One place for every on-stage slider.
+function trk(c,key,x0,x1,v,lo,hi,y,col='#ffb74d'){const kx=x0+(x1-x0)*(v-lo)/(hi-lo);ln(c,x0,y,x1,y,'#2a1a0c',10);ln(c,x0,y,kx,y,col,5);grip(c,kx,y,false);window.PhysicaHandle(c,key,kx,y,16);return kx}
 // water temperature after the heater has run (shared by the drawing and the challenge)
 const hT=p=>Math.min(100,25+p.i*p.i*p.r*p.t/418.6);
 const HAB=p=>Math.pow(1361/(p.d*p.d)*(1-p.a)/(4*5.670374e-8),.25)-273.15+p.g;
@@ -351,7 +353,7 @@ add({...ch(5,'Exploring Forces','physics','MOTION, FORCE AND ENERGY'),id:'c8-hoo
   ln(c,bx+4,288+Y,bx+52,288+Y,'#8a5a2b',2);dot(c,bx+14,319+Y,7,'#263238','#90a4ae',2);dot(c,bx+42,319+Y,7,'#263238','#90a4ae',2);dot(c,bx,by,3.5,'#cfd8dc','#546e7a');
   // the pull: an arrow ending in a grip
   const tx=bx+56+14+2.2*F;arrow(c,bx+58,by,tx,by,'#ff9800',6,14);grip(c,tx+10,by,false);window.PhysicaHandle(c,'force',tx+10,by,18);
-  LB(c,'Pull F = '+F+' N',bx+62,272+Y,'left');
+  LB(c,'Pull F = '+F+' N',490,334,'left',13);
   // stretch bar and read-outs
   if(ex>14){arrow(c,180+3,247+Y,bx-3,247+Y,'#2e7d32',3,8);arrow(c,bx-3,247+Y,180+3,247+Y,'#2e7d32',3,8)}LB(c,'Stretch x = '+ext.toFixed(1)+' cm',Math.max(150,180+ex/2),226+Y,'center');
   LB(c,'Energy stored = '+en.toFixed(2)+' J',470,396+Y+4,'left');
@@ -487,6 +489,47 @@ add({...E6,id:'c8-hydraulic-lift',title:'Hydraulic lift (Pascal)',
   if(win)cheer(c,t,300,130,80)},
  assumption:'Incompressible oil and ideal pistons (no friction or leaks). Piston diameters are drawn in proportion to the square root of their areas; the pump cycle repeats while the load can be lifted.'});
 
+
+/* ======================= Chapter 1: propagating errors (a wooden cube on a lab scale, measured with a ruler) ======================= */
+add({...ch(1,'Exploring the Investigative World of Science','physics','EXPLORING SCIENCE'),id:'c8-error-propagation',title:'Propagating errors: density of a cube',
+ description:'Measure a cube’s side and mass with instrument uncertainty and see how the errors combine in ρ = m/a³.',
+ formula:'Δρ/ρ = Δm/m + 3Δa/a',
+ observe:'The side length is cubed, so its relative error counts three times in the density.',
+ tryText:'Halve Δa and compare how much the total error falls versus halving Δm.',
+ controls:[R('a','Side length a',1,5,.01,2.5,'cm',2),R('da','Side uncertainty Δa',.01,.1,.01,.01,'cm',2),R('m','Mass m',10,500,1,120,'g'),R('dm','Mass uncertainty Δm',.1,5,.1,.5,'g',1)],
+ handles:[{key:'a',axis:'x',dir:1,per:20},{key:'da',axis:'x',dir:1,per:180},{key:'m',axis:'x',dir:1,per:200/490},{key:'dm',axis:'x',dir:1,per:200/4.9}],
+ kidGoal:{ask:'Make the error in the density smaller than 1 %! Which measurement hurts most: the side or the mass? Shrink that one.',win:'Δρ/ρ = Δm/m + 3Δa/a: the side is cubed, so its error counts three times. A bigger cube or a finer ruler cuts the error the most.',test:p=>p.dm/p.m+3*p.da/p.a<.01},
+ metrics:p=>{const rho=p.m/p.a**3,rel=p.dm/p.m+3*p.da/p.a,fx=(x,d)=>x.toFixed(d);return[N('Density ρ',rho,'g/cm³',3),N('Relative error',rel*100,'%',2),N('Result',`${fx(rho,2)} ± ${fx(rho*rel,2)} g/cm³`),N('Share from side',`${fx(3*p.da/p.a/rel*100,0)} %`)]},
+ draw:(c,p,t)=>{const rho=p.m/p.a**3,rm=p.dm/p.m*100,ra=3*p.da/p.a*100,rel=rm+ra,S=20,s=p.a*S,cl=110,cr=cl+s,yb=256,yt=yb-s,dx=s*.3,dy=-s*.25,win=rel<1;bg(c,'bench');
+  LB(c,'Measured: a = '+p.a.toFixed(2)+' ± '+p.da.toFixed(2)+' cm, m = '+p.m+' ± '+p.dm.toFixed(1)+' g',34,92,'left',13);LB(c,'Δρ/ρ = Δm/m + 3Δa/a = '+rm.toFixed(2)+' % + '+ra.toFixed(2)+' % = '+rel.toFixed(2)+' %',34,118,'left',13);
+  // lab scale: steel pan, a lip and a body with the green display
+  c.save();c.shadowColor='#0007';c.shadowBlur=6;c.shadowOffsetY=4;let g=c.createLinearGradient(0,232,0,292);g.addColorStop(0,'#eef2f4');g.addColorStop(1,'#bcc6cc');box(c,70,232,220,60,g,'#7d8b94',10);c.restore();
+  g=c.createLinearGradient(0,292,0,332);g.addColorStop(0,'#78848c');g.addColorStop(1,'#4b565d');box(c,64,292,232,40,g,'#2f373c',8);box(c,110,299,140,26,'#16301f','#0b1710',5);PT(c,p.m.toFixed(1)+' g',180,312,'#7cffb2',18,'center','800');
+  // the cube: a soft shadow, front, top and right faces of wood with a little grain
+  c.fillStyle='#00000030';c.beginPath();c.ellipse(cl+s/2+dx/2,yb+4,s/2+dx*.8,6+s*.04,0,0,TAU);c.fill();
+  g=c.createLinearGradient(0,yt,0,yb);g.addColorStop(0,'#e6b26a');g.addColorStop(1,'#c58a3f');c.fillStyle=g;c.fillRect(cl,yt,s,s);
+  c.fillStyle='#f3cf92';c.beginPath();c.moveTo(cl,yt);c.lineTo(cr,yt);c.lineTo(cr+dx,yt+dy);c.lineTo(cl+dx,yt+dy);c.closePath();c.fill();
+  c.fillStyle='#a8702f';c.beginPath();c.moveTo(cr,yt);c.lineTo(cr+dx,yt+dy);c.lineTo(cr+dx,yb+dy);c.lineTo(cr,yb);c.closePath();c.fill();
+  c.strokeStyle='#8a5a22';c.lineWidth=1;c.globalAlpha=.45;for(let i=1;i<5;i++){c.beginPath();c.moveTo(cl+2,yt+s*i/5);c.quadraticCurveTo(cl+s/2,yt+s*i/5+(i%2?3:-3),cr-2,yt+s*i/5);c.stroke()}c.globalAlpha=1;
+  c.strokeStyle='#7a4a1c';c.lineWidth=1.8;c.strokeRect(cl,yt,s,s);c.beginPath();c.moveTo(cl,yt);c.lineTo(cl+dx,yt+dy);c.lineTo(cr+dx,yt+dy);c.lineTo(cr+dx,yb+dy);c.lineTo(cr,yb);c.moveTo(cr,yt);c.lineTo(cr+dx,yt+dy);c.stroke();
+  // wooden ruler lying in front of the cube: 0 at the cube's left edge, the red line marks the right edge
+  c.save();g=c.createLinearGradient(0,262,0,286);g.addColorStop(0,'#fbf3d6');g.addColorStop(1,'#e8dba8');box(c,cl-10,262,140,24,g,'#b8a86a',3);c.restore();
+  for(let i=0;i<=60;i++){const x=cl+i*2,L=i%10===0?8:i%5===0?6:3;ln(c,x,262,x,262+L,'#5a4a1e',1)}for(let i=0;i<=6;i++)PT(c,i,cl+i*S,278,'#3a2e0e',13,'center');
+  ln(c,cr,yb,cr,286,'#d62828',2);dot(c,cr,yb,4,'#d62828','#fff',1.5);
+  c.fillStyle='#ffd43b';c.beginPath();c.arc(cr,yb-s/2,12,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();window.PhysicaHandle(c,'a',cr,yb-s/2,18);grip(c,cr,yb-s/2,false);
+  // magnifier: the ruler's ticks are 1 mm apart; the orange band is the reading uncertainty ±Δa, drag its edge to change it
+  const lx=425,ly=215,mm=18,hw=p.da*10*mm;ln(c,cr,266,lx-36,ly+38,'#ffffffaa',1.5,[4,4]);ln(c,lx+37,ly+37,lx+62,ly+62,'#4b3a22',9);
+  c.save();c.beginPath();c.arc(lx,ly,52,0,TAU);c.clip();c.fillStyle='#fbf6e6';c.fillRect(lx-52,ly-52,104,104);c.fillStyle='#f1e4b3';c.fillRect(lx-52,ly+8,104,44);
+  c.fillStyle='#ff922b88';c.fillRect(lx-hw,ly-52,2*hw,104);const r0=Math.round(p.a*10);for(let k=r0-4;k<=r0+4;k++){const x=lx+(k-p.a*10)*mm,L=k%10===0?20:k%5===0?14:9;ln(c,x,ly+8,x,ly+8+L,'#5a4a1e',1.6)}
+  ln(c,lx,ly-52,lx,ly+52,'#d62828',2);c.restore();dot(c,lx,ly,52,null,'#6a7279',6);PT(c,'± Δa',lx,ly-34,'#7a3a00',14,'center','800');
+  dot(c,lx+hw,ly-14,11,'#ffd43b','#fff',2.5);window.PhysicaHandle(c,'da',lx+hw,ly-14,16);
+  // error budget: how much of the total error comes from the mass and how much from the (cubed) side
+  box(c,492,88,164,204,'#fff8e6ee','#d8cfae',10);PT(c,'ρ = '+rho.toFixed(2)+' ± '+(rho*rel/100).toFixed(2)+' g/cm³',574,106,'#1f3b57',13,'center','800');PT(c,'Share of the error',574,130,'#1f3b57',13,'center');
+  for(const [x,v,col,name] of[[536,rm,'#3b82f6','mass'],[612,ra,'#f59f00','3 × side']]){const sh=v/rel,hh=Math.max(3,sh*96);c.fillStyle=col;c.fillRect(x-22,262-hh,44,hh);c.strokeStyle='#1f3b57';c.lineWidth=1.5;c.strokeRect(x-22,262-hh,44,hh);PT(c,Math.round(sh*100)+' %',x,262-hh-12,'#1f3b57',13,'center','800');PT(c,name,x,278,'#1f3b57',13,'center')}
+  // sliders for the mass and its uncertainty
+  LB(c,'Mass m = '+p.m+' g',34,354,'left',13);trk(c,'m',240,440,p.m,10,500,354,'#7baaff');LB(c,'Mass error Δm = '+p.dm.toFixed(1)+' g',34,382,'left',13);trk(c,'dm',240,440,p.dm,.1,5,382,'#7baaff');
+  if(win)cheer(c,t,250,170,60)},
+ assumption:'Maximum (linear) error propagation for small independent errors. The ruler reading is drawn magnified 18 times so you can see the ± Δa band; the density is ρ = m / a³.'});
 
 done();
 })();

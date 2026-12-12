@@ -8,7 +8,7 @@ window.PhysicaMakeAliases=(grade,CH)=>{const list=[];for(const [chapterNo,chapte
   window.PhysicaAliasOf=Object.assign(window.PhysicaAliasOf||{},Object.fromEntries(list.map(a=>[a.id,a.of])));return list};
 const P='physics',C='chemistry',B='botany',Z='zoology';
 window.PhysicaClass8=window.PhysicaMakeAliases(8,[
- [1,'Exploring the Investigative World of Science',P,'EXPLORING SCIENCE',['units','error-propagation']],
+ [1,'Exploring the Investigative World of Science',P,'EXPLORING SCIENCE',['units']],
  [2,'The Invisible Living World: Beyond Our Naked Eye',B,'THE WORLD OF THE LIVING',['bio-cell-explorer','bio-cell-sizes','bio-bacterial-growth','bio-bacteriophage']],
  [3,'Health: The Ultimate Treasure',Z,'THE WORLD OF THE LIVING',['bio-immune-response','bio-antibody-structure','bio-malaria-cycle']],
  [4,'Electricity: Magnetic and Heating Effects',P,'EFFECTS OF CURRENT',['circuit','magnet','solenoid','force-on-wire']],
