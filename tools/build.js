@@ -8,7 +8,7 @@ const MAIN=['physics.js','extras.js','enhancements.js','third.js','fourth.js','f
 const TUTOR=['tutor-content.js','tutor-chapters.js','tutor-teacher-content.js','tutor-learned.js','phys-fig.js','tutor-mock.js']; // loaded only when a student opens the AI Tutor
 const EXAM=['tutor-exam.js','tutor-exam-math.js']; // Board/JEE/NEET questions and mock tests: loaded only when the Exam tab opens
 // Botany/Zoology and Chemistry ship as their own packs; the main bundle carries only their index (tools/subject-manifest.js)
-const SUBJECTS={bio:['bio1.js','bio2.js','bio3.js','bio4.js','bio5.js'],chem:['chem1.js','chem2.js','chem3.js','chem4.js'],junior:['class8-new.js','class9-new.js','class10-new.js','real2d-11.js','real2d-11b.js','real2d-11d.js']};
+const SUBJECTS={bio:['bio1.js','bio2.js','bio3.js','bio4.js','bio5.js'],chem:['chem1.js','chem2.js','chem3.js','chem4.js'],junior:['class8-new.js','class9-new.js','class10-new.js','real2d-11.js','real2d-11b.js','real2d-11c.js','real2d-11d.js']};
 const PACK=['real3d-11a.js','real3d-11b.js','real3d-11c.js','real3d-11d.js','real3d-11e.js','ultra3d.js'];
 function bundle(list,out){const src=list.map(f=>f.startsWith('vendor/')?fs.readFileSync(path.join(root,f),'utf8')+'\n;':`;(function(){${fs.readFileSync(path.join(root,f),'utf8')}\n})();`).join('\n');
   const tmp=path.join(root,'.build.tmp.js');fs.writeFileSync(tmp,src);execFileSync(ESB,[tmp,'--minify','--target=es2018','--legal-comments=none','--outfile='+path.join(root,out)],{stdio:'inherit'});fs.unlinkSync(tmp)}
