@@ -563,6 +563,7 @@ function shapeM(c,kind,x,y0,hpx,alpha,t,tint){if(!hpx)return;const k=Math.abs(hp
   c.restore()}
 // a yellow round -/+ tap button that changes control `key` by d steps
 const pm=(c,x,y,key,d)=>{c.fillStyle='#ffd43b';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,15,0,TAU);c.fill();c.stroke();c.fillStyle='#3a2200';c.fillRect(x-7,y-1.5,14,3);if(d>0)c.fillRect(x-1.5,y-7,3,14);window.PhysicaHandle(c,key,x,y,15,d)};
+let BOARD=null;
 const uCtl=R('u','Object distance |u|',2,INF,.5,30,'cm',1);uCtl.show=v=>v>=INF?'∞ (infinity)':`${fx(v,1)} cm`;
 add({...ch(10,'Light: Mirrors and Lenses','physics','NATURAL PHENOMENA'),id:'c8-spherical-mirrors',title:'Spherical mirrors: ray diagram',
  description:'Concave and convex spherical mirrors: move the object - even to infinity - and see where the image forms and whether it is real or virtual, erect or inverted, magnified or diminished.',
@@ -575,18 +576,19 @@ add({...ch(10,'Light: Mirrors and Lenses','physics','NATURAL PHENOMENA'),id:'c8-
  metrics:p=>{const s=solveM(p);return[N('Image position',s.img),N('Image distance v',s.iInf?'∞':`${fmt(s.v,2)} cm`),N('Magnification m',s.iInf?'∞':s.oInf?'≈ 0':fx(s.m,2)),N('Nature',s.real?'Real':'Virtual'),N('Orientation',s.erect?'Erect':'Inverted'),N('Size',s.size+(s.oInf||s.iInf||s.size.startsWith('Same')?'':` (${fx(Math.abs(s.m),2)}× the object)`))]},
  presets:[['Concave · object at infinity',{type:'concave',u:INF,f:12}],['Concave · object beyond C',{type:'concave',u:34,f:12}],['Concave · object at C',{type:'concave',u:24,f:12}],['Concave · object between C and F',{type:'concave',u:18,f:12}],['Concave · object at F (image at infinity)',{type:'concave',u:12,f:12}],['Concave · object between P and F',{type:'concave',u:7,f:12}],['Convex · object at infinity',{type:'convex',u:INF,f:12}],['Convex · object in front',{type:'convex',u:24,f:12}]],
  draw:(c,p,t)=>{const s=solveM(p),{cc,F}=s,side=cc?-1:1,Rr=2*F*SC,Cx=X+side*Rr,Fx=X+side*F*SC,Hm=Math.min(Rr*Math.sin(55*PI/180),HM),ang=Math.asin(Hm/Rr),win=cc&&s.U<F&&!s.oInf;
-  bg(c,'bench');
-  // a sheet of squared paper pinned on the drawing board (one square = 5 cm), a pencil line for the principal axis
-  c.save();c.shadowColor='#0008';c.shadowBlur=14;c.shadowOffsetY=5;c.fillStyle='#fdfcf6';c.fillRect(30,80,630,316);c.restore();
-  c.save();c.beginPath();c.rect(30,80,630,316);c.clip();c.strokeStyle='#cfe0ee';c.lineWidth=1;c.beginPath();for(let x=X-40*Math.ceil((X-30)/40);x<660;x+=40){c.moveTo(x,80);c.lineTo(x,396)}for(let y=AX-40*Math.floor((AX-80)/40);y<396;y+=40){c.moveTo(30,y);c.lineTo(660,y)}c.stroke();c.restore();
-  for(const [x,y] of[[46,94],[644,94],[46,382],[644,382]]){c.save();c.shadowColor='#0006';c.shadowBlur=4;c.shadowOffsetY=2;dot(c,x,y,5,'#e03131','#a51111',1);c.restore();dot(c,x-1.5,y-1.5,1.6,'#fff')}
+  // the bench, the squared paper (one square = 5 cm) and the pins never change: drawn once into a picture and stamped every frame
+  if(!BOARD){const k=1.5,o=document.createElement('canvas');o.width=650*k;o.height=480*k;const q=o.getContext('2d');q.scale(k,k);q.translate(-20,-12);bg(q,'bench');
+    q.save();q.shadowColor='#0008';q.shadowBlur=14;q.shadowOffsetY=5;q.fillStyle='#fdfcf6';q.fillRect(30,80,630,316);q.restore();
+    q.save();q.beginPath();q.rect(30,80,630,316);q.clip();q.strokeStyle='#cfe0ee';q.lineWidth=1;q.beginPath();for(let x=X-40*Math.ceil((X-30)/40);x<660;x+=40){q.moveTo(x,80);q.lineTo(x,396)}for(let y=AX-40*Math.floor((AX-80)/40);y<396;y+=40){q.moveTo(30,y);q.lineTo(660,y)}q.stroke();q.restore();
+    for(const [x,y] of[[46,94],[644,94],[46,382],[644,382]]){q.save();q.shadowColor='#0006';q.shadowBlur=4;q.shadowOffsetY=2;dot(q,x,y,5,'#e03131','#a51111',1);q.restore();dot(q,x-1.5,y-1.5,1.6,'#fff')}BOARD=o}
+  c.drawImage(BOARD,20,12,650,480);
   c.save();c.beginPath();c.rect(XL,TOP,XR-XL,BOT-TOP);c.clip();
   // the sphere this mirror is cut from
   c.save();c.globalAlpha=.5;c.strokeStyle='#8fa3b5';c.lineWidth=1.3;c.setLineDash([5,7]);c.beginPath();c.arc(Cx,AX,Rr,0,TAU);c.stroke();c.restore();
   ln(c,XL,AX,XR,AX,'#3b4856',1.6);
   // the mirror: a thick steel back, a bright silvered face and a highlight
   const arc=()=>{c.beginPath();cc?c.arc(Cx,AX,Rr,-ang,ang):c.arc(Cx,AX,Rr,PI-ang,PI+ang)};
-  c.save();c.lineCap='round';c.shadowColor='#0006';c.shadowBlur=9;c.shadowOffsetX=side>0?-3:4;c.strokeStyle='#4d5964';c.lineWidth=11;arc();c.stroke();c.shadowColor='transparent';c.strokeStyle='#e7eef4';c.lineWidth=4.5;arc();c.stroke();c.strokeStyle='#ffffffcc';c.lineWidth=1.4;c.translate(side>0?-1.2:-1.5,0);arc();c.stroke();c.restore();
+  c.save();c.lineCap='round';c.translate(side>0?-4:4,4);c.strokeStyle='#0003';c.lineWidth=12;arc();c.stroke();c.translate(side>0?4:-4,-4);c.strokeStyle='#4d5964';c.lineWidth=11;arc();c.stroke();c.strokeStyle='#e7eef4';c.lineWidth=4.5;arc();c.stroke();c.strokeStyle='#ffffffcc';c.lineWidth=1.4;c.translate(side>0?-1.2:-1.5,0);arc();c.stroke();c.restore();
   c.save();c.strokeStyle='#8b98a4';c.lineWidth=1.3;for(let a=-ang+.04;a<ang;a+=Math.max(.035,9/Rr)){const x0=Cx-side*Rr*Math.cos(a)+(cc?4:-4),y0=AX+Rr*Math.sin(a);c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+(cc?6:-6),y0-6);c.stroke()}c.restore();
   // where a line meets the mirror, and where a ray leaves the paper
   const hitArc=(A,d)=>{const ox=A[0]-Cx,oy=A[1]-AX,a=d[0]*d[0]+d[1]*d[1],b=2*(ox*d[0]+oy*d[1]),q=ox*ox+oy*oy-Rr*Rr,D=b*b-4*a*q;if(D<0)return null;const r=Math.sqrt(D),hs=[(-b-r)/(2*a),(-b+r)/(2*a)].filter(k=>k>0).map(k=>[A[0]+d[0]*k,A[1]+d[1]*k]).filter(h=>Math.abs(h[1]-AX)<=Hm+.5&&(cc?h[0]>=Cx:h[0]<=Cx));if(!hs.length)return null;return hs.sort((u,w)=>cc?w[0]-u[0]:u[0]-w[0])[0]};
@@ -607,7 +609,7 @@ add({...ch(10,'Light: Mirrors and Lenses','physics','NATURAL PHENOMENA'),id:'c8-
   // P, F, C dots on the axis
   const marks=[['P',X],['F',Fx],['C',Cx]];for(const [,x] of marks)if(x>XL+4&&x<XR-4)dot(c,x,AX,4,'#c92a2a','#fff',1.5);
   // object, then image
-  if(!s.oInf){c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetX=3;c.shadowOffsetY=3;shapeM(c,p.obj,ox,AX,s.h*SC,1,t,COL.obj);c.restore()}
+  if(!s.oInf)shapeM(c,p.obj,ox,AX,s.h*SC,1,t,COL.obj);
   let imgOn=false,hp=0;
   if(!s.iInf&&ix>=XL&&ix<=XR){hp=s.hi*SC;imgOn=true;const col=s.real?COL.real:COL.virt;
     if(Math.abs(hp)<3)dot(c,ix,AX,4.5,col);else shapeM(c,p.obj,ix,AX,hp,s.real?.92:.5,t,col);
