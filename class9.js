@@ -13,7 +13,7 @@ window.PhysicaClass9=window.PhysicaMakeAliases(9,[
  [7,'Work, Energy, and Simple Machines',P,'MOTION, FORCE AND ENERGY',['energy','well-pulley','incline-pulley']],
  [8,'Journey Inside the Atom',C,'CHEMICAL SUBSTANCES',['rutherford','bohr','chem-electron-configuration','chem-isoelectronic']],
  [9,'Atomic Foundations of Matter',C,'CHEMICAL SUBSTANCES',['chem-mole-concept','chem-empirical-formula']],
- [10,'Sound Waves: Characteristics and Applications',P,'NATURAL PHENOMENA',['standing-wave','resonance-tube','doppler']],
+ [10,'Sound Waves: Characteristics and Applications',P,'NATURAL PHENOMENA',['standing-wave','resonance-tube']],
  [11,'Reproduction: How Life Continues',Z,'THE WORLD OF THE LIVING',['bio-gametogenesis','bio-early-development','bio-pollination','bio-double-fertilisation']],
  [12,'Patterns in Life: Diversity and Classification',B,'THE WORLD OF THE LIVING',['bio-taxonomic-hierarchy','bio-dichotomous-key','bio-five-kingdoms','bio-plant-groups']]
 ]);

@@ -564,5 +564,42 @@ add({...E1,id:'c9-dimensional-analysis',title:'Dimensional analysis of a pendulu
   if(Math.abs(T-3)<.05)cheer(c,t,'3 seconds!')},
  assumption:'Small-angle simple pendulum; k = 2π cannot come from dimensions and is supplied by experiment or theory.'});
 
+/* ======================= Chapter 10: Doppler effect (an ambulance with a siren, a boy ahead and a girl behind) ======================= */
+// an ambulance facing right: centre x, wheels on y=yb; the roof lights flash red and blue with the time t (one place for every vehicle sim)
+const ambulance=(c,x,yb,t)=>{c.save();c.fillStyle='#0004';c.beginPath();c.ellipse(x,yb+1,60,5,0,0,TAU);c.fill();
+  c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;const g=c.createLinearGradient(0,yb-58,0,yb-12);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d9e2ea');c.fillStyle=g;c.beginPath();c.roundRect(x-54,yb-58,80,46,8);c.fill();c.beginPath();c.roundRect(x+14,yb-46,40,34,[4,10,4,4]);c.fill();c.restore();
+  c.fillStyle='#e03131';c.fillRect(x-54,yb-30,108,7);c.fillStyle='#a5d8ff';c.beginPath();c.moveTo(x+24,yb-42);c.lineTo(x+42,yb-42);c.lineTo(x+50,yb-30);c.lineTo(x+24,yb-30);c.closePath();c.fill();
+  c.fillStyle='#e03131';c.fillRect(x-36,yb-52,6,18);c.fillRect(x-42,yb-46,18,6);
+  const f=Math.sin(t*12)>0;c.fillStyle=f?'#ff4d4d':'#7a1f1f';c.fillRect(x-12,yb-66,13,8);c.fillStyle=f?'#1b3a6b':'#4dabf7';c.fillRect(x+1,yb-66,13,8);
+  c.globalAlpha=.35;dot(c,x+(f?-5:8),yb-62,13,f?'#ff4d4d':'#4dabf7');c.globalAlpha=1;dot(c,x+53,yb-24,3.5,'#ffe066');
+  for(const dx of[-32,32]){dot(c,x+dx,yb-10,10,'#2b2f36');dot(c,x+dx,yb-10,5,'#cfd6de')}c.restore()};
+add({...E10,id:'c9-doppler',title:'Doppler effect',
+ description:'Move a sound source and watch its wavefronts crowd together ahead.',
+ formula:'fahead = f₀c/(c − vs)',
+ observe:'A stationary observer ahead hears a higher frequency; one behind hears a lower frequency.',
+ tryText:'Raise the source speed while keeping its emitted frequency fixed.',
+ controls:[R('speed','Source speed',0,250,10,120,'m/s'),R('frequency','Wavefront frequency',2,6,1,4,'Hz')],
+ handles:[{key:'speed',axis:'x',dir:1,per:.96}],
+ kidGoal:{ask:'Make the boy ahead hear a note TWICE as high as the siren! Drive the ambulance faster.',win:'f′ = f·c/(c − v): at v = c/2 = 170 m/s the waves ahead are squeezed to half the spacing, so the pitch doubles.',test:p=>p.speed>=170},
+ metrics:p=>[N('Frequency ahead',p.frequency*340/(340-p.speed),'Hz',2),N('Frequency behind',p.frequency*340/(340+p.speed),'Hz',2),N('Sound speed','340 m/s')],
+ draw:(c,p,t)=>{const {speed:v,frequency:f}=p,tt=cycle(t,2.3),sc=.6,x0=150,xa=x0+v*tt*sc,fd=Math.min(1,tt/.25,(2.3-tt)/.25),cy=312,fa=f*340/(340-v),fb=f*340/(340+v),gy=310,persons=[[64,1,'#e64980'],[596,-1,'#2f9e44']];
+  scene(c,t,282,'#79c257','#56983c');c.fillStyle='#cfd4d9';c.fillRect(20,296,650,20);ln(c,20,316,670,316,'#9aa3ab',3);
+  const rg=c.createLinearGradient(0,316,0,356);rg.addColorStop(0,'#6a6f78');rg.addColorStop(1,'#464b53');c.fillStyle=rg;c.fillRect(20,316,650,40);ln(c,20,356,670,356,'#fff',2);for(let i=0;i<15;i++)ln(c,28+i*42,338,52+i*42,338,'#ffd43b',3);
+  // sound rings: one is let go every 1/f seconds from where the ambulance was, and then grows at the speed of sound (scaled to the picture)
+  c.save();c.beginPath();c.rect(20,76,650,296);c.clip();const pings=[];
+  for(let e=0;e<=tt;e+=1/f){const R=340*(tt-e)*sc,cx=x0+v*e*sc,al=.85*(1-(tt-e)/2.3)*fd;if(R<1||al<=0)continue;c.globalAlpha=al*.45;c.strokeStyle='#1971c2';c.lineWidth=7;c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();c.globalAlpha=al;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+    for(const [ox] of persons){const d=Math.hypot(ox-cx,212-cy);if(Math.abs(R-d)<6)pings.push([ox,1-Math.abs(R-d)/6])}}
+  c.restore();c.globalAlpha=1;
+  // the boy ahead and the girl behind cup an ear; a gold flash at the ear each time a ring passes
+  for(const [ox,dir,shirt] of persons)person(c,ox,gy,dir,{k:1,shirt,pants:'#364a7a',hands:[[ox-dir*9,gy-96]],t});
+  for(const [ox,a] of pings){c.globalAlpha=a;dot(c,ox-(ox<300?-1:1)*8,212,13,'#ffd43b','#fff',3);c.globalAlpha=1}
+  LBc(c,'Behind: '+fb.toFixed(1)+' Hz',30,176,'left','#1864ab');LBc(c,'Ahead: '+fa.toFixed(1)+' Hz',650,176,'right','#c92a2a');
+  c.globalAlpha=fd;ambulance(c,xa,352,t);c.globalAlpha=1;
+  // speed strip on the grass below the road: drag the knob to drive faster
+  const kx=150+v*.96;ln(c,150,388,390,388,'#2a1a0c',12);const sg=c.createLinearGradient(150,0,390,0);sg.addColorStop(0,'#4aa3ff');sg.addColorStop(1,'#ff7a45');c.save();c.lineCap='round';c.strokeStyle=sg;c.lineWidth=7;c.beginPath();c.moveTo(150,388);c.lineTo(kx,388);c.stroke();c.restore();dot(c,kx,388,13,'#ffd43b','#fff',3);window.PhysicaHandle(c,'speed',kx,388,16);
+  LB(c,'Speed '+v+' m/s',28,388,'left',13);LB(c,'Siren '+f+' Hz',520,388,'center',13);pm(c,452,388,'frequency',-1);pm(c,588,388,'frequency',1);
+  if(v>=170)cheer(c,t,'Pitch doubled!')},
+ assumption:'Subsonic source, stationary observers and still air. Source frequency is deliberately low for visible wavefronts; no sonic boom is modelled.'});
+
 done();
 })();
