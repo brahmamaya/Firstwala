@@ -159,5 +159,41 @@ redo('pendulum',{
   lb(c,'One swing = '+T.toFixed(2)+' s',34,285);
   goal(c,t,won,'Goal: one swing in exactly 2 s','Seconds pendulum!  T = 2 s')},
 });
+// one control row: a - button, a cream card with the value, a + button
+const row=(c,y,s,key)=>{pmb(c,50,y,key,-1);lb(c,s,131,y,'center');pmb(c,212,y,key,1)};
+
+/* ===================== Mass-spring oscillation: a trolley on a rail with a steel spring, slotted weights and a ruler ===================== */
+const SP_T=p=>TAU*Math.sqrt(p.mass/p.k),SP_WIN=p=>Math.abs(SP_T(p)-1)<.06;
+redo('spring-shm',{
+ assumption:window.SimulationLessons['spring-shm']?.assumption,
+ handles:[{key:'amplitude',axis:'x',dir:1,per:150}],
+ kidGoal:{ask:'Make one full swing take exactly 1 second! Use a lighter mass or a stiffer spring until the swing time reads 1.0 s.',win:'T = 2π√(m/k): a lighter mass or a stiffer spring swings faster, and the size of the swing does not change the time. Here T is about 1 s.',test:SP_WIN},
+ draw:(c,p,t)=>{const yT=312,eq=455,S=150,A=p.amplitude*S,cs=Math.cos(Math.sqrt(p.k/p.mass)*t),x=eq+cs*A,n=Math.round(p.mass*2),Y=277,won=SP_WIN(p);
+  // the room, steel plate, rail, ruler with the two red amplitude flags (changes only with the amplitude)
+  layer(c,'sp',p.amplitude,c=>{room(c,['#ffd9e6','#fff1f6'],yT);
+  c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;box(c,240,232,26,80,'#78909c','#37474f',4);c.restore();
+  c.strokeStyle='#ffffff66';c.lineWidth=1.5;c.beginPath();for(let y=240;y<306;y+=9){c.moveTo(244,y+6);c.lineTo(262,y)}c.stroke();
+  rod(c,266,300,394,12,false);ln(c,eq,262,eq,338,'#00000040',1.5,[5,4]);
+  c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,eq-110,338,220,24,'#ffd54a','#c99a12',3);c.restore();
+  c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();for(let k=-7;k<=7;k++){const X=eq+15*k;c.moveTo(X,338);c.lineTo(X,338+(k%5?8:14))}c.stroke();
+  c.fillStyle='#e03131';for(const X of[eq-A,eq+A]){c.beginPath();c.moveTo(X-7,375);c.lineTo(X+7,375);c.lineTo(X,362);c.fill()}
+  PT(c,'Rest',eq,390,'#7a2e4a',13,'center')});
+  // the spring (a zig-zag coil) from the plate to the trolley, then the trolley with its slotted weights (one disc per 0.5 kg)
+  const xe=x-42,pts=[[266,Y]];for(let i=1;i<26;i++)pts.push([266+(xe-266)*i/26,Y+(i%2?-13:13)]);pts.push([xe,Y]);
+  c.save();c.lineJoin='round';c.lineCap='round';for(const [col,w] of[['#0b7285',5],['#66d9e8',2]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.stroke()}c.restore();
+  c.save();c.translate(x,0);spr(c,'sptr'+n,-56,188,112,120,g=>{g.shadowColor='#0005';g.shadowBlur=7;g.shadowOffsetY=3;const q=g.createLinearGradient(0,262,0,292);q.addColorStop(0,'#74c0fc');q.addColorStop(1,'#1c7ed6');box(g,-42,262,84,30,q,'#124a8c',6);g.shadowColor='transparent';
+   for(const wx of[-26,26]){dot(g,wx,294,6,'#343a40','#1a1d20',1.5);dot(g,wx,294,2,'#ced4da')}
+   for(let i=0;i<n;i++){const y=262-8*(i+1),q2=g.createLinearGradient(0,y,0,y+7);q2.addColorStop(0,'#ffe066');q2.addColorStop(1,'#e8a317');box(g,-28,y,56,7,q2,'#9a6a00',2)}
+   PT(g,(n/2).toFixed(1)+' kg',0,277,'#fff',13,'center','800')});c.restore();
+  dot(c,xe,Y,3.5,'#ffd43b','#8a6a00',1.5);
+  // energy bar: blue = stored in the spring, orange = moving
+  box(c,470,96,180,18,'#fff','#c9b1bb',5);box(c,470,96,Math.max(2,180*cs*cs),18,'#4dabf7',null,5);c.fillStyle='#ffa94d';c.fillRect(470+180*cs*cs,97,180-180*cs*cs-3,16);box(c,470,96,180,18,null,'#7a2e4a',5);
+  PT(c,'Stored',470,132,'#1864ab',13);PT(c,'Moving',650,132,'#c2410c',13,'right');
+  knob(c,eq+A,350,false,'amplitude',20);
+  row(c,132,'Mass '+p.mass.toFixed(1)+' kg','mass');row(c,178,'Spring k '+p.k+' N/m','k');row(c,224,'Swing '+p.amplitude.toFixed(1)+' m','amplitude');
+  lb(c,'One swing = '+SP_T(p).toFixed(2)+' s',34,270);
+  goal(c,t,won,'Goal: one swing in exactly 1 s','1 s swing!  T = 2π√(m/k)')},
+});
+
 done();
 })();
