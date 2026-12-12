@@ -9,7 +9,7 @@ window.PhysicaClass9=window.PhysicaMakeAliases(9,[
  [3,'Tissues in Action',Z,'THE WORLD OF THE LIVING',['bio-epithelial-tissue','bio-stem-anatomy','bio-annual-rings']],
  [4,'Describing Motion Around Us',P,'MOTION, FORCE AND ENERGY',['vt-area']],
  [5,'Exploring Mixtures and their Separation',C,'CHEMICAL SUBSTANCES',['chem-chromatography']],
- [6,'How Forces Affect Motion',P,'MOTION, FORCE AND ENERGY',['connected-blocks','gun-recoil','elevator-weight']],
+ [6,'How Forces Affect Motion',P,'MOTION, FORCE AND ENERGY',['gun-recoil','elevator-weight']],
  [7,'Work, Energy, and Simple Machines',P,'MOTION, FORCE AND ENERGY',['energy','well-pulley','incline-pulley']],
  [8,'Journey Inside the Atom',C,'CHEMICAL SUBSTANCES',['rutherford','bohr','chem-electron-configuration','chem-isoelectronic']],
  [9,'Atomic Foundations of Matter',C,'CHEMICAL SUBSTANCES',['chem-mole-concept','chem-empirical-formula']],

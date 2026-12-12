@@ -479,5 +479,47 @@ add({...E4,id:'c9-average-instant',title:'Average vs instantaneous velocity',
   if(aiWin(p))cheer(c,t,'Almost equal!')},
  assumption:'Straight road, constant acceleration, the car starts at the origin at t = 0. The picture repeats; the stopwatch lap is 10 s.'});
 
+/* ======================= Chapter 6: two toy trolleys joined by a string, pulled by a child with a spring balance ======================= */
+// a toy trolley standing on y=yb: coloured body with its label, two spinning wheels, hooks, and `slabs` steel slabs (1 kg each) stacked on top; returns the y of the top of the stack
+const trolley=(c,x,w,yb,col,label,slabs,ang)=>{c.save();c.fillStyle='#0003';c.beginPath();c.ellipse(x+w/2,yb+2,w/2+6,5,0,0,TAU);c.fill();
+  for(let i=0;i<slabs;i++){const y=yb-27-(i+1)*10;c.shadowColor='#0004';c.shadowBlur=4;c.shadowOffsetY=2;c.fillStyle='#8d9aa6';c.beginPath();c.roundRect(x+w*.14,y,w*.72,9,3);c.fill();c.shadowColor='transparent';c.fillStyle='#ffffff77';c.fillRect(x+w*.14+4,y+1.5,w*.72-8,2)}
+  c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;const g=c.createLinearGradient(0,yb-27,0,yb-9);g.addColorStop(0,mix(col,'#ffffff',.3));g.addColorStop(1,col);c.fillStyle=g;c.beginPath();c.roundRect(x,yb-27,w,18,6);c.fill();c.restore();
+  for(const wx of[x+w*.22,x+w*.78]){dot(c,wx,yb-9,9,'#2b2f36');dot(c,wx,yb-9,4.5,'#cfd6de');c.strokeStyle='#2b2f36';c.lineWidth=1.6;c.beginPath();for(let s=0;s<2;s++){c.moveTo(wx+4.5*Math.cos(ang+s*PI/2),yb-9+4.5*Math.sin(ang+s*PI/2));c.lineTo(wx-4.5*Math.cos(ang+s*PI/2),yb-9-4.5*Math.sin(ang+s*PI/2))}c.stroke()}
+  dot(c,x-3,yb-18,3.5,'#495057');dot(c,x+w+3,yb-18,3.5,'#495057');PT(c,label,x+w/2,yb-17.5,'#fff',13,'center','800');return yb-27-slabs*10};
+add({...E6,id:'c9-connected-blocks',title:'Two connected blocks',
+ description:'Pull a pair of blocks joined by a string and find the shared acceleration.',
+ formula:'a = F/(m₁+m₂); T = m₂a',
+ observe:'The string tension only has to accelerate the block behind it.',
+ tryText:'Swap which block the force is applied to.',
+ controls:[R('m1','Front block',1,8,1,3,'kg'),R('m2','Rear block',1,8,1,2,'kg'),R('force','Applied force',5,60,1,20,'N')],
+ handles:[{key:'force',axis:'x',dir:1,per:3.2},{key:'m1',axis:'y',dir:-1,per:12},{key:'m2',axis:'y',dir:-1,per:12}],
+ kidGoal:{ask:'Make the trolleys speed up at exactly 5 m/s²! Change the pull or the loads.',win:'Yes! a = F ÷ (m₁ + m₂): the same pull on more mass gives less acceleration.',test:p=>Math.abs(p.force/(p.m1+p.m2)-5)<.05},
+ metrics:p=>{const a=p.force/(p.m1+p.m2);return[N('Acceleration',a,'m/s²',2),N('String tension',p.m2*a,'N',2)]},
+ draw:(c,p,t)=>{const {m1,m2,force:F}=p,a=F/(m1+m2),Tn=m2*a,K=20,gy=348,tau=Math.max(0,cycle(t,clamp(600/(a*K),1.2,4)+.5)-.5),dist=.5*a*tau*tau*K,vpx=a*tau*K,ang=dist/9;
+  // classroom wall with a window, and a wooden floor whose joints slide past when the trolleys move
+  const wg=c.createLinearGradient(0,12,0,gy);wg.addColorStop(0,'#cfe6f3');wg.addColorStop(1,'#f4f1e6');c.fillStyle=wg;c.fillRect(20,12,650,gy-12);
+  c.save();c.shadowColor='#0003';c.shadowBlur=8;c.shadowOffsetY=3;const sk=c.createLinearGradient(0,118,0,214);sk.addColorStop(0,'#74b9f0');sk.addColorStop(1,'#d6ecf8');c.fillStyle=sk;c.fillRect(450,118,130,96);c.restore();
+  c.fillStyle='#ffffffe0';for(const [dx,dy,r] of[[480,176,12],[496,170,15],[514,177,11]]){c.beginPath();c.arc(dx,dy,r,0,TAU);c.fill()}
+  c.strokeStyle='#fff';c.lineWidth=7;c.strokeRect(450,118,130,96);ln(c,515,118,515,214,'#fff',5);ln(c,450,166,580,166,'#fff',5);box(c,440,212,150,9,'#e9e4d6','#cfc7b0',3);
+  const fg=c.createLinearGradient(0,gy,0,492);fg.addColorStop(0,'#cf9a5e');fg.addColorStop(1,'#9a6a38');c.fillStyle=fg;c.fillRect(20,gy,650,492-gy);ln(c,20,gy,670,gy,'#7a4f26',3);
+  for(let k=0;k<11;k++){const x=((k*70-dist)%770+770)%770-50;if(x>20&&x<670){ln(c,x,gy+5,x,gy+26,'#6b4220',2);ln(c,x+35>670?x:x+35,gy+30,x+35>670?x:x+35,gy+51,'#6b4220',2)}}
+  // layout: the front trolley always ends at x3; the rear one is 96 px behind it so the tension gauge fits in the gap
+  const S=1.25,M=(x,y)=>[20+S*(x-20),gy+S*(y-gy)];c.save();c.translate(20,gy);c.scale(S,S);c.translate(-20,-gy);
+  const x3=340,w1=64+6*m1,w2=64+6*m2,x2=x3-w1,x1=x2-96,x0=x1-w2,hy=gy-18;
+  if(vpx>60)for(let i=0;i<4;i++){c.globalAlpha=clamp(vpx/500,0,.6);ln(c,x0-18-i*22-(t*400%22),gy-30+i*7,x0-48-i*22-(t*400%22),gy-30+i*7,'#fff',3);c.globalAlpha=1}
+  const top2=trolley(c,x0,w2,gy,'#f76707',m2+' kg',m2,ang),top1=trolley(c,x2,w1,gy,'#1c7ed6',m1+' kg',m1,ang);
+  // string, tension gauge in the middle, and the spring balance the child pulls on
+  ln(c,x1+3,hy,x1+28,hy,'#8a5a2b',3.5);ln(c,x2-28,hy,x2-3,hy,'#8a5a2b',3.5);
+  c.save();c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;box(c,x1+28,hy-8,40,16,'#f1f3f5','#868e96',5);c.restore();c.strokeStyle='#868e96';c.lineWidth=1.6;c.beginPath();for(let i=0;i<8;i++)c.lineTo(x1+32+i*4.5,hy+(i%2?-4:4));c.stroke();c.fillStyle='#e03131';c.fillRect(x1+31+Tn/60*30,hy-8,4,16);
+  ln(c,x3+3,hy,x3+10,hy,'#8a5a2b',3.5);c.save();c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;box(c,x3+10,hy-8,60,16,'#f1f3f5','#868e96',5);c.restore();
+  const bp=x3+16+F/60*40;c.strokeStyle='#868e96';c.lineWidth=1.6;c.beginPath();for(let i=0;i<=10;i++)c.lineTo(x3+14+i*(bp-x3-14)/10,hy+(i%2?-4:4));c.stroke();c.fillStyle='#e03131';c.fillRect(bp,hy-8,4,16);ln(c,x3+70,hy,x3+76,hy,'#495057',3);dot(c,x3+82,hy,8,null,'#495057',3);
+  // the child leans back and walks backwards while pulling; more force, more sweat
+  const kx=x3+82+52;person(c,kx,gy,-1,{k:1,shirt:'#e64980',pants:'#364a7a',lean:Math.min(24,F*.4),step:Math.sin(dist/16)*clamp(vpx/150,0,1)*.9,hands:[[x3+82,hy]],mood:F>=45?0:1,sweat:F>=45,t});c.restore();
+  window.PhysicaHandle(c,'force',...M(x3+82,hy),20);window.PhysicaHandle(c,'m1',...M(x2+w1/2,top1-8),24);window.PhysicaHandle(c,'m2',...M(x0+w2/2,top2-8),24);
+  LB(c,'a = '+a.toFixed(1)+' m/s²',40,100,'left',13);LB(c,'T = '+Tn.toFixed(1)+' N',M((x1+x2)/2,0)[0],364,'center',13);
+  LB(c,'Rear '+m2+' kg',100,388,'center',13);pm(c,44,388,'m2',-1);pm(c,164,388,'m2',1);LB(c,'Front '+m1+' kg',292,388,'center',13);pm(c,226,388,'m1',-1);pm(c,358,388,'m1',1);LB(c,'Pull '+F+' N',490,388,'center',13);pm(c,420,388,'force',-5);pm(c,560,388,'force',5);
+  if(Math.abs(a-5)<.05)cheer(c,t,'5 m/s²!')},
+ assumption:'Smooth floor (no friction), light string that does not stretch; the pull acts on the front trolley. Each slab is 1 kg.'});
+
 done();
 })();
