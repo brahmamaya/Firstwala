@@ -129,5 +129,44 @@ redo('kinematics',{
   row(c,150,'velocity','Start '+v+' m/s');row(c,200,'acceleration','Push '+a.toFixed(1)+' m/s²');
   goal(c,t,won,'Goal: straight-line graph at 10 m/s or more','Straight line!  a = 0, so x = v t')},
 });
+
+/* ===================== Energy: a ball swinging in a skate bowl, with PE and KE bars ===================== */
+const EN_V=p=>Math.sqrt(2*9.8*p.height),EN_WIN=p=>EN_V(p)>=12;
+const EN_A=9/(190/26)**2; // the bowl is y = a x^2 (metres), 9 m high at its rims, 190 px = 7.3 m from the middle
+// the frictionless motion of a ball released from rest at height h on the left wall: (x, speed) every 4 ms for one full swing there and back
+function bowlTrack(h){const xs=[],vs=[],dt=.004,a=EN_A,g=9.8;let x=-Math.sqrt(h/a),u=0,turns=0,last=0;
+  for(let i=0;i<4000;i++){xs.push(x);vs.push(Math.abs(u)*Math.hypot(1,2*a*x));const k=2*a*x,acc=-(g*k+k*2*a*u*u)/(1+k*k);u+=acc*dt;x+=u*dt;
+   if(last<=0&&u>0&&i>5||last>=0&&u<0&&i>5){if(++turns>=2)break}last=u}
+  return{xs,vs,dt,T:xs.length*dt}}
+redo('energy',{
+ handles:[{key:'height',axis:'y',dir:-1,per:26}],
+ kidGoal:{ask:'Make the ball race at 12 m/s or more at the bottom! Set the start height.',win:'Fast! Height energy turns into motion: mgh = ½mv², so v = √(2gh). Mass cancels out.',test:EN_WIN},
+ draw:(c,p,t)=>{const S=26,y0=362,xc=445,h=p.height,m=p.mass,won=EN_WIN(p),tr=memo('en'+h,()=>bowlTrack(h)),k=Math.min(tr.xs.length-1,Math.floor(cycle(t,tr.T)/tr.dt)),xm=tr.xs[k],a=EN_A,
+   sx=xc+S*xm,sy=y0-S*a*xm*xm,sl=-2*a*xm,nl=Math.hypot(sl,1),r=8+m*.9,bx=sx+sl/nl*r,by=sy-1/nl*r,spd=tr.vs[k],ym=a*xm*xm,tot=m*9.8*h,pe=m*9.8*ym,ke=Math.max(0,tot-pe);
+  // the park, the concrete bowl on its steel legs and the height ruler (cached)
+  layer(c,'en','x',c=>{sky(c,378,[620,98]);let g=c.createLinearGradient(0,378,0,492);g.addColorStop(0,'#7fd36b');g.addColorStop(1,'#3f9a45');c.fillStyle=g;c.fillRect(20,378,650,114);c.fillStyle='#ffffff55';c.fillRect(20,378,650,2);
+   for(const [x,hh] of[[84,120],[654,100]]){ln(c,x,380,x,380-hh*.5,'#7a4b22',7);dot(c,x,380-hh*.5-26,26,'#2f9e44');dot(c,x-8,380-hh*.5-34,12,'#51cf66')}
+   const pts=[];for(let d=-190;d<=190;d+=5)pts.push([xc+d,y0-234*(d/190)**2]);
+   c.strokeStyle='#6c7680';c.lineWidth=6;for(const d of[-170,-130,-90,-50,50,90,130,170]){const [X,Y]=[xc+d,y0-234*(d/190)**2+14];c.beginPath();c.moveTo(X,Y);c.lineTo(X,378);c.stroke()}
+   c.save();c.shadowColor='#0005';c.shadowBlur=10;c.shadowOffsetY=4;g=c.createLinearGradient(0,126,0,380);g.addColorStop(0,'#cfd6dc');g.addColorStop(1,'#8d98a3');c.fillStyle=g;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));for(let i=pts.length-1;i>=0;i--)c.lineTo(pts[i][0],pts[i][1]+16);c.closePath();c.fill();c.restore();
+   c.strokeStyle='#ffd43b';c.lineWidth=4;c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.strokeStyle='#ffffff90';c.lineWidth=1.5;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y+2.5):c.moveTo(x,y+2.5));c.stroke();
+   for(const x of[xc-190,xc+190])dot(c,x,126,6,'#aab4be','#5d6872',2);
+   // the ruler: metre marks from the ground up to 9 m
+   c.save();c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;box(c,229,y0-9*S-10,14,9*S+12,'#ffd54a','#c99a12',4);c.restore();c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();for(let i=0;i<=9;i++){const y=y0-i*S;c.moveTo(229,y);c.lineTo(229+(i%5?7:12),y)}c.stroke()});
+  // the energy panel: PE (blue) and KE (orange) bars that always add up to the total
+  c.save();c.shadowColor='#0004';c.shadowBlur=8;c.shadowOffsetY=3;box(c,372,112,146,174,'#fbf6e6','#d8cfae',8);c.restore();
+  PT(c,'Energy',445,128,'#1f3b57',13,'center');
+  box(c,392,244-88*pe/tot,40,Math.max(2,88*pe/tot),'#4dabf7','#1864ab',3);box(c,458,244-88*ke/tot,40,Math.max(2,88*ke/tot),'#ffa94d','#c2410c',3);
+  PT(c,Math.round(pe)+' J',412,232-88*pe/tot,'#1864ab',13,'center');PT(c,Math.round(ke)+' J',478,232-88*ke/tot,'#c2410c',13,'center');
+  PT(c,'Height',412,258,'#1864ab',13,'center');PT(c,'Motion',478,258,'#c2410c',13,'center');PT(c,'Total '+Math.round(tot)+' J',445,275,'#1f3b57',13,'center');
+  // ruler fill up to the start height, dotted line to the ball's start point, then the ball
+  box(c,231,y0-S*h,10,S*h+1,'#40c057',null,3);const x0=xc-S*Math.sqrt(h/a);ln(c,246,y0-S*h,x0-6,y0-S*h,'#ffffffc0',2,[3,5]);
+  c.save();c.translate(bx,by);c.rotate(xm*S/r);spr(c,'eb'+r,-r-5,-r-5,2*r+10,2*r+12,g=>{const q=g.createRadialGradient(-r*.35,-r*.35,2,0,0,r);q.addColorStop(0,'#ffa8a8');q.addColorStop(.45,'#f03e3e');q.addColorStop(1,'#a51d14');g.shadowColor='#0005';g.shadowBlur=6;g.shadowOffsetY=3;dot(g,0,0,r,q,'#7a130d',1.5);g.shadowColor='transparent';g.strokeStyle='#ffffffc0';g.lineWidth=2;g.beginPath();g.arc(0,0,r*.62,.3,2.2);g.stroke();g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.strokeStyle='#7a130d66';g.stroke()});c.restore();
+  if(spd>.5){const d=Math.sign(tr.xs[Math.min(k+1,tr.xs.length-1)]-xm)||1,L=Math.min(64,spd*5),px=bx+sl/nl*(r+8),py=by-1/nl*(r+8);ar(c,px,py,px+d*L/nl,py+d*L*sl/nl,'#2f9e44',3,9)}
+  knob(c,236,y0-S*h,true,'height',20);
+  row(c,150,'height','Height '+h+' m');row(c,200,'mass','Mass '+m+' kg');
+  lb(c,'Speed '+spd.toFixed(1)+' m/s',34,250);
+  goal(c,t,won,'Goal: reach 12 m/s or more at the bottom','Fast!  ½mv² = mgh, v = √(2gh)')},
+});
 done();
 })();
