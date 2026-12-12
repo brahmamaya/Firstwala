@@ -82,5 +82,34 @@ redo('first-law',{
   goal(c,t,won,'Goal: heat in = work out','ΔU = 0!  heat in = work out')},
 });
 
+/* ===================== Calorimetry: hot and cold water in two beakers joined by a copper bar ===================== */
+const CA_EQ=p=>(p.hot+p.ratio*p.cold)/(1+p.ratio),CA_WIN=p=>Math.abs(CA_EQ(p)-40)<.3;
+const CA_BOT=386,CA_H=196,CA_LV=m=>CA_H*(.22+.2*m),tcol=T=>{const k=(T-5)/90;return k<.5?mix('#58b8f5','#ffcf5a',k*2):mix('#ffcf5a','#ff5a36',k*2-1)};
+redo('calorimetry',{
+ handles:[{key:'ratio',axis:'y',dir:-1,per:39.2},{key:'hot',axis:'y',dir:-1,per:3.11},{key:'cold',axis:'y',dir:-1,per:4}],
+ kidGoal:{ask:'Make both beakers settle at exactly 40 °C! Change the temperatures or the amount of cold water.',win:'40 °C! Heat lost by the hot water equals heat gained by the cold water, so Tf = (m₁T₁ + m₂T₂) / (m₁ + m₂).',test:CA_WIN},
+ draw:(c,p,t)=>{const eq=CA_EQ(p),q=Math.exp(-(t%12)/2),Th=eq+(p.hot-eq)*q,Tc=eq+(p.cold-eq)*q,tyH=T=>330-(T-50)/45*140,tyC=T=>330-(T-5)/35*140,won=CA_WIN(p),lvC=CA_LV(p.ratio),lvH=CA_LV(1);
+  layer(c,'ca',p.hot+'|'+p.cold,c=>{room(c,['#e6f4ff','#f6fbff'],388);
+   // copper bar that carries the heat from the hot to the cold beaker
+   let g=c.createLinearGradient(0,340,0,352);g.addColorStop(0,'#f2b27a');g.addColorStop(.5,'#c9743a');g.addColorStop(1,'#8f4b1f');box(c,378,339,124,12,g,'#7a3f18',4);
+   // the two glass beakers
+   for(const x of[285,495]){c.save();c.shadowColor='#0004';c.shadowBlur=12;c.shadowOffsetY=5;c.fillStyle='#ffffff30';c.fillRect(x,190,100,196);c.restore();
+    c.strokeStyle='#9cc3d8';c.lineWidth=5;c.lineJoin='round';c.beginPath();c.moveTo(x-6,188);c.lineTo(x,194);c.lineTo(x,380);c.quadraticCurveTo(x,386,x+8,386);c.lineTo(x+92,386);c.quadraticCurveTo(x+100,386,x+100,380);c.lineTo(x+100,194);c.lineTo(x+106,188);c.stroke()}
+   // start-temperature thermometers: the red column shows the temperature each sample starts at
+   for(const [x,ty,T] of[[245,tyH,p.hot],[630,tyC,p.cold]]){box(c,x-6,184,12,156,'#f4f8fa','#9fb4c2',6);dot(c,x,342,11,'#f4f8fa','#9fb4c2');c.fillStyle='#d62828';c.fillRect(x-3,ty(T),6,342-ty(T));dot(c,x,342,8,'#d62828');
+    box(c,x-25,358,50,22,'#fbf6e6','#d8cfae',6);PT(c,'start',x,369,'#1f3b57',13,'center')}});
+  // water in the beakers: its colour follows the temperature, its height follows the amount (cold amount = ratio x hot amount)
+  for(const [x,T,lv] of[[285,Th,lvH],[495,Tc,lvC]]){const L=Math.round(lv),Tq=Math.round(T);spr(c,'cw'+L+'|'+Tq,x+2,CA_BOT-L,96,L,g=>{g.fillStyle=tcol(Tq)+'e0';g.beginPath();g.moveTo(x+2,CA_BOT-L);g.lineTo(x+98,CA_BOT-L);g.lineTo(x+98,CA_BOT-6);g.quadraticCurveTo(x+98,CA_BOT-1,x+90,CA_BOT-1);g.lineTo(x+10,CA_BOT-1);g.quadraticCurveTo(x+2,CA_BOT-1,x+2,CA_BOT-6);g.closePath();g.fill();
+   g.fillStyle='#ffffffaa';g.fillRect(x+2,CA_BOT-L-1,96,2.5);g.fillStyle='#ffffff40';g.fillRect(x+10,CA_BOT-L+8,5,L-24)})}
+  // heat dots drift along the copper bar from hot to cold, fading as the two temperatures meet
+  c.save();c.globalAlpha=.25+.75*q;for(let i=0;i<5;i++)dot(c,384+cycle(t*.7+i/5,1)*112,345,3.8,'#ffe066','#ff8a5c',1);c.restore();
+  lb(c,'Heat flows',440,316,'center');
+  lbd(c,Th.toFixed(1)+' °C',335,160,'center');lbd(c,Tc.toFixed(1)+' °C',545,160,'center');
+  knob(c,545,CA_BOT-lvC,true,'ratio',20);knob(c,245,tyH(p.hot),true,'hot',20);knob(c,630,tyC(p.cold),true,'cold',20);
+  row(c,150,'hot','Hot '+p.hot+' °C');row(c,200,'cold','Cold '+p.cold+' °C');row(c,250,'ratio','Cold mass ×'+p.ratio.toFixed(1));
+  lb(c,'Settles at '+eq.toFixed(1)+' °C',34,300);
+  goal(c,t,won,'Goal: both settle at 40 °C','40 °C!  heat lost = heat gained')},
+});
+
 done();
 })();
