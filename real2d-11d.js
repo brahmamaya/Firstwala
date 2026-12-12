@@ -144,5 +144,46 @@ redo('newton-cooling',{
   goal(c,t,won,'Goal: time constant 10 s (k = 0.10)','10 s!  gap shrinks to 37% every 1/k')},
 });
 
+/* ===================== Carnot engine: a piston engine between a hot and a cold reservoir, with its P-V loop ===================== */
+const CN_F=p=>(p.hot/p.cold)**1.5,CN_ETA=p=>1-p.cold/p.hot,CN_WIN=p=>Math.abs(CN_ETA(p)-.6)<.005;
+const CN_NAMES=['Heat absorbed at Th','Adiabatic expansion','Heat rejected at Tc','Adiabatic compression'],CN_COL=['#f08c00','#2f9e44','#1c7ed6','#2f9e44'];
+// pressure (same four formulas as the sim: two isotherms and two adiabats) at volume v on step k
+const CN_P=(p,k,v)=>{const f=CN_F(p),a=.1*8.314;return k===0?a*p.hot/v:k===1?(a*p.hot/p.ratio)*(p.ratio/v)**(5/3):k===2?a*p.cold/v:(a*p.cold/f)*(f/v)**(5/3)};
+redo('carnot',{
+ handles:[{key:'hot',axis:'y',dir:-1,per:.3},{key:'cold',axis:'y',dir:-1,per:.4}],
+ kidGoal:{ask:'Make the engine 60% efficient! Change the temperature of the hot or the cold reservoir.',win:'60%! Efficiency η = 1 − Tc/Th = 1 − 300/750. A hotter source or a colder sink makes a better engine.',test:CN_WIN},
+ draw:(c,p,t)=>{const f=CN_F(p),V=[1,p.ratio,p.ratio*f,f],maxV=V[2],maxP=.1*8.314*p.hot,gx=v=>498+148*v/maxV,gy=P=>330-170*P/maxP,hH=60+(p.hot-450)*.3,hC=50+(p.cold-250)*.4,won=CN_WIN(p);
+  layer(c,'cn',p.hot+'|'+p.cold+'|'+p.ratio,c=>{room(c,['#e8f2ff','#f7fbff'],388);
+   // hot (red) and cold (blue) reservoirs: the taller, the hotter; insulating pedestal under the cylinder
+   for(const [x,h,a,b,lab] of[[218,hH,'#ff8787','#c92a2a','HOT'],[418,hC,'#74c0fc','#1864ab','COLD']]){c.save();c.shadowColor='#0004';c.shadowBlur=8;c.shadowOffsetY=3;let g=c.createLinearGradient(x,0,x+44,0);g.addColorStop(0,a);g.addColorStop(1,b);box(c,x,388-h,44,h,g,null,6);c.restore();c.fillStyle='#ffffff40';c.fillRect(x+6,388-h+8,5,h-16);PT(c,lab,x+22,376,'#fff',13,'center')}
+   box(c,318,354,44,34,'#adb5bd','#6c757d',4);
+   // glass cylinder on a steel base
+   c.save();c.shadowColor='#0004';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle='#ffffff40';c.fillRect(308,160,64,180);c.restore();
+   c.strokeStyle='#9cc3d8';c.lineWidth=8;c.lineJoin='round';c.beginPath();c.moveTo(304,160);c.lineTo(304,344);c.lineTo(376,344);c.lineTo(376,160);c.stroke();box(c,294,340,92,14,steel(c,340,354),'#4b5560',4);
+   // the P-V graph paper, the loop and its four steps
+   c.save();c.shadowColor='#0003';c.shadowBlur=8;c.shadowOffsetY=3;box(c,474,112,188,266,'#fffdf5','#d8cfae',12);c.restore();
+   arrow(c,498,330,652,330,'#4a4a4a',2,8);arrow(c,498,330,498,142,'#4a4a4a',2,8);PT(c,'P',482,148,'#4a4a4a',13,'center');PT(c,'V',646,346,'#4a4a4a',13,'center');
+   const seg=[];for(let k=0;k<4;k++){const a=V[k],b=V[(k+1)%4],s=[];for(let i=0;i<=60;i++){const v=a+(b-a)*i/60;s.push([gx(v),gy(CN_P(p,k,v))])}seg.push(s)}
+   c.beginPath();seg.flat().forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle='#42d9ca33';c.fill();
+   c.lineWidth=4;c.lineJoin='round';seg.forEach((s,k)=>{c.beginPath();s.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.strokeStyle=CN_COL[k];c.stroke()});
+   PT(c,'Area = net work',568,366,'#1f3b57',13,'center')});
+  // one step lasts 3 s: k = step, fr = how far through it
+  const ph=(t%12+12)%12/3,k=Math.min(3,Math.floor(ph)),fr=ph-k,a=V[k],b=V[(k+1)%4],v=a+(b-a)*fr,Tn=k===0?p.hot:k===2?p.cold:k===1?p.hot+(p.cold-p.hot)*fr:p.cold+(p.hot-p.cold)*fr,h=Math.max(14,180*v/maxV),pY=340-h;
+  // gas, piston and rod
+  c.fillStyle=mix('#a5d8ff','#ffa94d',(Tn-p.cold)/(p.hot-p.cold))+'b0';c.fillRect(308,pY+12,64,340-pY-12);
+  for(let i=0;i<14;i++)dot(c,312+tri(rnd(i)*2+t*(.4+rnd(i+20))*.9)*56,pY+16+tri(rnd(i+40)*2+t*(.4+rnd(i+60))*.9)*Math.max(2,h-24),2.8,mix('#1c7ed6','#e8590c',(Tn-p.cold)/(p.hot-p.cold)));
+  c.save();c.translate(0,pY);spr(c,'cnp',302,-2,76,18,g=>{box(g,308,0,64,12,steel(g,0,12),'#3c444b',3);g.strokeStyle='#3c444b';g.lineWidth=1.3;g.beginPath();g.moveTo(308,4);g.lineTo(372,4);g.moveTo(308,8);g.lineTo(372,8);g.stroke()});c.restore();
+  c.fillStyle=steel(c,pY-34,pY);c.fillRect(336,pY-34,8,36);box(c,322,pY-40,36,8,'#6c757d','#3c444b',3);
+  // heat arrows: red from the hot reservoir in step 1, blue into the cold reservoir in step 3 (they pulse)
+  const pu=1+.3*Math.sin(t*8);if(k===0)arrow(c,264,347,298,347,'#e03131',5*pu,12);if(k===2)arrow(c,382,347,416,347,'#1c7ed6',5*pu,12);
+  // the dot that walks round the P-V loop
+  const mx=gx(v),my=gy(CN_P(p,k,v));dot(c,mx,my,11,CN_COL[k]+'44');dot(c,mx,my,7,'#fff',CN_COL[k],2.5);
+  PT(c,CN_NAMES[k],484,128,CN_COL[k],13);
+  knob(c,240,388-hH-6,true,'hot',20);knob(c,440,388-hC-6,true,'cold',20);
+  row(c,150,'hot','Hot '+p.hot+' K');row(c,200,'cold','Cold '+p.cold+' K');row(c,250,'ratio','Expansion '+p.ratio.toFixed(1)+'×');
+  lb(c,'Efficiency '+(CN_ETA(p)*100).toFixed(1)+' %',34,300);
+  goal(c,t,won,'Goal: efficiency 60 %','60 %!  η = 1 − Tc/Th')},
+});
+
 done();
 })();
