@@ -201,7 +201,7 @@ add({...E4,id:'c9-kinematics',title:'Motion in one dimension',
   for(let k=0;k<=q;k++)dot(c,X(pos(k)),363,3.2,'#ffd43b','#fff',1);
   // the toy car: wheels turn as far as it rolls
   const px=X(x);toyCar(c,px,349,x*1.75/9);
-  const vl=6+v*1.1;arrow(c,px,306,px+vl,306,'#2f9e44',4,11);LB(c,'v = '+v.toFixed(1)+' m/s',clamp(px,90,600),291,'center');
+  const vl=6+v*1.1;arrow(c,px,306,px+vl,306,'#2f9e44',4,11);LB(c,'v = '+v.toFixed(1)+' m/s',clamp(px,90,600),293,'center');
   // start speed: a green arrow above the start line; drag its tip
   arrow(c,70,214,70+v0*8,214,'#2f9e44',5,13);dot(c,70+v0*8,214,8,'#fff','#2f9e44',3);window.PhysicaHandle(c,'velocity',70+v0*8,214,22);LB(c,'Start '+v0+' m/s',70+v0*8+40,214,'left');
   // the position-time graph on a paper card
