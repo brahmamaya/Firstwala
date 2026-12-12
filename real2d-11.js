@@ -195,5 +195,32 @@ redo('spring-shm',{
   goal(c,t,won,'Goal: one swing in exactly 1 s','1 s swing!  T = 2π√(m/k)')},
 });
 
+/* ===================== Elastic collision: a blue and an orange trolley on a rail with a start flag ===================== */
+const CO_WIN=p=>p.m1===p.m2;
+redo('collision',{
+ assumption:window.SimulationLessons.collision?.assumption,
+ handles:[{key:'u',axis:'x',dir:-1,per:28}],
+ kidGoal:{ask:'Make the blue trolley stop dead after the hit! Give both trolleys the same mass.',win:'Equal masses swap their velocities in an elastic collision: the blue trolley stops and the orange one moves off with its speed. Momentum and kinetic energy are both conserved.',test:CO_WIN},
+ draw:(c,p,t)=>{const s=14,xK=370,yT=326,u=p.u,W1=56+p.m1*9,W2=56+p.m2*9,v1=(p.m1-p.m2)/(p.m1+p.m2)*u,v2=2*p.m1/(p.m1+p.m2)*u,q=cycle(t,7),won=CO_WIN(p);
+  // the motion stops when the first trolley reaches an end stop
+  let tau=Math.max(0,q-2);const tB=v2>0?(650-W2-xK)/(v2*s):9,tA=v1<0?(xK-W1-46)/(-v1*s):9;tau=Math.min(tau,tA,tB);
+  const xA=q<2?xK-W1/2-(2-q)*u*s:xK-W1/2+v1*s*tau,xB=xK+W2/2+v2*s*tau,xf=xK-2*u*s;
+  layer(c,'co','x',c=>{room(c,['#dbe4ff','#f1f4ff'],yT);rod(c,30,314,634,12,false);
+   for(const X of[34,652]){box(c,X,278,12,36,'#ff6b6b','#a61e1e',4);c.fillStyle='#ffffff88';c.fillRect(X+3,284,3,24)}});
+  const tr=(x,W,m,c1,c2,k)=>{const h=30+m*4;c.save();c.translate(x,0);spr(c,'cotr|'+m+k,-W/2-8,250,W+16,70,g=>{g.shadowColor='#0005';g.shadowBlur=7;g.shadowOffsetY=3;const q=g.createLinearGradient(0,308-h,0,308);q.addColorStop(0,c1);q.addColorStop(1,c2);box(g,-W/2,308-h,W,h-4,q,mix(c2,'#000000',.4),6);g.shadowColor='transparent';
+    g.fillStyle='#ffffff77';g.fillRect(-W/2+6,308-h+4,W-12,3);for(const wx of[-W/2+14,W/2-14]){dot(g,wx,308,6,'#343a40','#1a1d20',1.5);dot(g,wx,308,2,'#ced4da')}
+    PT(g,m+' kg',0,308-h/2-2,'#fff',14,'center','800')});c.restore()};
+  // start flag (behind the trolleys): drag its knob left to launch the blue trolley faster
+  ln(c,xf,314,xf,284,'#495057',3);c.fillStyle='#40c057';c.beginPath();c.moveTo(xf,284);c.lineTo(xf-20,291);c.lineTo(xf,298);c.fill();
+  tr(xA,W1,p.m1,'#74c0fc','#1c7ed6','a');tr(xB,W2,p.m2,'#ffc078','#e8590c','b');
+  // velocity arrows above the trolleys (longer arrow = faster, pointing the way it moves)
+  const va=q<2?u:v1,vb=q<2?0:v2;if(Math.abs(va)>.05)arrow(c,xA,240,xA+va*9,240,'#1864ab',5,12);if(Math.abs(vb)>.05)arrow(c,xB,222,xB+vb*9,222,'#d9480f',5,12);
+  if(q>=2&&q<2.25){c.save();c.strokeStyle='#ffd43b';c.lineWidth=4;c.lineCap='round';c.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10,r0=14+(q-2)*40,r1=r0+14;c.moveTo(xK+r0*Math.cos(a),288+r0*Math.sin(a));c.lineTo(xK+r1*Math.cos(a),288+r1*Math.sin(a))}c.stroke();c.restore()}
+  knob(c,xf,358,false,'u',20);PT(c,'Start',xf,388,'#364fc7',13,'center');
+  row(c,130,'Blue '+p.m1.toFixed(1)+' kg','m1');row(c,174,'Orange '+p.m2.toFixed(1)+' kg','m2');row(c,218,'Speed '+u+' m/s','u');
+  lb(c,q<2?'Before the hit':'After the hit',655,96,'right');
+  goal(c,t,won,'Goal: blue trolley stops after the hit','It stops!  m₁ = m₂')},
+});
+
 done();
 })();
