@@ -168,5 +168,41 @@ redo('energy',{
   lb(c,'Speed '+spd.toFixed(1)+' m/s',34,250);
   goal(c,t,won,'Goal: reach 12 m/s or more at the bottom','Fast!  ½mv² = mgh, v = √(2gh)')},
 });
+
+/* ===================== Rotation: a merry-go-round seen from above, pushed at one point ===================== */
+const RO_AL=p=>p.force*p.radius/p.inertia,RO_WIN=p=>RO_AL(p)>=5;
+// the playground wheel (cached per number of sandbags, drawn at the origin, rotated when blitted): 8 colour sectors, wooden rim, steel rails
+function wheelSprite(c,n,ang){c.save();c.rotate(ang);spr(c,'mgr'+n,-122,-122,244,244,g=>{const cols=['#ff6b6b','#ffd43b','#51cf66','#4dabf7'];
+   dot(g,0,0,118,'#9c6b30');dot(g,0,0,112,'#c98a4b');
+   for(let k=0;k<8;k++){g.fillStyle=cols[k%4];g.beginPath();g.moveTo(0,0);g.arc(0,0,106,k*PI/4,(k+1)*PI/4);g.closePath();g.fill()}
+   g.strokeStyle='#ffffff80';g.lineWidth=2;g.beginPath();g.arc(0,0,106,0,TAU);g.stroke();
+   g.lineCap='round';for(const [w,col] of[[7,'#5d6872'],[4,'#dfe5ea']]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(let k=0;k<4;k++){g.moveTo(0,0);g.lineTo(104*Math.cos(k*PI/2+PI/4),104*Math.sin(k*PI/2+PI/4))}g.stroke();g.beginPath();g.arc(0,0,44,0,TAU);g.stroke()}
+   dot(g,0,0,14,'#aab4be','#5d6872',2.5);dot(g,-3,-3,5,'#ffffffa0');
+   for(let i=0;i<n;i++){const a=i*TAU/n+.4;g.save();g.translate(78*Math.cos(a),78*Math.sin(a));g.rotate(a);g.shadowColor='#0005';g.shadowBlur=4;g.shadowOffsetY=2;box(g,-12,-9,24,18,'#a47148','#5e3b1c',6);g.shadowColor='transparent';g.fillStyle='#e0b37a';g.fillRect(-2,-9,4,18);g.restore()}});c.restore()}
+redo('rotation',{
+ handles:[{key:'force',axis:'x',dir:1,per:130/18},{key:'radius',axis:'x',dir:1,per:130/1.2}],
+ kidGoal:{ask:'Spin it up fast! Make the merry-go-round speed up by 5 rad/s² or more.',win:'Fast spin-up! α = torque / I = F r / I: push harder, push farther from the middle, or take the sandbags off.',test:RO_WIN},
+ draw:(c,p,t)=>{const F=p.force,r=p.radius,I=p.inertia,al=RO_AL(p),cx=360,cy=234,won=RO_WIN(p),Tl=clamp(18/al,.8,5),tt=cycle(t,Tl+1.2),pushing=tt<Tl,ph=Math.min(tt,Tl),
+   ang=.5*al*ph*ph+(pushing?0:al*Tl*(tt-Tl)),rp=r*72,ha=ang+1.5;
+  // grass with mowing stripes, a round sandpit with a wooden border, trees (cached)
+  layer(c,'ro','x',c=>{let g=c.createRadialGradient(cx,cy,60,cx,cy,420);g.addColorStop(0,'#9be37f');g.addColorStop(1,'#4eb35a');c.fillStyle=g;c.fillRect(20,12,650,480);
+   c.fillStyle='#ffffff14';for(let x=20;x<670;x+=60)c.fillRect(x,12,30,480);
+   c.save();c.shadowColor='#0004';c.shadowBlur=14;c.shadowOffsetY=5;dot(c,cx,cy,136,'#f1dba2','#b07a3f',9);c.restore();dot(c,cx,cy,128,'#f4e3b0');c.strokeStyle='#e3cc8a';c.lineWidth=1.5;for(let i=0;i<40;i++){const a=i*2.4,d=122-(i%7)*6;c.beginPath();c.arc(cx+d*Math.cos(a),cy+d*Math.sin(a)*.95,1.4,0,TAU);c.stroke()}
+   for(const [x,y,s] of[[648,352,1],[600,120,.7]]){c.save();c.shadowColor='#0004';c.shadowBlur=8;c.shadowOffsetY=4;dot(c,x,y,28*s,'#2f9e44');c.restore();dot(c,x-6*s,y-6*s,16*s,'#51cf66');dot(c,x-10*s,y-10*s,6*s,'#8ce99a')}
+   for(const [x,y] of[[260,392],[470,100],[62,330],[110,384]]){for(const [dx,col] of[[0,'#ff8787'],[8,'#ffd43b'],[-8,'#fff']])dot(c,x+dx,y+(dx?3:0),3.6,col)}});
+  // the wheel, with the sandbags (more weight = more inertia) and a faint ring of its soft shadow
+  c.save();c.translate(cx,cy);c.fillStyle='#0003';c.beginPath();c.ellipse(5,7,114,114,0,0,TAU);c.fill();wheelSprite(c,Math.round(I),ang);c.restore();
+  // the push: a hand at lever arm r (red line from the middle) with a force arrow along the rim direction; it lets go when the push ends
+  const hx=cx+rp*Math.cos(ha),hy=cy+rp*Math.sin(ha);
+  ln(c,cx,cy,hx,hy,'#e03131',3,[7,5]);
+  if(pushing){ar(c,hx,hy,hx-Math.sin(ha)*(10+F*3.6),hy+Math.cos(ha)*(10+F*3.6),'#1c7ed6',5,13)}
+  c.save();c.translate(hx,hy);spr(c,'hand',-14,-14,28,30,g=>{g.shadowColor='#0005';g.shadowBlur=4;g.shadowOffsetY=2;dot(g,0,0,10,'#ffcfa3','#c2793a',2);g.shadowColor='transparent';g.fillStyle='#ffb27a';for(const dx of[-5,-1.7,1.7,5])g.fillRect(dx-1,-9,2,5)});c.restore();
+  // two stationary bars on the right to drag: the push (force) and the lever arm (distance from the middle)
+  hbar(c,505,165,130,'#4dabf7',(F-2)/18);knob(c,505+(F-2)*130/18,165,false,'force',20);PT(c,'Push (force)',505,194,'#0b3d6b',13);
+  hbar(c,505,240,130,'#ff6b6b',(r-.3)/1.2);knob(c,505+(r-.3)*130/1.2,240,false,'radius',20);PT(c,'Lever arm (r)',505,269,'#0b3d6b',13);
+  row(c,150,'force','Push '+F+' N');row(c,200,'radius','Arm '+r.toFixed(1)+' m');row(c,250,'inertia','Load '+I.toFixed(1));
+  lb(c,'Torque = '+(F*r).toFixed(1)+' N·m',224,372,'center');lb(c,'Spin-up '+al.toFixed(2)+' rad/s²',470,372,'center');
+  goal(c,t,won,'Goal: speed up by 5 rad/s² or more','Fast spin-up!  α = F r / I')},
+});
 done();
 })();
