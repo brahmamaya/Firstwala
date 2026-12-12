@@ -1,0 +1,86 @@
+/* Class 11 simulations (part 4) whose flat 2D picture is redone in the realistic, hands-on style of docs/REALISTIC-SIMS.md
+   (recipe: 'Class 11/12 2D redesign recipe'): first-law, calorimetry, newton-cooling, carnot, venturimeter.
+   Same mechanism as real2d-11b.js: only the default 2D drawing changes (plus drag handles and a goal card); controls, metrics,
+   lesson text, graphs' numbers and the Ultra-Realistic 3D scene stay exactly as the library built them. */
+(() => {
+'use strict';
+const {clamp,cycle,pack,PI,TAU}=window.PhysicaLab;
+const {ln,arrow,dot,box,mix,PT,grip,cheer}=window.PhysicaGradeKit;
+// the sandbox that indexes the packs (tools/subject-manifest.js) has no library yet: nothing to redo there
+const lib=window.PhysicaSims;
+if(!lib)return;
+const {add,done}=pack();
+// Replaces the 2D drawing of an existing sim; title, text, controls and metrics are copied from the live sim, never retyped;
+// the lesson that pack() would overwrite is put back exactly as it was (or removed if there was none).
+function redo(id,spec){const o=lib.find(s=>s.id===id);if(!o)return;const old=window.SimulationLessons[id];
+  add({base:o.base,id,title:o.title,description:o.description,formula:o.formula,observe:o.observe,tryText:o.try,controls:o.controls,metrics:o.metrics,flat:true,assumption:old?.assumption,...spec});
+  if(old)window.SimulationLessons[id]=old;else delete window.SimulationLessons[id]}
+// Speed: slider-only things go into ONE cached 2x offscreen layer per sim, small moving objects are cached sprites (see real2d-11.js).
+const SP=new Map(),LY={},mc=document.createElement('canvas').getContext('2d');
+function spr(c,key,rx,ry,w,h,fn){let s=SP.get(key);if(!s){if(SP.size>200)SP.clear();s=document.createElement('canvas');s.width=w*2;s.height=h*2;const g=s.getContext('2d');g.scale(2,2);g.translate(-rx,-ry);fn(g);SP.set(key,s)}c.drawImage(s,rx,ry,w,h)}
+function layer(c,id,key,fn){let l=LY[id];if(!l||l.key!==key){const cv=l?.cv||document.createElement('canvas');cv.width=1300;cv.height=960;const g=cv.getContext('2d');g.scale(2,2);g.translate(-20,-12);fn(g);l=LY[id]={key,cv}}c.drawImage(l.cv,20,12,650,480)}
+// cream label card, 13 px (cached by its text)
+const lb=(c,s,x,y,al='left')=>{mc.font='700 13px system-ui,sans-serif';const w=mc.measureText(String(s)).width+14,x0=al==='center'?x-w/2:al==='right'?x-w:x;
+  c.save();c.translate(x0,y);spr(c,'lb|'+s,-8,-19,w+16,38,g=>window.PhysicaGradeKit.LB(g,s,0,0,'left',13));c.restore()};
+// the same card for text that changes every frame (a live temperature): drawn directly, without the cached shadow sprite
+const lbd=(c,s,x,y,al='left')=>{mc.font='700 13px system-ui,sans-serif';const w=mc.measureText(s).width+14,x0=al==='center'?x-w/2:x;box(c,x0,y-11,w,22,'#fbf6e6','#d8cfae',6);PT(c,s,x0+7,y+.5,'#1f3b57',13)};
+// yellow round -/+ tap button that is also a handle; a yellow grip knob that is also a drag handle
+const pmb=(c,x,y,key,d)=>{c.save();c.translate(x,y);spr(c,'pm'+d,-20,-20,40,40,g=>{g.fillStyle='#ffd43b';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(0,0,15,0,TAU);g.fill();g.stroke();g.fillStyle='#3a2200';g.fillRect(-7,-1.5,14,3);if(d>0)g.fillRect(-1.5,-7,3,14)});c.restore();window.PhysicaHandle(c,key,x,y,15,d)};
+const knob=(c,x,y,vert,key,r)=>{c.save();c.translate(x,y);spr(c,'gr'+vert,-16,-16,32,32,g=>grip(g,0,0,vert));c.restore();window.PhysicaHandle(c,key,x,y,r)};
+// one row of the left control column: - button, value card, + button (all three at the same height)
+const row=(c,y,key,txt)=>{pmb(c,48,y,key,-1);lb(c,txt,120,y,'center');pmb(c,192,y,key,1)};
+// the room: pastel wall, skirting board and a wooden table / floor from height yT
+function room(c,wall,yT){c.save();let g=c.createLinearGradient(0,12,0,yT);g.addColorStop(0,wall[0]);g.addColorStop(1,wall[1]);c.fillStyle=g;c.fillRect(20,12,650,yT-12);
+  c.fillStyle=mix(wall[1],'#000000',.1);c.fillRect(20,yT-10,650,10);
+  g=c.createLinearGradient(0,yT,0,492);g.addColorStop(0,'#d9a066');g.addColorStop(1,'#8f5d2e');c.fillStyle=g;c.fillRect(20,yT,650,492-yT);
+  c.fillStyle='#ffffff66';c.fillRect(20,yT,650,3);c.strokeStyle='#00000024';c.lineWidth=1.5;c.beginPath();for(let y=yT+16;y<492;y+=20){c.moveTo(20,y);c.bezierCurveTo(200,y+3,420,y-3,670,y+1)}c.stroke();c.restore()}
+// steel-grey vertical gradient for metal parts
+const steel=(c,y0,y1)=>{const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#d5dbe0');g.addColorStop(1,'#7d8891');return g};
+// triangle wave 0..1 with period 2 in u: a dot bouncing between two walls
+const tri=u=>Math.abs(((u%2)+2)%2-1);
+// pseudo-random number 0..1 from an index (the same dots every frame)
+const rnd=i=>{const x=Math.sin(i*12.9898+4.1)*43758.5453;return x-Math.floor(x)};
+// a phase that advances at a speed which can change with the sliders, so the motion never jumps when a slider moves
+const PH={};
+function adv(id,t,sp){const s=PH[id]||(PH[id]={t,v:0});const dt=clamp(t-s.t,0,.1);s.t=t;s.v+=dt*sp;return s.v}
+const goal=(c,t,won,ask,msg)=>won?cheer(c,t,msg):lb(c,ask,34,92);
+
+/* ===================== First law: a gas in a cylinder with a piston, a burner (or ice) below and an energy bar chart ===================== */
+const FL_WIN=p=>p.heat>0&&p.heat===p.work;
+// flame whose size follows s (0..1), flickering with time; (x,y) = burner top
+function flame(c,x,y,s,t){for(const [w,h,col] of[[26,1,'#ff6a00'],[18,.72,'#ffb300'],[10,.45,'#fff3a0']]){const hh=(10+34*s)*h*(1+.08*Math.sin(t*11+w)),ww=w*(.5+.5*s)/2;c.fillStyle=col;c.beginPath();c.moveTo(x-ww,y);c.quadraticCurveTo(x-ww,y-hh*.5,x+Math.sin(t*9+w)*3,y-hh);c.quadraticCurveTo(x+ww,y-hh*.5,x+ww,y);c.closePath();c.fill()}}
+redo('first-law',{
+ handles:[{key:'work',axis:'y',dir:-1,per:.25},{key:'heat',axis:'x',dir:1,per:.5}],
+ kidGoal:{ask:'Make the heat put in equal to the work done by the gas. Then the gas keeps its energy!',win:'ΔU = 0! All the heat became work, so the energy of the gas does not change: ΔU = Q − W.',test:FL_WIN},
+ draw:(c,p,t)=>{const du=p.heat-p.work,won=FL_WIN(p),pY=235-p.work*.25,gTop=pY+12,gBot=298,k=clamp(.5+du/600,0,1),ph=adv('fl',t,1.1*clamp(1+du/250,.3,2.2));
+  layer(c,'fl','x',c=>{room(c,['#fff1e0','#fff9ef'],388);
+   // glass cylinder on a steel plate, a gas burner under it with a hose to the wall panel
+   c.save();c.shadowColor='#0004';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle='#ffffff40';c.fillRect(300,150,90,150);c.restore();
+   c.strokeStyle='#9cc3d8';c.lineWidth=8;c.lineJoin='round';c.beginPath();c.moveTo(296,150);c.lineTo(296,302);c.lineTo(394,302);c.lineTo(394,150);c.stroke();
+   c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=3;box(c,286,298,118,14,steel(c,298,312),'#4b5560',4);box(c,315,352,60,36,steel(c,352,388),'#3c444b',6);c.restore();dot(c,345,372,7,'#e03131','#fff',2);
+   ln(c,375,372,402,372,'#5d6872',8);
+   c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,400,356,248,34,'#37424d',null,10);c.restore();ln(c,440,373,590,373,'#12171c',8);
+   PT(c,'Ice',408,373,'#cfe8ff',13);PT(c,'Fire',612,373,'#ffd8a8',13);
+   // the energy panel
+   c.save();c.shadowColor='#0003';c.shadowBlur=8;c.shadowOffsetY=3;box(c,455,100,207,242,'#fffdf2','#d8cfae',12);c.restore();ln(c,466,220,652,220,'#868e96',1.5);PT(c,'ΔU = Q − W',558,328,'#1f3b57',13,'center')});
+  // the gas under the piston: warmer colour and faster molecules when ΔU is positive
+  c.fillStyle=(k<.5?mix('#8fd0ff','#ffe9a8',k*2):mix('#ffe9a8','#ff9c5c',k*2-1))+'c0';c.fillRect(300,gTop,90,gBot-gTop);
+  const hot=du<0?'#1971c2':du>0?'#e8590c':'#7048e8';for(let i=0;i<22;i++){const x=306+tri(rnd(i)*2+ph*(.6+rnd(i+30)))*78,y=gTop+5+tri(rnd(i+60)*2+ph*(.6+rnd(i+90)))*Math.max(2,gBot-gTop-10);dot(c,x,y,3.2,hot)}
+  // burner flame (heat in) or ice block (heat out)
+  if(p.heat>0)flame(c,345,352,p.heat/200,t);else if(p.heat<0){const s=Math.round(20+14*-p.heat/100);spr(c,'fli'+s,300,312,90,40,g=>{for(const [dx,sz] of[[-22,s*.9],[0,s],[22,s*.85]]){const x=345+dx-sz/2;box(g,x,352-sz,sz,sz,'#d0ebffd0','#74c0fc',4);g.fillStyle='#ffffffb0';g.fillRect(x+4,352-sz+4,sz*.35,3)}})}
+  // piston with its rod; drag the yellow knob up and down (the gas does work when it pushes the piston up)
+  c.save();c.translate(0,pY);spr(c,'flp',296,-2,104,18,g=>{box(g,300,0,90,12,steel(g,0,12),'#3c444b',3);g.strokeStyle='#3c444b';g.lineWidth=1.3;g.beginPath();g.moveTo(300,4);g.lineTo(390,4);g.moveTo(300,8);g.lineTo(390,8);g.stroke()});c.restore();
+  c.fillStyle=steel(c,pY-30,pY);c.fillRect(341,pY-30,8,32);
+  knob(c,345,pY-34,true,'work',20);
+  // heat lever on the wall panel: slide it from ice (cold) to fire (heat)
+  const hx=440+(p.heat+100)*.5;ln(c,440,373,hx,373,p.heat>0?'#ff922b':p.heat<0?'#74c0fc':'#868e96',8);knob(c,hx,373,false,'heat',20);
+  // energy bars: heat in, work out, change in internal energy (same numbers as the sim)
+  [[p.heat,'#e03131','Heat Q'],[p.work,'#f59f00','Work W'],[du,'#2f9e44','ΔU']].forEach(([v,col,nm],i)=>{const x=505+i*60,h=v*.22;c.fillStyle=col;c.fillRect(x-17,h>0?220-h:220,34,Math.abs(h));
+   PT(c,nm,x,118,'#1f3b57',13,'center');PT(c,(v>0?'+':'')+v+' J',x,h>=0?220-h-14:220-h+14,'#1f3b57',13,'center')});
+  row(c,150,'heat','Heat Q '+p.heat+' J');row(c,200,'work','Work W '+p.work+' J');
+  lb(c,du>0?'Gas warms':du<0?'Gas cools':'Gas stays the same',34,250);
+  goal(c,t,won,'Goal: heat in = work out','ΔU = 0!  heat in = work out')},
+});
+
+done();
+})();
