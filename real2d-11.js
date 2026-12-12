@@ -75,5 +75,41 @@ redo('inclined-plane',{
   goal(c,t,won,'Goal: grip 0.5 or more, box must slide','It slides!  tan θ > μ')},
 });
 
+/* ===================== Atwood machine: two weights on a bench pulley with a ruler ===================== */
+const AT_WIN=p=>Math.abs(p.m1-p.m2)<1e-6;
+redo('atwood',{
+ assumption:window.SimulationLessons.atwood?.assumption,
+ handles:[{key:'m1',axis:'y',dir:1,per:14},{key:'m2',axis:'y',dir:1,per:14}],
+ kidGoal:{ask:'Balance the machine! Make both weights equal so that nothing moves.',win:'Balanced! With equal masses the net force is zero, so a = 0 and the string pulls with T = m g on each side.',test:AT_WIN},
+ draw:(c,p,t)=>{const G=9.8,a=(p.m2-p.m1)*G/(p.m1+p.m2),Tn=2*p.m1*p.m2*G/(p.m1+p.m2),cx=330,cy=150,R=40,yT=398,won=AT_WIN(p);
+  const end=a?Math.min(4.5,Math.sqrt(1.2/Math.abs(a))*1.8):1,tt=a?Math.min(cycle(t,end+1.2),end):0,d=Math.sign(a)*45*(tt/end)**2;
+  room(c,['#fff1b8','#fff8dc'],yT);
+  // stand: heavy base, steel pole, boss head and the rod that carries the pulley
+  c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;box(c,470,388,140,10,'#4a5560','#2c333a',3);c.restore();
+  rod(c,536,112,9,278,true);box(c,528,138,25,24,'#6c7a86','#3d464e',4);rod(c,cx,cy-4,200,8,false);
+  // a hanging ruler (clipped to the rod)
+  ruler(c,458,150,22,200,10);box(c,455,144,28,10,'#c0c8d0','#6c7a86',2);
+  const w=m=>34+m*2.6,h=m=>30+m*4.5,xL=cx-(R-3),xR=cx+(R-3),t1=262-d,t2=262+d;
+  // strings (red cords)
+  c.strokeStyle='#d6336c';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(xL,cy);c.lineTo(xL,t1-8);c.moveTo(xR,cy);c.lineTo(xR,t2-8);c.stroke();
+  // weights: slotted cylinders, blue on the left and orange on the right, with a hook ring on top
+  for(const [x,top,m,c1,c2] of [[xL,t1,p.m1,'#5aa9ff','#1259b5'],[xR,t2,p.m2,'#ffb347','#d9480f']]){const W=w(m),H=h(m);
+    c.save();c.shadowColor='#0004';c.shadowBlur=8;c.shadowOffsetY=4;const g=c.createLinearGradient(x-W/2,0,x+W/2,0);g.addColorStop(0,c1);g.addColorStop(.35,mix(c1,'#ffffff',.35));g.addColorStop(1,c2);box(c,x-W/2,top,W,H,g,mix(c2,'#000000',.4),6);c.restore();
+    c.strokeStyle='#00000030';c.lineWidth=1.5;c.beginPath();c.moveTo(x-W/2+3,top+7);c.lineTo(x+W/2-3,top+7);c.moveTo(x-W/2+3,top+H-7);c.lineTo(x+W/2-3,top+H-7);c.stroke();
+    dot(c,x,top-5,5,null,'#555',2.5);PT(c,m+' kg',x,top+H/2,'#fff',14,'center','800')}
+  // force arrows beside each weight: blue = string pull T (up), orange = weight m g (down)
+  for(const [x,top,m,sd] of [[xL,t1,p.m1,-1],[xR,t2,p.m2,1]]){const ax=x+sd*(w(m)/2+16),ay=top+h(m)/2;arrow(c,ax,ay,ax,ay-Tn*.5,COL.pull,4,10);arrow(c,ax,ay,ax,ay+m*G*.5,COL.weight,4,10)}
+  // the pulley: grooved wheel whose spokes turn with the string, brass hub, the cord over the top
+  let g=c.createRadialGradient(cx-8,cy-8,4,cx,cy,R);g.addColorStop(0,'#dfe6ec');g.addColorStop(1,'#7b8a98');c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;dot(c,cx,cy,R,g,'#4a5560',2.5);c.restore();
+  dot(c,cx,cy,R-8,'#5d6f80');c.strokeStyle='#cfd8df';c.lineWidth=3;const ang=d/R;c.beginPath();for(let i=0;i<4;i++){const q=ang+i*PI/2;c.moveTo(cx,cy);c.lineTo(cx+(R-9)*Math.cos(q),cy+(R-9)*Math.sin(q))}c.stroke();
+  dot(c,cx,cy,8,'#e6b422','#8a6a00',2);c.strokeStyle='#d6336c';c.lineWidth=3;c.beginPath();c.arc(cx,cy,R-3,PI,TAU);c.stroke();
+  // drag the hook of a weight down to make it heavier, up to make it lighter
+  grip(c,xL,t1-14,true);window.PhysicaHandle(c,'m1',xL,t1-14,20);grip(c,xR,t2-14,true);window.PhysicaHandle(c,'m2',xR,t2-14,20);
+  PT(c,'↑ String pull T',34,128,'#1864ab',13);PT(c,'↓ Weight m g',34,150,'#c2410c',13);
+  lb(c,a>0?'Right side is heavier':a<0?'Left side is heavier':'Balanced: nothing moves',34,180);
+  pm(c,48,385,'m1',-1);lb(c,'Left '+p.m1+' kg',128,385,'center');pm(c,208,385,'m1',1);pm(c,450,385,'m2',-1);lb(c,'Right '+p.m2+' kg',530,385,'center');pm(c,610,385,'m2',1);
+  goal(c,t,won,'Goal: make both weights equal','Balanced!  a = 0')},
+});
+
 done();
 })();
