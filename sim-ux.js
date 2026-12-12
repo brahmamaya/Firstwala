@@ -1,0 +1,76 @@
+/* Simulation page extras: tags on the simulation tabs, "What you'll learn", a Theory button for the formula, at most 4
+   controls on screen (the rest under "More controls") and related simulations. Pure DOM (no innerHTML); every piece is
+   re-applied when the page redraws that part, so nothing here needs a hook in app.js. */
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
+// rebuilt in the realistic kid style: shown with a "New" tag
+const NEW = new Set(('c8-hooke c8-pendulum c8-forces c8-pressure-depth c8-hydraulic-lift c8-error-propagation c8-spherical-mirrors c9-forces c9-kinematics c9-circular-motion c9-wave c9-work-angle c9-average-instant c9-connected-blocks '
+  + 'c9-dimensional-analysis c9-doppler c9-elevator-weight c9-energy c9-gun-recoil c9-standing-wave c9-vt-area c9-resonance-tube').split(' '));
+const sims = () => window.PhysicaSims || [], byId = id => sims().find(s => s.id === id);
+// Challenge = the sim sets the child a goal, or it has many controls, or it is Class 12; everything else is Basic
+const level = s => (s.kidGoal || (s.controls || []).length >= 5 || s.grade >= 12) ? 'Challenge' : 'Basic';
+
+// ---- tags on the simulation tabs
+function tagTabs() {
+  for (const b of document.querySelectorAll('#simulation-tabs button:not([data-tagged])')) {
+    const s = byId((b.dataset.testid || '').slice(8)); if (!s) continue; b.dataset.tagged = '1';
+    const g = mk('span', 'sim-tags'); g.append(mk('i', '', 'Class ' + s.grade), mk('i', level(s).toLowerCase(), level(s)));
+    if (NEW.has(s.id)) g.append(mk('i', 'new', 'New')); b.append(g);
+  }
+}
+
+// ---- What you'll learn (the text is a separate lazy file)
+let learnState = 0;
+function loadLearn() {
+  if (learnState) return; learnState = 1; // after the page has loaded and the browser is idle, so the first paint never waits for it
+  const go = () => (window.requestIdleCallback || setTimeout)(() => { const s = mk('script'); s.src = '__LEARN_URL__'; s.async = true; s.onload = () => { learnState = 2; learn() }; document.head.append(s) }, { timeout: 3000 });
+  document.readyState === 'complete' ? go() : window.addEventListener('load', go, { once: true });
+}
+function learn() {
+  const host = $('learn-goals') || (() => { const h = mk('div', 'learn-goals'); h.id = 'learn-goals'; $('description')?.after(h); return h })();
+  const cur = window.PhysicaState?.sim, items = window.PhysicaLearn?.[cur?.id];
+  if (!window.PhysicaLearn) loadLearn();
+  host.replaceChildren(); host.hidden = !items; if (!items) return;
+  host.append(mk('span', 'small-index', "WHAT YOU'LL LEARN")); const ul = mk('ul'); for (const t of items) ul.append(mk('li', '', t)); host.append(ul);
+}
+
+// ---- Theory button: the formula stays out of the way until asked for
+function theory() {
+  const bar = document.querySelector('.lab-tool-buttons'); if (!bar || $('theory-toggle')) return;
+  const b = mk('button', '', '∑ Theory'); b.id = 'theory-toggle'; b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.title = 'Show the formula behind this simulation'; b.dataset.testid = 'theory-toggle-btn';
+  b.onclick = () => { const on = !document.querySelector('.intro').classList.toggle('theory-off'); b.setAttribute('aria-pressed', String(on)) };
+  bar.prepend(b); document.querySelector('.intro').classList.add('theory-off');
+}
+
+// ---- at most 4 controls on screen
+let moreOpen = false;
+function limitControls() {
+  const host = $('controls'); if (!host || host.querySelector('.more-controls')) return;
+  const rows = [...host.children].filter(e => e.classList.contains('control-row')); if (rows.length <= 4) return;
+  const d = mk('details', 'more-controls'), sm = mk('summary', '', 'More controls (' + (rows.length - 4) + ')'); d.open = moreOpen; d.addEventListener('toggle', () => { moreOpen = d.open });
+  d.append(sm, ...rows.slice(4)); host.append(d);
+}
+
+// ---- related simulations: same chapter first, then same topic words, other classes of the same subject
+function related() {
+  const cur = window.PhysicaState?.sim; if (!cur) return;
+  let host = $('related-sims'); if (!host) { host = mk('section', 'related-sims'); host.id = 'related-sims'; host.setAttribute('aria-label', 'Related simulations'); $('lesson-section')?.after(host) }
+  const words = t => new Set(String(t).toLowerCase().match(/[a-z]{4,}/g) || []), cw = words(cur.title);
+  const score = s => (s.chapter === cur.chapter ? 4 : 0) + (s.group && s.group === cur.group ? 2 : 0) + (s.subject === cur.subject ? 1 : 0) + (s.grade === cur.grade ? 1 : 0) + [...words(s.title)].filter(w => cw.has(w)).length * 2;
+  const pick = sims().filter(s => s !== cur && s.subject === cur.subject).map((s, i) => [score(s), -i, s]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, 5).map(x => x[2]);
+  host.replaceChildren(mk('h2', '', 'Try these next')); const row = mk('div', 'related-row');
+  for (const s of pick) { const a = mk('button', '', s.title); a.type = 'button'; a.append(mk('i', '', 'Class ' + s.grade)); a.onclick = () => { location.hash = '#' + s.id }; row.append(a) }
+  host.append(row);
+}
+
+function onSim() { learn(); related() }
+function init() {
+  theory(); tagTabs(); limitControls(); onSim();
+  new MutationObserver(tagTabs).observe($('simulation-tabs'), { childList: true });
+  new MutationObserver(limitControls).observe($('controls'), { childList: true });
+  new MutationObserver(onSim).observe($('title'), { childList: true });
+  window.addEventListener('physica-pack', () => { tagTabs(); related() });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
+})();
