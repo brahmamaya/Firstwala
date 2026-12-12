@@ -185,5 +185,38 @@ redo('carnot',{
   goal(c,t,won,'Goal: efficiency 60 %','60 %!  η = 1 − Tc/Th')},
 });
 
+/* ===================== Venturimeter: water through a pipe with a narrow throat and two pressure tubes ===================== */
+const VN=p=>{const Q=p.Q/1000,A1=PI*(p.D1/200)**2,A2=PI*(p.D2/200)**2,v1=Q/A1,v2=Q/A2;return{v1,v2,dh:(v2*v2-v1*v1)/(2*9.81)}};
+const VN_WIN=p=>Math.abs((p.D1/p.D2)**2-9)<.25;
+// pipe radius in pixels at x: main pipe r1, throat r2, with straight tapers between
+const VN_R=(x,r1,r2)=>x<345?r1:x<395?r1+(r2-r1)*(x-345)/50:x<475?r2:x<530?r2+(r1-r2)*(x-475)/55:r1;
+let VD=null;
+redo('venturimeter',{
+ handles:[{key:'Q',axis:'y',dir:-1,per:8},{key:'D1',axis:'y',dir:1,per:3},{key:'D2',axis:'y',dir:1,per:3}],
+ kidGoal:{ask:'Make the water in the throat 9 times faster than in the main pipe! Change the pipe widths.',win:'9 times! The same water per second must squeeze through a smaller area: v₂/v₁ = (D₁/D₂)² = 3² = 9, and where water is fastest its pressure is lowest.',test:VN_WIN},
+ draw:(c,p,t)=>{const {v1,v2,dh}=VN(p),r1=3*p.D1,r2=3*p.D2,yC=300,won=VN_WIN(p),drop=Math.min(.45*dh*100,yC-r2-12-185),y1=185,y2=y1+drop,pt=yC-r1;
+  layer(c,'vn',p.D1+'|'+p.D2+'|'+p.Q,c=>{room(c,['#e8f4ff','#f7fbff'],392);
+   // two pipe supports, the pipe with glass walls, the two pressure tubes with coloured water
+   for(const x of[560,236])box(c,x-8,yC+r1+2,16,392-yC-r1-2,steel(c,yC,392),'#4b5560',3);
+   const path=()=>{c.beginPath();c.moveTo(225,yC-r1);c.lineTo(345,yC-r1);c.lineTo(395,yC-r2);c.lineTo(475,yC-r2);c.lineTo(530,yC-r1);c.lineTo(655,yC-r1);c.lineTo(655,yC+r1);c.lineTo(530,yC+r1);c.lineTo(475,yC+r2);c.lineTo(395,yC+r2);c.lineTo(345,yC+r1);c.lineTo(225,yC+r1);c.closePath()};
+   for(const [x,y] of[[300,y1],[435,y2]]){const top=yC-VN_R(x,r1,r2);c.fillStyle='#ffffff55';c.fillRect(x-7,140,14,top-140);c.fillStyle='#2f8fe0';c.fillRect(x-5,y,10,top-y+4);c.strokeStyle='#9cc3d8';c.lineWidth=3;c.beginPath();c.moveTo(x-7,140);c.lineTo(x-7,top);c.moveTo(x+7,140);c.lineTo(x+7,top);c.stroke()}
+   c.save();c.shadowColor='#0004';c.shadowBlur=10;c.shadowOffsetY=4;path();const g=c.createLinearGradient(0,yC-r1,0,yC+r1);g.addColorStop(0,'#9bd4f5');g.addColorStop(.5,'#4aa3de');g.addColorStop(1,'#2a78b8');c.fillStyle=g;c.fill();c.restore();
+   path();c.strokeStyle='#cfe8f5';c.lineWidth=4;c.lineJoin='round';c.stroke();c.fillStyle='#ffffff50';c.fillRect(232,yC-r1+5,110,4);c.fillRect(402,yC-r2+3,66,3);c.fillRect(538,yC-r1+5,110,4);
+   box(c,222,yC-r1-4,10,2*r1+8,'#8e99a3','#4b5560',2);box(c,648,yC-r1-4,10,2*r1+8,'#8e99a3','#4b5560',2);
+   // the level line of tube 1 and the drop in tube 2
+   ln(c,300,y1,490,y1,'#0b3d6b',1.8,[6,4]);ln(c,435,y2,490,y2,'#0b3d6b',1.8,[6,4]);
+   if(drop>3){arrow(c,484,(y1+y2)/2,484,y1+2,'#0b3d6b',2,8);arrow(c,484,(y1+y2)/2,484,y2-2,'#0b3d6b',2,8)}
+   PT(c,'P₁',300,125,'#1f3b57',13,'center');PT(c,'P₂',435,125,'#1f3b57',13,'center')});
+  // water dots: every dot moves with the local water speed (fastest in the throat); speeds are shown squeezed so it stays calm
+  const dt=VD?clamp(t-VD.t,0,.1):0;if(!VD)VD={t,x:Array.from({length:30},(_,i)=>232+rnd(i)*414)};VD.t=t;
+  for(let i=0;i<30;i++){const x=VD.x[i],r=VN_R(x,r1,r2),vl=p.Q/1000/(PI*(r/600)**2);let nx=x+40*Math.sqrt(vl)*dt;if(nx>648)nx-=416;VD.x[i]=nx;dot(c,nx,yC+(rnd(i+50)-.5)*1.5*r*.9,2.6,'#ffffffd8')}
+  // tap on the inlet: the stem rises as you open it (drag the yellow wheel)
+  const wy=240-(p.Q-.5)*8;c.fillStyle=steel(c,wy,pt);c.fillRect(249,wy,6,pt-wy);box(c,238,pt-14,28,14,steel(c,pt-14,pt),'#4b5560',3);knob(c,252,wy,true,'Q',20);
+  knob(c,270,yC+r1,true,'D1',20);knob(c,435,yC+r2,true,'D2',20);
+  row(c,150,'Q','Flow '+p.Q.toFixed(1)+' L/s');row(c,200,'D1','Main '+p.D1.toFixed(1)+' cm');row(c,250,'D2','Throat '+p.D2.toFixed(1)+' cm');
+  lb(c,'Main '+v1.toFixed(1)+' m/s',320,372,'center');lb(c,'Throat '+v2.toFixed(1)+' m/s',450,372,'center');
+  lb(c,'Δh = '+(dh*100).toFixed(1)+' cm',500,Math.max((y1+y2)/2,y1+16),'left');
+  goal(c,t,won,'Goal: throat water 9× faster','9×!  v₂/v₁ = (D₁/D₂)²')},
+});
 done();
 })();
