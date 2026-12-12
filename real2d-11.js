@@ -222,5 +222,32 @@ redo('collision',{
   goal(c,t,won,'Goal: blue trolley stops after the hit','It stops!  m₁ = m₂')},
 });
 
+/* ===================== Uniform circular motion: a ball on a string whirled round a post, seen from above ===================== */
+const CM_WIN=p=>p.speed*p.speed/p.radius>=20;
+redo('circular-motion',{
+ assumption:window.SimulationLessons['circular-motion']?.assumption,
+ handles:[{key:'radius',axis:'y',dir:-1,per:27}],
+ kidGoal:{ask:'Whirl it hard! Make the pull toward the centre 20 m/s² or more: speed it up or use a smaller circle.',win:'a = v²/r: the pull grows with the square of the speed (double the speed, four times the pull) and is bigger on a smaller circle. It always points to the centre, at right angles to the velocity.',test:CM_WIN},
+ draw:(c,p,t)=>{const cx=400,cy=248,S=27,R=p.radius*S,a=t*p.speed/p.radius,bx=cx+R*Math.cos(a),by=cy+R*Math.sin(a),ac=p.speed*p.speed/p.radius,won=CM_WIN(p);
+  layer(c,'cm',p.radius,c=>{let g=c.createLinearGradient(0,12,0,492);g.addColorStop(0,'#c9f0b0');g.addColorStop(1,'#98d684');c.fillStyle=g;c.fillRect(20,12,650,480);c.fillStyle='#ffffff26';for(let x=20;x<670;x+=70)c.fillRect(x,12,35,480);
+   c.strokeStyle='#efdca8';c.lineWidth=34;c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();c.strokeStyle='#c9a85a';c.lineWidth=2;c.setLineDash([7,6]);for(const r of[R-17,R+17]){c.beginPath();c.arc(cx,cy,r,0,TAU);c.stroke()}c.setLineDash([]);
+   // metre ruler: its zero is level with the post, the red marker shows the radius
+   c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,598,cy-5*S-8,16,5*S+16,'#ffd54a','#c99a12',3);c.restore();c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();for(let k=0;k<=10;k++){const y=cy-k*S/2;c.moveTo(598,y);c.lineTo(598+(k%2?7:13),y)}c.stroke();
+   for(let k=1;k<=5;k++)PT(c,k,592,cy-k*S,'#2b5a45',13,'right');
+   ln(c,614,cy-R,634,cy-R,'#e03131',2.5);c.fillStyle='#e03131';c.beginPath();c.moveTo(614,cy-R);c.lineTo(622,cy-R-6);c.lineTo(622,cy-R+6);c.fill()});
+  // string, fading trail, ball with its shadow, arrows: green = velocity (sideways), blue = pull to the centre
+  for(let j=1;j<=12;j++){c.globalAlpha=.5-j*.04;dot(c,cx+R*Math.cos(a-j*.07),cy+R*Math.sin(a-j*.07),6-j*.3,'#e03131')}c.globalAlpha=1;
+  ln(c,cx,cy,bx,by,'#8d5524',3);
+  c.save();c.translate(cx,cy);spr(c,'cmpost',-16,-16,32,32,g=>{g.shadowColor='#0005';g.shadowBlur=5;g.shadowOffsetY=2;dot(g,0,0,10,'#a9743a','#5c3a14',2);g.shadowColor='transparent';dot(g,-2,-2,5,'#d6a366')});c.restore();
+  c.save();c.translate(bx,by);spr(c,'cmball',-22,-22,44,44,g=>{g.shadowColor='#0006';g.shadowBlur=8;g.shadowOffsetY=4;const q=g.createRadialGradient(-4,-4,2,0,0,14);q.addColorStop(0,'#ffd8d0');q.addColorStop(.4,'#ff5a4f');q.addColorStop(1,'#a51d14');dot(g,0,0,14,q,'#7a130d',1.5)});c.restore();
+  const vl=10+6*p.speed,al=Math.min(R*.8,14+9*Math.sqrt(ac));
+  arrow(c,bx,by,bx-vl*Math.sin(a),by+vl*Math.cos(a),'#2f9e44',5,12);arrow(c,bx,by,bx-al*Math.cos(a),by-al*Math.sin(a),'#1c7ed6',5,12);
+  knob(c,634,cy-R,true,'radius',18);
+  row(c,132,'Speed '+p.speed.toFixed(1)+' m/s','speed');row(c,178,'Radius '+p.radius.toFixed(1)+' m','radius');
+  lb(c,'Pull '+ac.toFixed(1)+' m/s²',34,224);lb(c,'One lap = '+(TAU*p.radius/p.speed).toFixed(1)+' s',34,270);
+  PT(c,'→ Velocity: sideways',34,316,'#1b6b2c',13);PT(c,'→ Pull: to the centre',34,336,'#1864ab',13);
+  goal(c,t,won,'Goal: pull of 20 m/s² or more','Big pull!  a = v²/r')},
+});
+
 done();
 })();
