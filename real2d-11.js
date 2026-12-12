@@ -273,5 +273,33 @@ redo('rolling',{
   goal(c,t,won,'Goal: top of the wheel at 4 m/s','Top = 2v = 4 m/s!')},
 });
 
+/* ===================== Forces and friction: a wooden crate pushed along a table, with a push meter ===================== */
+const FO_WIN=p=>p.force>=30&&p.friction*p.mass*9.8>=p.force;
+redo('forces',{
+ assumption:window.SimulationLessons.forces?.assumption,
+ handles:[{key:'force',axis:'x',dir:1,per:2.4}],
+ kidGoal:{ask:'Push with 30 N or more but keep the crate still! Make the floor grippier (friction) or the crate heavier.',win:'Friction can match any push up to μ m g. While the push is not bigger than that limit the net force is zero, so the crate does not move; the push and friction are equal and opposite.',test:FO_WIN},
+ draw:(c,p,t)=>{const yT=340,lim=p.friction*p.mass*9.8,f=Math.min(p.force,lim),a=Math.max(0,p.force-lim)/p.mass,W=54+p.mass*2.6,H=40+p.mass*2.4,tt=cycle(t,4.5),xl=300+Math.min(150,.5*a*tt*tt*14),ym=yT-H/2,won=FO_WIN(p),mx=250+2.4*p.force;
+  layer(c,'fo',p.friction,c=>{room(c,['#ffe9cc','#fff5e6'],yT);
+   c.fillStyle='#5a3414';for(let i=0,n=Math.round(p.friction*300);i<n;i++)c.fillRect(24+(i*97)%640,yT+4+(i*53)%18,2,2);
+   c.fillStyle='rgba(255,255,255,'+(.6*(1-p.friction/.8)).toFixed(2)+')';c.fillRect(20,yT+5,650,3);
+   // push meter: a tube with a 0-100 N scale; its knob is the push
+   c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,238,354,264,14,'#dee2e6','#868e96',7);c.restore();
+   c.strokeStyle='#495057';c.lineWidth=1.2;c.beginPath();for(let k=0;k<=10;k++){c.moveTo(250+24*k,368);c.lineTo(250+24*k,k%5?373:378)}c.stroke();
+   PT(c,'0',250,392,'#7a3b00',13,'center');PT(c,'50',370,392,'#7a3b00',13,'center');PT(c,'100 N',490,392,'#7a3b00',13,'center')});
+  box(c,244,357,mx-244,8,'#4dabf7',null,4);
+  shd(c,xl+W/2,yT+3,W*.6,.2);
+  c.save();c.translate(xl,yT);spr(c,'fobx'+p.mass,-6,-H-6,W+12,H+10,g=>{g.shadowColor='#0005';g.shadowBlur=7;g.shadowOffsetY=3;const q=g.createLinearGradient(0,-H,0,0);q.addColorStop(0,'#f2b36b');q.addColorStop(1,'#c47a2c');box(g,0,-H,W,H,q,'#7a4a14',4);g.shadowColor='transparent';
+   g.strokeStyle='#8a5a22';g.lineWidth=2;g.beginPath();g.moveTo(5,-H+5);g.lineTo(W-5,-5);g.moveTo(W-5,-H+5);g.lineTo(5,-5);g.stroke();g.strokeRect(5,-H+5,W-10,H-10);
+   box(g,W/2-22,-H/2-9,44,18,'#fff8dc','#8a5a22',4);PT(g,p.mass+' kg',W/2,-H/2,'#5a3414',13,'center','800')});c.restore();
+  // push arrow (blue, pushing from the left) and friction arrow (red, from the right), both pointing at the crate
+  const L1=p.force,L2=f;if(L1>3)arrow(c,xl-L1-2,ym,xl-2,ym,'#1c7ed6',6,13);if(L2>3)arrow(c,xl+W+2+L2,yT-10,xl+W+2,yT-10,'#e03131',6,13);
+  knob(c,mx,361,false,'force',20);
+  row(c,132,'Mass '+p.mass+' kg','mass');row(c,178,'Grip '+p.friction.toFixed(2),'friction');lb(c,'Push '+p.force+' N',34,224);
+  lb(c,a>0?'The crate slides':'Friction holds it',34,270);
+  PT(c,'→ Push',660,100,'#1864ab',13,'right');PT(c,'← Friction',660,120,'#c92a2a',13,'right');
+  goal(c,t,won,'Goal: push 30 N or more, crate stays','Still!  push = friction')},
+});
+
 done();
 })();
