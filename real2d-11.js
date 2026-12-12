@@ -249,5 +249,29 @@ redo('circular-motion',{
   goal(c,t,won,'Goal: pull of 20 m/s² or more','Big pull!  a = v²/r')},
 });
 
+/* ===================== Rolling without slipping: a toy wheel with a marked point on a table, and a radius ruler ===================== */
+const RO_WIN=p=>Math.abs(2*p.speed-4)<.01;
+redo('rolling',{
+ assumption:window.SimulationLessons.rolling?.assumption,
+ handles:[{key:'radius',axis:'y',dir:-1,per:90}],
+ kidGoal:{ask:'Make the top of the wheel race at 4 m/s! The top moves twice as fast as the centre, so set the centre speed.',win:'The top of a rolling wheel moves at 2v, twice as fast as the centre, while the point touching the table is at rest (that is why it does not slip). Top 4 m/s means centre 2 m/s.',test:RO_WIN},
+ draw:(c,p,t)=>{const yT=380,S=90,R=p.radius*S,x0=310,span=Math.max(60,556-Math.max(R,20*p.speed)-x0),travel=cycle(t*p.speed*S,span),x=x0+travel,y=yT-R,a=travel/R,won=RO_WIN(p);
+  layer(c,'ro','x',c=>{room(c,['#e7dcff','#f6f1ff'],yT);
+   c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,598,yT-S-3,16,S+3,'#ffd54a','#c99a12',3);c.restore();c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();for(let i=0,v=yT-S+1;v<yT-3;i++,v+=S/10){c.moveTo(598,v);c.lineTo(598+(i%5?7:13),v)}c.stroke();
+   PT(c,'1 m',592,yT-S,'#4b3a7a',13,'right');PT(c,'0.5',592,yT-S/2,'#4b3a7a',13,'right')});
+  // the cycloid traced by the red valve, the wheel (tyre, rim and hub are one cached picture; the spokes turn)
+  c.save();c.strokeStyle='#f76707';c.lineWidth=3;c.lineCap='round';c.beginPath();for(let z=0;z<=travel;z+=4){const X=x0+z-R*Math.sin(z/R),Y=yT-R+R*Math.cos(z/R);z?c.lineTo(X,Y):c.moveTo(X,Y)}c.lineTo(x-R*Math.sin(a),y+R*Math.cos(a));c.stroke();c.restore();
+  shd(c,x,yT+4,R*.8,.2);
+  c.save();c.translate(x,y);spr(c,'rowh'+p.radius,-R-8,-R-8,2*R+16,2*R+16,g=>{g.shadowColor='#0004';g.shadowBlur=6;g.shadowOffsetY=3;dot(g,0,0,R,'#e03131','#9c1f17',1.5);g.shadowColor='transparent';dot(g,0,0,R-8,'#fff3bf','#e0a800',1.5);dot(g,0,0,R-8,'#ffe27a22')});c.restore();
+  c.strokeStyle='#f59f00';c.lineWidth=3;c.beginPath();for(let i=0;i<8;i++){const b=a+i*TAU/8;c.moveTo(x,y);c.lineTo(x-(R-9)*Math.sin(b),y+(R-9)*Math.cos(b))}c.stroke();
+  dot(c,x,y,6,'#e6b422','#8a6a00',2);dot(c,x-(R-4)*Math.sin(a),y+(R-4)*Math.cos(a),6,'#1c7ed6','#fff',2);dot(c,x,yT-2,3.5,'#212529');
+  // centre velocity v (blue) and top velocity 2v (green)
+  arrow(c,x,y,x+p.speed*10,y,'#1864ab',5,12);arrow(c,x,y-R,x+p.speed*20,y-R,'#2f9e44',5,12);
+  knob(c,638,yT-R,true,'radius',16);
+  row(c,132,'Radius '+p.radius.toFixed(1)+' m','radius');row(c,178,'Speed '+p.speed.toFixed(1)+' m/s','speed');lb(c,'Turning '+(p.speed/p.radius).toFixed(1)+' rad/s',34,224);
+  PT(c,'→ Centre speed v',34,290,'#1864ab',13);PT(c,'→ Top speed 2v',34,310,'#1b6b2c',13);PT(c,'● Touching point: 0',34,330,'#343a40',13);
+  goal(c,t,won,'Goal: top of the wheel at 4 m/s','Top = 2v = 4 m/s!')},
+});
+
 done();
 })();
