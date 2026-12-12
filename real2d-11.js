@@ -111,5 +111,44 @@ redo('atwood',{
   goal(c,t,won,'Goal: make both weights equal','Balanced!  a = 0')},
 });
 
+/* ===================== Simple pendulum: a bob on a retort stand with a protractor, a metre rule and a stopwatch ===================== */
+const PE_T=p=>2*PI*Math.sqrt(p.length/9.8),PE_WIN=p=>Math.abs(PE_T(p)-2)<.06;
+redo('pendulum',{
+ assumption:window.SimulationLessons.pendulum?.assumption,
+ handles:[{key:'amplitude',axis:'x',dir:-1,per:1.8},{key:'length',axis:'y',dir:1,per:94}],
+ kidGoal:{ask:'Build a seconds pendulum: one full swing in 2 s! Change the length until the swing time reads 2.0 s.',win:'A 1 m pendulum swings once in about 2 s: T = 2π√(L/g). Length sets the time, not the size of the swing or the weight of the bob.',test:PE_WIN},
+ draw:(c,p,t)=>{const T=PE_T(p),th=rad(p.amplitude)*Math.cos(TAU*t/T),px=300,py=130,S=94,len=p.length*S,yT=398,A=rad(p.amplitude),won=PE_WIN(p);
+  room(c,['#d3f3e4','#effaf3'],yT);
+  // retort stand: base, pole, boss and the horizontal arm that holds the thread
+  c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;box(c,405,386,130,12,'#4a5560','#2c333a',4);c.restore();
+  rod(c,466,108,9,280,true);rod(c,px-4,121,175,9,false);box(c,459,114,24,24,'#6c7a86','#3d464e',4);box(c,px-9,116,18,20,'#c0c8d0','#6c7a86',3);
+  // protractor (clear plastic half disc) behind the thread, the swing range tinted, ticks every 5 degrees
+  c.save();c.fillStyle='rgba(120,190,255,.26)';c.strokeStyle='#4a90d9';c.lineWidth=1.5;c.beginPath();c.moveTo(px-100,py);c.arc(px,py,100,PI,0,true);c.closePath();c.fill();c.stroke();
+  c.fillStyle='rgba(255,140,0,.32)';c.beginPath();c.moveTo(px,py);c.arc(px,py,100,PI/2,PI/2+A);c.closePath();c.fill();
+  c.strokeStyle='#3b6ea5';c.lineWidth=1.3;c.beginPath();for(let k=-35;k<=35;k+=5){const r0=k%10?92:86,q=rad(k);c.moveTo(px+r0*Math.sin(q),py+r0*Math.cos(q));c.lineTo(px+100*Math.sin(q),py+100*Math.cos(q))}c.stroke();
+  for(const k of[15,30])PT(c,k,px+78*Math.sin(rad(k)),py+78*Math.cos(rad(k)),'#1c4e80',13,'center');c.restore();
+  // metre rule beside the stand with the length marker
+  ruler(c,578,py,16,2.5*S+6,S/10);
+  for(let m=.5;m<=2.5;m+=.5)PT(c,m%1?m.toFixed(1):m,572,py+m*S,'#2b5a45',13,'right');
+  // the ghost thread to the release angle, the thread and the bob
+  const K=[px-100*Math.sin(A),py+100*Math.cos(A)],B=[px+len*Math.sin(th),py+len*Math.cos(th)];
+  ln(c,px,py,px-len*Math.sin(A),py+len*Math.cos(A),'#00000040',2,[6,5]);
+  shd(c,B[0],yT-4,24,.2);
+  ln(c,px,py,B[0],B[1],'#4a3b2a',2.2);
+  {const g=c.createRadialGradient(B[0]-5,B[1]-5,2,B[0],B[1],16);g.addColorStop(0,'#ffd8d0');g.addColorStop(.35,'#ff5a4f');g.addColorStop(1,'#a51d14');c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=4;dot(c,B[0],B[1],16,g,'#7a130d',1.5);c.restore()}
+  // marker on the rule at the thread length
+  const my=py+len;c.fillStyle='#e03131';c.beginPath();c.moveTo(596,my);c.lineTo(604,my-6);c.lineTo(604,my+6);c.fill();ln(c,578,my,598,my,'#e03131',2.5);
+  // stopwatch on the table: its hand makes one turn per swing
+  c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=3;dot(c,100,372,24,'#f1f3f5','#495057',3);c.restore();box(c,95,342,10,6,'#868e96',null,2);
+  c.strokeStyle='#868e96';c.lineWidth=1.5;for(let k=0;k<12;k++){const q=k*TAU/12;c.beginPath();c.moveTo(100+19*Math.sin(q),372-19*Math.cos(q));c.lineTo(100+22*Math.sin(q),372-22*Math.cos(q));c.stroke()}
+  const q=TAU*cycle(t,T)/T;ln(c,100,372,100+17*Math.sin(q),372-17*Math.cos(q),'#e03131',2.5);dot(c,100,372,3,'#343a40');
+  // handles: the orange knob on the protractor rim sets the release angle, the knob at the rule sets the length
+  grip(c,K[0],K[1],false);window.PhysicaHandle(c,'amplitude',K[0],K[1],20);
+  grip(c,622,my,true);window.PhysicaHandle(c,'length',622,my,18);
+  pm(c,48,190,'amplitude',-1);lb(c,'Angle '+p.amplitude+'°',120,190,'center');pm(c,192,190,'amplitude',1);
+  pm(c,48,235,'length',-1);lb(c,'Length '+p.length.toFixed(1)+' m',120,235,'center');pm(c,192,235,'length',1);
+  lb(c,'One swing = '+T.toFixed(2)+' s',34,285);
+  goal(c,t,won,'Goal: one swing in exactly 2 s','Seconds pendulum!  T = 2 s')},
+});
 done();
 })();
