@@ -777,5 +777,74 @@ add({...E4,id:'c9-vt-area',title:'Area under a v–t graph',
   if(win)cheer(c,t,'Long drive!')},
  assumption:'Straight road, constant acceleration. The blue rectangle is u × t, the orange triangle is ½ a t² (red when the car slows down); together they are the displacement. The road is scaled to fit the whole trip.'});
 
+/* ======================= Chapter 10: resonance tube (a glass tube, a water jar on a stand, a tuning fork) ======================= */
+{
+const {lay}=window.PhysicaGradeKit,RTD=5,K=2.4,TY=125,TX=240,TB=TY+100*K,JX=440,PX=532;
+// air column closed by water: resonance when L + e = (2n - 1) λ/4, end correction e = 0.3 d, v = 331 + 0.6 T
+const rtModel=p=>{const v=331+.6*p.T,lam=v/p.f*100,e=.3*RTD,ph=TAU*(p.L+e)/lam,dl=.05,loud=dl/Math.sqrt(Math.cos(ph)**2+dl*dl);return{v,lam,e,ph,loud}};
+add({...E10,id:'c9-resonance-tube',title:'Resonance tube: speed of sound',
+ description:'Hold a vibrating tuning fork over a tube whose air column is set by a water level. Find the first and second resonance.',
+ formula:'L₁ + e = λ/4,  L₂ + e = 3λ/4  ⇒  v = 2f (L₂ − L₁)',
+ observe:'The sound becomes suddenly loud only at certain air-column lengths; the second resonance is about three times the first.',
+ tryText:'Find the first resonance, then lower the water to find the second. Is L₂ ≈ 3L₁? Why not exactly?',
+ controls:[S('f','Tuning fork',512,[[512,'512 Hz'],[480,'480 Hz'],[426.7,'426.7 Hz'],[384,'384 Hz'],[341.3,'341.3 Hz'],[320,'320 Hz'],[288,'288 Hz']]),R('L','Air column length L',3,95,.1,12,'cm',1),R('T','Room temperature',0,40,1,27,'°C',0)],
+ presets:[['Near the first resonance (512 Hz)',{f:512,L:15}],['Near the second resonance (512 Hz)',{f:512,L:48}],['Low fork, long column',{f:288,L:30}]],
+ handles:[{key:'L',axis:'y',dir:1,per:K}],
+ kidGoal:{ask:'Find the loudest sound! Drag the water jar up or down until the loudness bar is full.',win:'Resonance! The air column is a quarter of a wavelength long (plus a small end correction), so the fork’s waves and their echoes from the water add up: v = f λ = 4f (L₁ + e).',test:p=>rtModel({...p,f:+p.f}).loud>=.9},
+ metrics:p=>{const m=rtModel({...p,f:+p.f});return[N('Air column length',p.L,'cm',1),N('Loudness',m.loud*100,'%',0),N('Status',m.loud>=.9?'Loud — resonance!':m.loud>.35?'Getting louder…':'Faint')]},
+ draw:(c,p,t)=>{const fr=+p.f,m=rtModel({...p,f:fr}),wy=TY+p.L*K,lv=clamp(m.loud,0,1),win=lv>=.9,jy=wy+20,L=lay(c,[]);
+  // lab wall (white tiles) and a wooden bench
+  let g=c.createLinearGradient(0,12,0,392);g.addColorStop(0,'#e8f5f9');g.addColorStop(1,'#c9e1ea');c.fillStyle=g;c.fillRect(20,12,650,380);
+  c.strokeStyle='#ffffff99';c.lineWidth=1.5;c.beginPath();for(let x=20;x<670;x+=50){c.moveTo(x,12);c.lineTo(x,392)}for(let y=12;y<392;y+=50){c.moveTo(20,y);c.lineTo(670,y)}c.stroke();
+  g=c.createLinearGradient(0,392,0,492);g.addColorStop(0,'#a8723f');g.addColorStop(1,'#6b4526');c.fillStyle=g;c.fillRect(20,392,650,100);ln(c,20,393,670,393,'#e6b97f',3);
+  // retort stand (left): iron base, rod, and two clamps holding the tube
+  c.save();c.shadowColor='#0006';c.shadowBlur=8;c.shadowOffsetY=3;g=c.createLinearGradient(0,380,0,396);g.addColorStop(0,'#6b7782');g.addColorStop(1,'#2d353c');box(c,40,382,120,12,g,'#1c2227',4);
+  g=c.createLinearGradient(64,0,76,0);g.addColorStop(0,'#cfd6dc');g.addColorStop(1,'#7c8892');c.fillStyle=g;c.fillRect(64,150,12,236);
+  for(const y of[175,320]){c.fillStyle='#8b979f';c.fillRect(70,y-4,TX-14-70,8);dot(c,70,y,8,'#4d5a63','#cfd6dc',2)}c.restore();
+  // pole and sliding clamp that carries the water jar (right)
+  c.save();c.shadowColor='#0006';c.shadowBlur=8;c.shadowOffsetY=3;g=c.createLinearGradient(0,380,0,396);g.addColorStop(0,'#6b7782');g.addColorStop(1,'#2d353c');box(c,PX-52,382,104,12,g,'#1c2227',4);
+  g=c.createLinearGradient(PX-6,0,PX+6,0);g.addColorStop(0,'#cfd6dc');g.addColorStop(1,'#7c8892');c.fillStyle=g;c.fillRect(PX-6,100,12,286);c.fillStyle='#8b979f';c.fillRect(JX+30,wy-12,PX-JX-30,8);dot(c,PX,wy-8,8,'#4d5a63','#cfd6dc',2);c.restore();
+  // metre scale beside the tube (0 at the mouth)
+  box(c,178,TY,38,100*K,'#fff6d6','#b8a463',3);c.strokeStyle='#5a4a1e';c.lineWidth=1.4;c.beginPath();for(let cm=0;cm<=100;cm+=5){const y=TY+cm*K,l=cm%10?5:10;c.moveTo(178,y);c.lineTo(178+l,y)}c.stroke();
+  c.font='700 13px system-ui,sans-serif';c.fillStyle='#3a2e0e';c.textAlign='right';c.textBaseline='middle';for(let cm=0;cm<=100;cm+=20)c.fillText(cm,213,Math.min(TB-4,TY+cm*K+(cm?0:5)));
+  // glass tube with the water in it, a mouth ring and clamp rings
+  c.save();c.shadowColor='#0004';c.shadowBlur=10;c.shadowOffsetX=4;c.shadowOffsetY=3;c.fillStyle='#e6f6fb';c.beginPath();c.moveTo(TX-15,TY);c.lineTo(TX-15,TB-10);c.quadraticCurveTo(TX-15,TB+6,TX,TB+6);c.quadraticCurveTo(TX+15,TB+6,TX+15,TB-10);c.lineTo(TX+15,TY);c.closePath();c.fill();c.restore();
+  c.save();c.beginPath();c.moveTo(TX-14,TY);c.lineTo(TX-14,TB-10);c.quadraticCurveTo(TX-14,TB+5,TX,TB+5);c.quadraticCurveTo(TX+14,TB+5,TX+14,TB-10);c.lineTo(TX+14,TY);c.closePath();c.clip();
+  g=c.createLinearGradient(TX-14,0,TX+14,0);g.addColorStop(0,'#2f8fe0');g.addColorStop(.5,'#5bb8ff');g.addColorStop(1,'#2a82cf');c.fillStyle=g;c.globalAlpha=.85;c.fillRect(TX-14,wy,28,TB+8-wy);c.globalAlpha=1;ln(c,TX-14,wy,TX+14,wy,'#d8f0ff',2.5);
+  // sound in the air column: standing wave (node at the water, loudest swing near the mouth) and air specks that shake with it
+  if(lv>.12){c.globalAlpha=Math.min(1,lv*1.2);const A=11*lv,pts=[],pts2=[];for(let i=0;i<=40;i++){const d=p.L*i/40,y=wy-d*K,sh=Math.sin(TAU*d/m.lam)*A;pts.push([TX+sh,y]);pts2.push([TX-sh,y])}
+    for(const q of[pts,pts2]){c.strokeStyle='#ff9f1c';c.lineWidth=2.6;c.beginPath();q.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}c.globalAlpha=1}
+  {const n=clamp(Math.floor((wy-TY)/12),0,20),A=10*lv+1.2;c.fillStyle='#1c4f8f';for(let i=0;i<n;i++){const d=(i+.5)/n*p.L,y0=wy-d*K,xo=((i*37)%22)-11,dy=A*Math.sin(TAU*d/m.lam)*Math.cos(TAU*1.7*t)*.6;c.beginPath();c.arc(TX+xo,y0+dy,2.8,0,TAU);c.fill()}}
+  c.restore();
+  c.strokeStyle='#9cc6d6';c.lineWidth=2.5;c.beginPath();c.moveTo(TX-15,TY);c.lineTo(TX-15,TB-10);c.quadraticCurveTo(TX-15,TB+6,TX,TB+6);c.quadraticCurveTo(TX+15,TB+6,TX+15,TB-10);c.lineTo(TX+15,TY);c.stroke();
+  ln(c,TX-9,TY+6,TX-9,TB-14,'#ffffffcc',2.2);c.save();c.strokeStyle='#c4dfe8';c.lineWidth=3;c.beginPath();c.ellipse(TX,TY,15,4,0,0,TAU);c.stroke();c.restore();
+  for(const y of[175,320]){c.save();c.shadowColor='#0005';c.shadowBlur=4;g=c.createLinearGradient(0,y-5,0,y+5);g.addColorStop(0,'#c5ccd3');g.addColorStop(1,'#6a7279');c.fillStyle=g;c.fillRect(TX-18,y-5,36,10);c.restore()}
+  // rubber hose from the tube bottom to the jar
+  const hy=Math.min(jy,380);c.save();c.lineCap='round';for(const [col,w] of[['#7a3a12',9],['#e8812c',6],['#ffc27a',1.6]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(TX,TB+6);c.bezierCurveTo(TX+10,TB+34,JX-60,hy+34,JX-33,hy);c.stroke()}c.restore();
+  // water jar: glass, water level always equal to the level in the tube
+  c.save();c.shadowColor='#0005';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle='#e6f6fb55';c.fillRect(JX-34,wy-26,68,64);c.restore();
+  g=c.createLinearGradient(0,wy,0,wy+36);g.addColorStop(0,'#5bb8ff');g.addColorStop(1,'#2a82cf');c.fillStyle=g;c.globalAlpha=.85;c.fillRect(JX-32,wy,64,36);c.globalAlpha=1;ln(c,JX-32,wy,JX+32,wy,'#d8f0ff',2.5);
+  c.strokeStyle='#9cc6d6';c.lineWidth=2.5;c.beginPath();c.moveTo(JX-34,wy-26);c.lineTo(JX-34,wy+38);c.lineTo(JX+34,wy+38);c.lineTo(JX+34,wy-26);c.stroke();ln(c,JX-28,wy-18,JX-28,wy+30,'#ffffffcc',2.2);
+  // tuning fork above the mouth, prongs vibrating
+  const vib=2.6*Math.sin(TAU*9*t);c.save();c.lineCap='round';c.strokeStyle='#8f9ba5';c.lineWidth=5;c.beginPath();c.moveTo(TX,TY-8);c.lineTo(TX,TY-28);c.stroke();c.strokeStyle='#dfe5ea';c.lineWidth=4.5;c.beginPath();c.moveTo(TX-7-vib,TY-60);c.lineTo(TX-7,TY-33);c.quadraticCurveTo(TX,TY-24,TX+7,TY-33);c.lineTo(TX+7+vib,TY-60);c.stroke();c.strokeStyle='#ffffffaa';c.lineWidth=1.3;c.beginPath();c.moveTo(TX-8-vib,TY-58);c.lineTo(TX-8,TY-34);c.stroke();c.restore();
+  c.save();c.lineCap='round';for(let i=0;i<3;i++){const r=(t*38+i*14)%42+8;c.globalAlpha=Math.max(0,1-r/50)*.8;c.strokeStyle='#ff9f1c';c.lineWidth=2.4;c.beginPath();c.arc(TX,TY-40,r,PI*.22,PI*.78);c.stroke()}c.restore();
+  // L: dimension arrow beside the tube, from the mouth down to the water
+  if(wy-TY>14){arrow(c,270,TY+2,270,wy-1,'#0b7a53',2.4,8);arrow(c,270,wy-1,270,TY+2,'#0b7a53',2.4,8)}else ln(c,270,TY,270,wy,'#0b7a53',3);
+  // loudness meter (right)
+  c.save();c.shadowColor='#0004';c.shadowBlur=6;c.shadowOffsetY=2;box(c,602,170,30,160,'#f4f8fa','#9fb4c2',8);c.restore();
+  g=c.createLinearGradient(0,326,0,174);g.addColorStop(0,'#74c25a');g.addColorStop(.6,'#ffd43b');g.addColorStop(1,'#f0623c');c.fillStyle=g;c.beginPath();c.roundRect(607,326-lv*148,20,Math.max(2,lv*148),5);c.fill();
+  // handles
+  grip(c,JX,wy+16,true);window.PhysicaHandle(c,'L',JX,wy+16,17);
+  pm(c,568,372,'L',-10);pm(c,618,372,'L',10);
+  // labels (placed so that none overlaps)
+  L.block(JX-17,wy-1,34,34);L.block(JX-45,wy+16-17-12-11,90,22);L.block(TX-30,TY-64,60,70);L.block(553,357,80,32);
+  L.add('L = '+p.L.toFixed(1)+' cm',280,(TY+wy)/2+(wy-TY<26?16:0),'#0b7a53','left',14);
+  L.add(fr.toFixed(fr%1?1:0)+' Hz',TX+52,TY-42,'#9a4d00','left',14);
+  L.add('Loudness',617,152,'#24364a','center',13.5);L.add(Math.round(lv*100)+' %',617,346,'#24364a','center',13.5);
+  if(win){c.save();c.font='800 15px system-ui,sans-serif';const msg='Resonance!',w=c.measureText(msg).width+30;box(c,JX+40-w/2+30,84,w,28,'#2f9e44','#fff',14);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(msg,JX+70,98.5);c.restore();
+    for(let i=0;i<5;i++){const a=t*1.4+i*1.25;PT(c,'★',350+i*52+Math.sin(a)*8,150+Math.sin(a*1.3)*16,'#ffc107',22+(i%3)*4,'center')}}},
+ assumption:'Tube diameter 5 cm, end correction e = 0.3 d = 1.5 cm; v = 331 + 0.6 T m/s; loudness from a damped resonance model. The jar is raised or lowered so that the water in the tube and in the jar stay level.'});
+}
+
 done();
 })();

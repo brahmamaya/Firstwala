@@ -531,5 +531,115 @@ add({...ch(1,'Exploring the Investigative World of Science','physics','EXPLORING
   if(win)cheer(c,t,250,170,60)},
  assumption:'Maximum (linear) error propagation for small independent errors. The ruler reading is drawn magnified 18 times so you can see the ± Δa band; the density is ρ = m / a³.'});
 
+/* ======================= Chapter 10: spherical mirrors on a ray-drawing board ======================= */
+// A label placer: each label tries a few vertical shifts and takes the first spot that touches no other label, handle or hint (so nothing overlaps at any slider value); text has a white halo so it reads over rays.
+function lay(c,obst=[]){const used=obst.slice(),hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
+  const api={block(x,y,w,h){used.push([x,y,w,h])},
+   add(s,x,y,ink='#1f3b57',align='center',size=13.5,lo=84,hi=392){c.save();c.font='700 '+size+'px system-ui,sans-serif';const w=c.measureText(String(s)).width+4,x0=clamp(align==='center'?x-w/2:align==='right'?x-w:x,30,660-w);let by=y,best=1e9;
+    let bx=x0;for(const d of[0,-20,20,-40,40,-60,60,-80,80]){if(best<0)break;for(const e of[0,-60,60]){const yy=clamp(y+d,lo,hi),xx=clamp(x0+e,30,660-w),b=[xx,yy-9,w,18];if(!used.some(u=>hit(b,u))){by=yy;bx=xx;best=-1;break}const k=Math.abs(d)+Math.abs(e);if(k<best){best=k;by=yy;bx=xx}}}
+    used.push([bx,by-9,w,18]);c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#fffffff2';c.strokeText(String(s),bx+2,by);c.fillStyle=ink;c.fillText(String(s),bx+2,by);c.restore()}};return api}
+window.PhysicaGradeKit.lay=lay;
+{
+const INF=46,TH=Math.tan(6*PI/180),fx=window.PhysicaLab.f,SC=8,XL=34,XR=656,TOP=86,BOT=392,X=500,AX=240,HM=150;
+const COL={obj:'#0c8599',real:'#e03131',virt:'#ae3ec9',r1:'#1c7ed6',r2:'#2f9e44',r3:'#e8590c',ink:'#24364a',mute:'#566879'};
+const fmt=(x,d=1)=>(x>0?'+':'')+fx(x,d);
+// the mirror formula 1/v + 1/u = 1/f with the Cartesian sign convention (light travels left to right, distances left of the pole P are negative)
+const maxH=F=>Math.floor(Math.min(2*F*SC*Math.sin(55*PI/180),HM)/SC*2)/2;
+function solveM(p){const cc=p.type!=='convex',F=p.f,fs=cc?-F:F,oInf=p.u>=INF,U=p.u,h=Math.min(p.h,maxH(F));
+  let v,m,hi,real,iInf=false;
+  if(oInf){v=fs;hi=cc?-F*TH:F*TH;real=cc;m=0}
+  else{const u=-U;iInf=cc&&Math.abs(U-F)<1e-9;v=iInf?-Infinity:1/(1/fs-1/u);m=iInf?-Infinity:-v/u;hi=iInf?-Infinity:m*h;real=cc&&(U>F||iInf)}
+  const at=(a,b)=>Math.abs(a-b)<1e-9;let img,size;
+  if(oInf){img=cc?'At the focus F':'At F, behind the mirror';size='Highly diminished (point-sized)'}
+  else{if(!cc)img='Between P and F, behind the mirror';else if(iInf)img='At infinity';else if(U<F)img='Behind the mirror';else if(at(U,2*F))img='At C';else if(U<2*F)img='Beyond C';else img='Between F and C';
+    size=iInf?'Highly magnified':at(Math.abs(m),1)?'Same size':Math.abs(m)>1?'Magnified':'Diminished'}
+  return{cc,F,fs,U,h,oInf,iInf,v,m,hi,real,erect:!real,img,size}}
+// objects 100 units tall standing on the axis (negative height = upside down); the arrow is a bright pointer, the candle burns, the tree is green
+function shapeM(c,kind,x,y0,hpx,alpha,t,tint){if(!hpx)return;const k=Math.abs(hpx)/100;c.save();c.globalAlpha=alpha;c.translate(x,y0);c.scale(k,hpx<0?-k:k);
+  if(kind==='candle'){c.fillStyle='#f6ead0';c.fillRect(-11,-66,22,66);c.fillStyle='rgba(0,0,0,.15)';c.fillRect(4,-66,7,66);c.strokeStyle='#3b3226';c.lineWidth=2;c.beginPath();c.moveTo(0,-66);c.lineTo(0,-74);c.stroke();
+    const fl=1+.06*Math.sin(t*13)+.04*Math.sin(t*7.3);c.fillStyle='#ff9f1c';c.beginPath();c.ellipse(0,-86,8,15*fl,0,0,TAU);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.ellipse(0,-83,4,8*fl,0,0,TAU);c.fill()}
+  else if(kind==='tree'){c.fillStyle='#8a5a34';c.fillRect(-6,-42,12,42);c.fillStyle='#2f9e44';for(const [cx,cy,r] of[[0,-70,26],[-17,-55,18],[17,-55,18],[0,-90,14]]){c.beginPath();c.arc(cx,cy,r,0,TAU);c.fill()}c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.arc(-6,-78,10,0,TAU);c.fill()}
+  else{c.strokeStyle=tint;c.lineWidth=clamp(5/k,3,10);c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(0,-82);c.stroke();c.fillStyle=tint;c.beginPath();c.moveTo(0,-100);c.lineTo(-13,-76);c.lineTo(13,-76);c.closePath();c.fill()}
+  c.restore()}
+// a yellow round -/+ tap button that changes control `key` by d steps
+const pm=(c,x,y,key,d)=>{c.fillStyle='#ffd43b';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,15,0,TAU);c.fill();c.stroke();c.fillStyle='#3a2200';c.fillRect(x-7,y-1.5,14,3);if(d>0)c.fillRect(x-1.5,y-7,3,14);window.PhysicaHandle(c,key,x,y,15,d)};
+let BOARD=null;
+const uCtl=R('u','Object distance |u|',2,INF,.5,30,'cm',1);uCtl.show=v=>v>=INF?'∞ (infinity)':`${fx(v,1)} cm`;
+add({...ch(10,'Light: Mirrors and Lenses','physics','NATURAL PHENOMENA'),id:'c8-spherical-mirrors',title:'Spherical mirrors: ray diagram',
+ description:'Concave and convex spherical mirrors: move the object - even to infinity - and see where the image forms and whether it is real or virtual, erect or inverted, magnified or diminished.',
+ formula:'1/v + 1/u = 1/f  ·  m = −v/u  ·  f = R/2',
+ observe:'A concave mirror gives a real, inverted image until the object comes inside F; then the image is virtual, erect and magnified. A convex mirror always gives a virtual, erect, diminished image between P and F.',
+ tryText:'Concave: drag the object from infinity towards the mirror and watch the image travel from F past C to infinity, then appear behind the mirror.',
+ controls:[S('type','Mirror','concave',[['concave','Concave'],['convex','Convex']]),S('obj','Object','arrow',[['arrow','Arrow'],['candle','Candle'],['tree','Tree']]),uCtl,R('f','Focal length |f|',5,20,1,12,'cm'),R('h','Object height',1,10,.5,5,'cm',1)],
+ handles:[{key:'h',axis:'y',dir:-1,per:SC},{key:'u',axis:'x',dir:-1,per:SC}],
+ kidGoal:{ask:'Make a BIG, upright image like a shaving mirror! Use the concave mirror and bring the object closer than F.',win:'Inside F (u < f) a concave mirror gives a virtual, erect, magnified image: 1/v = 1/f − 1/u gives a v behind the mirror with |v| > |u|.',test:p=>p.type!=='convex'&&p.u<p.f},
+ metrics:p=>{const s=solveM(p);return[N('Image position',s.img),N('Image distance v',s.iInf?'∞':`${fmt(s.v,2)} cm`),N('Magnification m',s.iInf?'∞':s.oInf?'≈ 0':fx(s.m,2)),N('Nature',s.real?'Real':'Virtual'),N('Orientation',s.erect?'Erect':'Inverted'),N('Size',s.size+(s.oInf||s.iInf||s.size.startsWith('Same')?'':` (${fx(Math.abs(s.m),2)}× the object)`))]},
+ presets:[['Concave · object at infinity',{type:'concave',u:INF,f:12}],['Concave · object beyond C',{type:'concave',u:34,f:12}],['Concave · object at C',{type:'concave',u:24,f:12}],['Concave · object between C and F',{type:'concave',u:18,f:12}],['Concave · object at F (image at infinity)',{type:'concave',u:12,f:12}],['Concave · object between P and F',{type:'concave',u:7,f:12}],['Convex · object at infinity',{type:'convex',u:INF,f:12}],['Convex · object in front',{type:'convex',u:24,f:12}]],
+ draw:(c,p,t)=>{const s=solveM(p),{cc,F}=s,side=cc?-1:1,Rr=2*F*SC,Cx=X+side*Rr,Fx=X+side*F*SC,Hm=Math.min(Rr*Math.sin(55*PI/180),HM),ang=Math.asin(Hm/Rr),win=cc&&s.U<F&&!s.oInf;
+  // the bench, the squared paper (one square = 5 cm) and the pins never change: drawn once into a picture and stamped every frame
+  if(!BOARD){const k=1.5,o=document.createElement('canvas');o.width=650*k;o.height=480*k;const q=o.getContext('2d');q.scale(k,k);q.translate(-20,-12);bg(q,'bench');
+    q.save();q.shadowColor='#0008';q.shadowBlur=14;q.shadowOffsetY=5;q.fillStyle='#fdfcf6';q.fillRect(30,80,630,316);q.restore();
+    q.save();q.beginPath();q.rect(30,80,630,316);q.clip();q.strokeStyle='#cfe0ee';q.lineWidth=1;q.beginPath();for(let x=X-40*Math.ceil((X-30)/40);x<660;x+=40){q.moveTo(x,80);q.lineTo(x,396)}for(let y=AX-40*Math.floor((AX-80)/40);y<396;y+=40){q.moveTo(30,y);q.lineTo(660,y)}q.stroke();q.restore();
+    for(const [x,y] of[[46,94],[644,94],[46,382],[644,382]]){q.save();q.shadowColor='#0006';q.shadowBlur=4;q.shadowOffsetY=2;dot(q,x,y,5,'#e03131','#a51111',1);q.restore();dot(q,x-1.5,y-1.5,1.6,'#fff')}BOARD=o}
+  c.drawImage(BOARD,20,12,650,480);
+  c.save();c.beginPath();c.rect(XL,TOP,XR-XL,BOT-TOP);c.clip();
+  // the sphere this mirror is cut from
+  c.save();c.globalAlpha=.5;c.strokeStyle='#8fa3b5';c.lineWidth=1.3;c.setLineDash([5,7]);c.beginPath();c.arc(Cx,AX,Rr,0,TAU);c.stroke();c.restore();
+  ln(c,XL,AX,XR,AX,'#3b4856',1.6);
+  // the mirror: a thick steel back, a bright silvered face and a highlight
+  const arc=()=>{c.beginPath();cc?c.arc(Cx,AX,Rr,-ang,ang):c.arc(Cx,AX,Rr,PI-ang,PI+ang)};
+  c.save();c.lineCap='round';c.translate(side>0?-4:4,4);c.strokeStyle='#0003';c.lineWidth=12;arc();c.stroke();c.translate(side>0?4:-4,-4);c.strokeStyle='#4d5964';c.lineWidth=11;arc();c.stroke();c.strokeStyle='#e7eef4';c.lineWidth=4.5;arc();c.stroke();c.strokeStyle='#ffffffcc';c.lineWidth=1.4;c.translate(side>0?-1.2:-1.5,0);arc();c.stroke();c.restore();
+  c.save();c.strokeStyle='#8b98a4';c.lineWidth=1.3;for(let a=-ang+.04;a<ang;a+=Math.max(.035,9/Rr)){const x0=Cx-side*Rr*Math.cos(a)+(cc?4:-4),y0=AX+Rr*Math.sin(a);c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+(cc?6:-6),y0-6);c.stroke()}c.restore();
+  // where a line meets the mirror, and where a ray leaves the paper
+  const hitArc=(A,d)=>{const ox=A[0]-Cx,oy=A[1]-AX,a=d[0]*d[0]+d[1]*d[1],b=2*(ox*d[0]+oy*d[1]),q=ox*ox+oy*oy-Rr*Rr,D=b*b-4*a*q;if(D<0)return null;const r=Math.sqrt(D),hs=[(-b-r)/(2*a),(-b+r)/(2*a)].filter(k=>k>0).map(k=>[A[0]+d[0]*k,A[1]+d[1]*k]).filter(h=>Math.abs(h[1]-AX)<=Hm+.5&&(cc?h[0]>=Cx:h[0]<=Cx));if(!hs.length)return null;return hs.sort((u,w)=>cc?w[0]-u[0]:u[0]-w[0])[0]};
+  const edge=(P0,d)=>{let k=1e9;if(d[0]>0)k=Math.min(k,(XR-P0[0])/d[0]);if(d[0]<0)k=Math.min(k,(XL-P0[0])/d[0]);if(d[1]>0)k=Math.min(k,(BOT-P0[1])/d[1]);if(d[1]<0)k=Math.min(k,(TOP-P0[1])/d[1]);return[P0[0]+d[0]*k,P0[1]+d[1]*k]};
+  const ox=s.oInf?null:X-s.U*SC,oy=s.oInf?null:AX-s.h*SC,O=s.oInf?null:[ox,oy],ix=s.iInf?null:X+s.v*SC,iy=s.iInf?null:AX-s.hi*SC,I=s.iInf?null:[ix,iy];
+  // the three standard rays
+  const rays=[],dirInf=[1,TH],Pp=[X,AX],Fp=[Fx,AX],Cp=[Cx,AX];
+  const via=(Q,col)=>{let A,d;if(s.oInf){d=dirInf;A=[XL,Q[1]-(Q[0]-XL)*d[1]/d[0]]}else{d=[Q[0]-O[0],Q[1]-O[1]];if(Math.abs(d[0])<1)return false;if(d[0]<0)d=[-d[0],-d[1]];A=O}const n=Math.hypot(d[0],d[1]);d=[d[0]/n,d[1]/n];const H=hitArc(A,d);if(!H||(!s.oInf&&H[0]<=O[0]+2))return false;rays.push({A,H,col});return true};
+  if(s.oInf){via(Pp,COL.r2);via(Fp,COL.r1)||via(Cp,COL.r1);via(Cp,COL.r3)}
+  else{const H=hitArc(O,[1,0]);if(H)rays.push({A:O,H,col:COL.r1});via(Pp,COL.r2);via(Fp,COL.r3)||via(Cp,COL.r3)}
+  const pulses=[];
+  for(const {A,H,col} of rays){ln(c,A[0],A[1],H[0],H[1],col,2.6);let d;if(s.iInf){const q=[X-ox,AX-oy];d=[-q[0],q[1]]}else if(s.real)d=[I[0]-H[0],I[1]-H[1]];else d=[H[0]-I[0],H[1]-I[1]];
+    const n=Math.hypot(d[0],d[1])||1;d=[d[0]/n,d[1]/n];if(d[0]>0)d=[-d[0],-d[1]];const E=edge(H,d);ln(c,H[0],H[1],E[0],E[1],col,2.6);
+    if(!s.real&&!s.iInf){const B=edge(H,[-d[0],-d[1]]),far=Math.hypot(I[0]-H[0],I[1]-H[1])<Math.hypot(B[0]-H[0],B[1]-H[1])?I:B;ln(c,H[0],H[1],far[0],far[1],col,1.8,[7,6])}
+    pulses.push([A,H,E,col])}
+  // light pulses travel along the rays (arrow heads are the little dots at the middle of each ray)
+  for(const [A,H,E,col] of pulses){const l1=Math.hypot(H[0]-A[0],H[1]-A[1]),l2=Math.hypot(E[0]-H[0],E[1]-H[1]),LL=l1+l2;if(LL<1)continue;for(let k=0;k<2;k++){const dd=((t*150+k*LL/2)%LL+LL)%LL,Q=dd<l1?[A[0]+(H[0]-A[0])*dd/l1,A[1]+(H[1]-A[1])*dd/l1]:[H[0]+(E[0]-H[0])*(dd-l1)/l2,H[1]+(E[1]-H[1])*(dd-l1)/l2];c.globalAlpha=.3;dot(c,Q[0],Q[1],8,col);c.globalAlpha=1;dot(c,Q[0],Q[1],4.5,col,'#fff',1.5)}}
+  // P, F, C dots on the axis
+  const marks=[['P',X],['F',Fx],['C',Cx]];for(const [,x] of marks)if(x>XL+4&&x<XR-4)dot(c,x,AX,4,'#c92a2a','#fff',1.5);
+  // object, then image
+  if(!s.oInf)shapeM(c,p.obj,ox,AX,s.h*SC,1,t,COL.obj);
+  let imgOn=false,hp=0;
+  if(!s.iInf&&ix>=XL&&ix<=XR){hp=s.hi*SC;imgOn=true;const col=s.real?COL.real:COL.virt;
+    if(Math.abs(hp)<3)dot(c,ix,AX,4.5,col);else shapeM(c,p.obj,ix,AX,hp,s.real?.92:.5,t,col);
+    if(!s.real){c.save();c.strokeStyle=col;c.setLineDash([5,5]);c.lineWidth=1.6;ln(c,ix,AX,ix,clamp(iy,TOP,BOT),col,1.6,[5,5]);c.restore()}}
+  c.restore();
+  // handles: the yellow dot on the tip changes the height, the one under the base slides the object along the axis (to the far left = infinity)
+  const hx=s.oInf?XL+34:ox,gy=AX+16;
+  if(!s.oInf){grip(c,ox,oy-14,true);window.PhysicaHandle(c,'h',ox,oy-14,15)}
+  grip(c,hx,gy,false);window.PhysicaHandle(c,'u',hx,gy,15);
+  const L=lay(c,[[56,96,260,38]]),fy=s.oInf?gy:oy-14,fxh=s.oInf?hx:ox;
+  L.block(hx-15,gy-15,30,30);if(!s.oInf)L.block(ox-15,oy-29,30,30);L.block(fxh-45,fy-15-12-11,90,22);
+  // focal-length buttons
+  pm(c,84,378,'f',-1);pm(c,216,378,'f',1);L.block(66,362,168,32);
+  c.save();c.font='700 13.5px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=COL.ink;c.fillText('f = '+F+' cm',150,378);c.restore();
+  // heading
+  c.save();c.font='800 15px system-ui,sans-serif';c.textBaseline='middle';c.fillStyle=cc?'#c92a2a':'#1864ab';c.fillText(cc?'CONCAVE MIRROR':'CONVEX MIRROR',62,106);c.fillStyle=COL.mute;c.font='700 13.5px system-ui,sans-serif';c.fillText(`f = ${fmt(s.fs,0)} cm · R = ${fmt(2*s.fs,0)} cm`,62,124);c.restore();
+  // labels (never overlapping)
+  for(const [l,x] of marks)if(x>XL+8&&x<XR-8)L.add(l,x,AX+20,'#c92a2a','center',15);else L.add(l+(x<XL?' ←':' →'),clamp(x,XL+30,XR-30),AX+20,'#c92a2a','center',14);
+  if(!s.oInf)L.add('Object',ox,oy-40,COL.obj);else L.add('Object at infinity',XL+78,AX-44,COL.obj);
+  if(s.iInf)L.add('Image at infinity',(XL+X)/2,TOP+30,COL.real);
+  else if(imgOn)L.add(s.real?'Real image':'Virtual image',clamp(ix,XL+44,XR-44),hp>=0?iy-20:iy+24,s.real?COL.real:COL.virt);
+  else L.add(`Image far ${ix<XL?'left':'behind'}`,clamp(ix,XL+60,XR-60),AX-60,s.real?COL.real:COL.virt);
+  // u and v along the bottom
+  const dim=(x0,x1,y,label,col)=>{const a=clamp(x0,XL,XR),b=clamp(x1,XL,XR);if(Math.abs(b-a)<6)return;ln(c,a,y,b,y,col,1.6,[4,3]);for(const x of[a,b])ln(c,x,y-5,x,y+5,col,1.6);L.add(label,(a+b)/2,y-13,col)};
+  if(!s.oInf)dim(ox,X,334,`u = ${fmt(-s.U)} cm`,COL.obj);else L.add('u = −∞',XL+50,321,COL.obj);
+  if(!s.iInf)dim(X,ix,360,`v = ${fmt(s.v)} cm`,s.real?COL.real:COL.virt);else L.add('v = ∞',XL+50,347,COL.real);
+  if(win)cheer(c,t,340,150,120);
+  },
+ assumption:'Paraxial rays: the reflected rays are drawn through the image given by the mirror formula, as in textbook ray diagrams. Cartesian sign convention, distances from the pole P. One paper square is 5 cm.'});
+}
+
 done();
 })();
