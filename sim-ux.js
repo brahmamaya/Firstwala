@@ -64,9 +64,26 @@ function related() {
   host.append(row);
 }
 
+// ---- ?perf: a small local read-out of this device's load timings (nothing is sent anywhere); lets the owner see WHERE a slow first visit spends its time
+function perf() {
+  if (!/[?&]perf\b/.test(location.search)) return;
+  const lt = []; try { new PerformanceObserver(l => lt.push(...l.getEntries())).observe({ type: 'longtask', buffered: true }) } catch {}
+  let lcp = 0; try { new PerformanceObserver(l => { lcp = l.getEntries().at(-1).startTime }).observe({ type: 'largest-contentful-paint', buffered: true }) } catch {}
+  const show = () => {
+    const n = performance.getEntriesByType('navigation')[0], r = performance.getEntriesByType('resource'), f = Object.fromEntries(performance.getEntriesByType('paint').map(e => [e.name, e.startTime])), ms = v => Math.round(v) + ' ms';
+    const big = r.slice().sort((a, b) => b.transferSize - a.transferSize).slice(0, 3).map(e => e.name.split('/').pop().split('?')[0] + ' ' + Math.round(e.transferSize / 1024) + ' KB (' + ms(e.duration) + ')');
+    const rows = ['PHYSICA LOAD TIMINGS (stays on this device)', 'DNS ' + ms(n.domainLookupEnd - n.domainLookupStart), 'Connect+TLS ' + ms(n.connectEnd - n.connectStart), 'Wait for first byte ' + ms(n.responseStart - n.requestStart),
+      'HTML download ' + ms(n.responseEnd - n.responseStart), 'First paint ' + ms(f['first-contentful-paint'] || 0), 'Biggest paint ' + ms(lcp), 'DOM ready ' + ms(n.domContentLoadedEventEnd), 'Loaded ' + ms(n.loadEventEnd),
+      'Files ' + r.length + ', ' + Math.round(r.reduce((a, e) => a + e.transferSize, 0) / 1024) + ' KB', 'Busy main thread ' + ms(lt.reduce((a, e) => a + e.duration, 0)) + ' in ' + lt.length + ' long tasks', 'Service worker ' + (navigator.serviceWorker?.controller ? 'active (repeat visit)' : 'not yet (first visit)'),
+      'Connection ' + (navigator.connection ? navigator.connection.effectiveType + ', ' + navigator.connection.rtt + ' ms rtt' : 'n/a'), 'Biggest files: ' + big.join('; ')];
+    const box = mk('pre', 'perf-readout', rows.join('\n')); box.style.cssText = 'position:fixed;z-index:99999;left:8px;right:8px;bottom:8px;margin:0;padding:10px;font:12px/1.4 monospace;white-space:pre-wrap;background:#000c;color:#9ff;border-radius:8px'; document.body.append(box);
+  };
+  document.readyState === 'complete' ? setTimeout(show, 2500) : addEventListener('load', () => setTimeout(show, 2500), { once: true });
+}
+
 function onSim() { learn(); related() }
 function init() {
-  theory(); tagTabs(); limitControls(); onSim();
+  perf(); theory(); tagTabs(); limitControls(); onSim();
   new MutationObserver(tagTabs).observe($('simulation-tabs'), { childList: true });
   new MutationObserver(limitControls).observe($('controls'), { childList: true });
   new MutationObserver(onSim).observe($('title'), { childList: true });
