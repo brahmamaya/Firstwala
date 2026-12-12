@@ -204,5 +204,36 @@ redo('rotation',{
   lb(c,'Torque = '+(F*r).toFixed(1)+' N·m',224,372,'center');lb(c,'Spin-up '+al.toFixed(2)+' rad/s²',470,372,'center');
   goal(c,t,won,'Goal: speed up by 5 rad/s² or more','Fast spin-up!  α = F r / I')},
 });
+
+/* ===================== Gravity: a satellite circling a blue Earth in space ===================== */
+const GR_WIN=p=>p.altitude===400;
+redo('gravity',{
+ handles:[{key:'altitude',axis:'y',dir:-1,per:240/1800}],
+ kidGoal:{ask:'Park the satellite at 400 km, where the space station flies!',win:'Space station height! Gravity gives v = √(GM / r): the higher the orbit, the slower it goes.',test:GR_WIN},
+ draw:(c,p,t)=>{const alt=p.altitude,r=6371+alt,v=Math.sqrt(3.986e5/r),T=TAU*r/v,cx=370,cy=243,Re=80,ro=Re+10+alt*.025,ang=t*TAU*2000/T-.7,sx=cx+ro*Math.cos(ang),sy=cy+ro*Math.sin(ang),won=GR_WIN(p),ly=370-(alt-200)*240/1800;
+  // deep-blue space with stars, the Earth with oceans, land and an atmosphere glow, lit from the left (cached)
+  layer(c,'gr','x',c=>{let g=c.createLinearGradient(0,12,0,492);g.addColorStop(0,'#0b1233');g.addColorStop(1,'#241552');c.fillStyle=g;c.fillRect(20,12,650,480);
+   let s=7;for(let i=0;i<110;i++){s=(s*9301+49297)%233280;const x=20+s/233280*650;s=(s*9301+49297)%233280;const y=12+s/233280*480;dot(c,x,y,i%9?.9:1.7,i%5?'#ffffffb0':'#ffe9a8')}
+   g=c.createRadialGradient(cx,cy,Re,cx,cy,Re+22);g.addColorStop(0,'#74c0fcaa');g.addColorStop(1,'#74c0fc00');c.fillStyle=g;c.beginPath();c.arc(cx,cy,Re+22,0,TAU);c.fill();
+   c.save();c.beginPath();c.arc(cx,cy,Re,0,TAU);c.clip();g=c.createRadialGradient(cx-30,cy-30,10,cx,cy,Re);g.addColorStop(0,'#4dabf7');g.addColorStop(1,'#1864ab');c.fillStyle=g;c.fillRect(cx-Re,cy-Re,2*Re,2*Re);
+   c.fillStyle='#51b04f';for(const [dx,dy,w,h,a] of[[-30,-30,34,22,.4],[-8,-4,22,38,-.3],[28,-22,30,18,.2],[34,26,26,20,-.5],[-44,20,22,24,.3],[10,46,28,12,0]]){c.beginPath();c.ellipse(cx+dx,cy+dy,w,h,a,0,TAU);c.fill()}
+   c.fillStyle='#e9f5ffcc';for(const [dx,dy,w] of[[-20,-52,26],[30,8,22],[-40,36,24],[6,-18,18]]){c.beginPath();c.ellipse(cx+dx,cy+dy,w,6,.2,0,TAU);c.fill()}
+   g=c.createRadialGradient(cx-34,cy-34,Re*.8,cx-34,cy-34,Re*2.2);g.addColorStop(0,'#0000');g.addColorStop(1,'#050a2a99');c.fillStyle=g;c.fillRect(cx-Re,cy-Re,2*Re,2*Re);c.restore();
+   // the altitude ladder: a rocket-scale bar with ticks
+   c.save();c.shadowColor='#0008';c.shadowBlur=6;c.shadowOffsetY=2;box(c,598,118,24,262,'#ffd54a','#c99a12',6);c.restore();c.strokeStyle='#5a4300';c.lineWidth=1.2;c.beginPath();for(let k=200,i=0;k<=2000;k+=200,i++){const y=370-(k-200)*240/1800;c.moveTo(598,y);c.lineTo(598+(k%1000?7:13),y)}c.stroke()});
+  // twinkling stars, the orbit as a dotted ring, then the satellite with its two arrows
+  for(let i=0;i<6;i++){const a=.4+.6*Math.sin(t*2+i*1.7);c.save();c.globalAlpha=a;dot(c,60+(i*113)%560,120+((i*71)%240),2,'#fff');c.restore()}
+  c.save();c.strokeStyle='#ffffff70';c.lineWidth=2;c.setLineDash([3,7]);c.beginPath();c.arc(cx,cy,ro,0,TAU);c.stroke();c.restore();
+  c.save();c.translate(sx,sy);c.rotate(ang+PI/2);spr(c,'sat',-32,-18,64,36,g=>{g.shadowColor='#0008';g.shadowBlur=5;g.shadowOffsetY=2;
+   for(const sg of[-1,1]){let q=g.createLinearGradient(0,-5,0,5);q.addColorStop(0,'#4dabf7');q.addColorStop(1,'#1c4fa0');g.fillStyle=q;g.fillRect(sg>0?9:-30,-5,21,10);g.strokeStyle='#d0ebff';g.lineWidth=.8;g.beginPath();for(let i=1;i<4;i++){const x=(sg>0?9:-30)+i*5.25;g.moveTo(x,-5);g.lineTo(x,5)}g.moveTo(sg>0?9:-30,0);g.lineTo(sg>0?30:-9,0);g.stroke()}
+   g.shadowColor='transparent';box(g,-9,-9,18,18,'#ffd43b','#b8860b',3);g.fillStyle='#ffe9a0';g.fillRect(-6,-6,12,4);dot(g,0,10,4,'#dee2e6','#868e96',1);g.strokeStyle='#dee2e6';g.lineWidth=1.5;g.beginPath();g.moveTo(0,9);g.lineTo(0,15);g.stroke()});c.restore();
+  ar(c,sx+(cx-sx)*.12,sy+(cy-sy)*.12,sx+(cx-sx)*.42,sy+(cy-sy)*.42,'#ffd43b',4,11);ar(c,sx-Math.sin(ang)*12,sy+Math.cos(ang)*12,sx-Math.sin(ang)*(v*8+8),sy+Math.cos(ang)*(v*8+8),'#69db7c',4,11);
+  // drag knob on the ladder: altitude 200 km at the bottom, 2000 km at the top
+  knob(c,610,ly,true,'altitude',20);PT(c,'Height',610,392,'#fff3bf',13,'center');
+  row(c,150,'altitude','Height '+alt+' km');
+  lb(c,'Speed '+v.toFixed(2)+' km/s',34,290);lb(c,'One lap '+(T/60).toFixed(1)+' min',34,318);
+  PT(c,'→ it moves sideways',34,350,'#b2f2bb',13);PT(c,'↙ gravity pulls it in',34,370,'#ffe066',13);
+  goal(c,t,won,'Goal: park it at 400 km (space station)','Space station!  v = √(GM/r)')},
+});
 done();
 })();
