@@ -521,5 +521,48 @@ add({...E6,id:'c9-connected-blocks',title:'Two connected blocks',
   if(Math.abs(a-5)<.05)cheer(c,t,'5 m/s²!')},
  assumption:'Smooth floor (no friction), light string that does not stretch; the pull acts on the front trolley. Each slab is 1 kg.'});
 
+/* ======================= Chapter 1: dimensional analysis of a pendulum (a real pendulum on a lab stand) ======================= */
+// the worlds whose gravity the g-strip shows [g in m/s², name, colour]; a made-up value gets no name
+const WORLDS=[[1.6,'Moon','#adb5bd'],[3.7,'Mars','#e8590c'],[9.8,'Earth','#339af0'],[24.8,'Jupiter','#f59f00']];
+add({...E1,id:'c9-dimensional-analysis',title:'Dimensional analysis of a pendulum',
+ description:'Test which quantities can set a pendulum’s period by matching dimensions on both sides.',
+ formula:'T = k L^a g^b m^c → a = ½, b = −½, c = 0',
+ observe:'Changing the bob’s mass leaves the period unchanged — exactly as dimensional analysis predicts.',
+ tryText:'Make the bob five times heavier. Then quadruple the length instead.',
+ controls:[R('L','String length L',.2,3,.05,1,'m',2),R('g','Gravitational field g',1.6,25,.1,9.8,'m/s²',1),R('m','Bob mass m',.1,5,.1,.5,'kg',1)],
+ handles:[{key:'L',axis:'y',dir:1,per:76},{key:'m',axis:'y',dir:-1,per:16},{key:'g',axis:'x',dir:1,per:3.85}],
+ kidGoal:{ask:'Build a pendulum that swings once every 3 seconds! Slide the length (or the gravity) until the stopwatch lap is 3 s.',win:'T = 2π√(L/g): only the length and gravity matter. The mass never appears in the formula.',test:p=>Math.abs(2*PI*Math.sqrt(p.L/p.g)-3)<.05},
+ metrics:p=>[N('[T] =','[L]^½ [LT⁻²]^−½ = [T] ✓'),N('Period 2π√(L/g)',2*PI*Math.sqrt(p.L/p.g),'s',3),N('Mass exponent c','0 (mass cancels)'),N('Constant k','2π (found by experiment)')],
+ draw:(c,p,t)=>{const {L,g,m}=p,T=2*PI*Math.sqrt(L/g),th=.32*Math.cos(TAU*t/T),Ls=76*L,px=235,py=116,bx=px+Ls*Math.sin(th),by=py+Ls*Math.cos(th),rb=8+6*Math.cbrt(m),ink='#1f3b57';
+  // lab wall and wooden bench
+  const wg=c.createLinearGradient(0,12,0,372);wg.addColorStop(0,'#dfe9f0');wg.addColorStop(1,'#f4f6f3');c.fillStyle=wg;c.fillRect(20,12,650,360);
+  const bt=c.createLinearGradient(0,372,0,384);bt.addColorStop(0,'#e0b06a');bt.addColorStop(1,'#b8812f');c.fillStyle=bt;c.fillRect(20,372,650,12);const bf=c.createLinearGradient(0,384,0,492);bf.addColorStop(0,'#8d5d2f');bf.addColorStop(1,'#6b4423');c.fillStyle=bf;c.fillRect(20,384,650,108);
+  // stand: steel rod, base plate, horizontal arm and a ring where the string hangs
+  const sg=c.createLinearGradient(124,0,136,0);sg.addColorStop(0,'#e3e8ec');sg.addColorStop(1,'#7c8791');c.save();c.shadowColor='#0004';c.shadowBlur=8;c.shadowOffsetX=4;c.shadowOffsetY=3;c.fillStyle=sg;c.fillRect(124,104,12,268);c.fillRect(124,104,128,9);box(c,92,364,100,10,'#6a7279','#454c52',3);c.restore();dot(c,130,108,9,'#aab2ba','#6a7279',2);dot(c,px,111,4.5,null,'#495057',2.5);
+  // metre stick beside the swing: its yellow knob is the handle that makes the string longer or shorter
+  box(c,335,py,20,228,'#ffe066','#c9a227',3);for(let i=0;i<=6;i++){ln(c,335,py+i*38,i%2?345:355,py+i*38,'#7a5c00',1.6);}
+  ln(c,px,py+Ls,345,py+Ls,'#ffffffcc',1.8,[5,5]);dot(c,345,py+Ls,11,'#ff922b','#fff',3);window.PhysicaHandle(c,'L',345,py+Ls,16);
+  // swing path, soft shadow, string and the brass bob (bigger for a bigger mass)
+  c.save();c.strokeStyle='#adb5bd';c.lineWidth=1.5;c.setLineDash([4,5]);c.beginPath();c.arc(px,py,Ls,PI/2-.32,PI/2+.32);c.stroke();c.restore();
+  c.fillStyle='#0003';c.beginPath();c.ellipse(bx,374,rb*.9,3.5,0,0,TAU);c.fill();ln(c,px,py,bx,by,'#4a3b2a',2);
+  const bg2=c.createRadialGradient(bx-rb*.35,by-rb*.35,rb*.1,bx,by,rb);bg2.addColorStop(0,'#fff3b0');bg2.addColorStop(.5,'#e0a526');bg2.addColorStop(1,'#8a5a10');c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;c.fillStyle=bg2;c.beginPath();c.arc(bx,by,rb,0,TAU);c.fill();c.restore();
+  // a pile of brass discs (0.5 kg each): drag its top up and down, or tap − / +
+  const nd=Math.ceil(m*2),dTop=372-8*nd;for(let i=0;i<nd;i++){c.save();c.shadowColor='#0004';c.shadowBlur=3;c.shadowOffsetY=1;c.fillStyle=i%2?'#d9a441':'#c48a2c';c.beginPath();c.roundRect(36,364-8*i,52,8,3);c.fill();c.restore()}
+  window.PhysicaHandle(c,'m',62,dTop,26);LB(c,'m = '+m.toFixed(1)+' kg',28,dTop-20,'left',13);LB(c,'L = '+L.toFixed(2)+' m',28,100,'left',13);
+  // gravity strip on the bench front: drag the knob from the Moon to Jupiter
+  const GX=v=>255+(v-1.6)/23.4*90,w=WORLDS.find(q=>Math.abs(q[0]-g)<.35);ln(c,255,388,345,388,'#2a1a0c',12);for(const q of WORLDS)dot(c,GX(q[0]),388,5.5,q[2],'#fff',1.5);dot(c,GX(g),388,12,'#ffd43b','#fff',3);window.PhysicaHandle(c,'g',GX(g),388,15);
+  LB(c,'g = '+g.toFixed(1)+(w?' '+w[1]:''),112,388,'left',13);pm(c,46,388,'m',-5);pm(c,88,388,'m',5);
+  // the dimension card
+  c.save();c.shadowColor='#0004';c.shadowBlur=10;c.shadowOffsetY=3;box(c,385,78,277,212,'#fffdf5','#d8cfae',10);c.restore();
+  PT(c,'T = k · L^a · g^b · m^c',523,96,ink,14,'center','800');
+  for(const [x,y,s,bgc,fc] of[[395,112,'[T] = s','#d0ebff','#1864ab'],[531,112,'[L] = m','#d3f9d8','#2b8a3e'],[395,142,'[g] = m s⁻²','#ffe8cc','#d9480f'],[531,142,'[m] = kg','#e5dbff','#6741d9']]){box(c,x,y,124,24,bgc,null,8);PT(c,s,x+62,y+12.5,fc,13,'center','800')}
+  PT(c,'metres:   a + b = 0',399,192,'#2b8a3e',13.5,'left','800');PT(c,'seconds:   −2b = 1',399,218,'#1864ab',13.5,'left','800');PT(c,'kg:   c = 0   (mass drops out!)',399,244,'#6741d9',13.5,'left','800');PT(c,'a = ½, b = −½  →  T = k √(L/g)',523,272,ink,14,'center','800');
+  // stopwatch: one lap of the hand = one swing, so its lap time is the period
+  const sx=432,sy=342,sr=38,ag=-PI/2+TAU*cycle(t,T)/T;c.save();c.shadowColor='#0005';c.shadowBlur=9;c.shadowOffsetY=4;box(c,sx-6,sy-sr-13,12,10,'#aab2ba','#6a7279',3);dot(c,sx,sy,sr+5,'#c9d0d6');c.restore();dot(c,sx,sy,sr,'#fff');
+  for(let i=0;i<12;i++){const a=i*TAU/12;ln(c,sx+Math.cos(a)*(sr-6),sy+Math.sin(a)*(sr-6),sx+Math.cos(a)*(sr-1),sy+Math.sin(a)*(sr-1),ink,2)}ln(c,sx,sy,sx+Math.cos(ag)*(sr-9),sy+Math.sin(ag)*(sr-9),'#d62828',3);dot(c,sx,sy,4,ink);
+  LB(c,'One swing: '+T.toFixed(2)+' s',482,330,'left',13);LB(c,'k = '+(T/Math.sqrt(L/g)).toFixed(2)+' = 2π',482,362,'left',13);
+  if(Math.abs(T-3)<.05)cheer(c,t,'3 seconds!')},
+ assumption:'Small-angle simple pendulum; k = 2π cannot come from dimensions and is supplied by experiment or theory.'});
+
 done();
 })();
