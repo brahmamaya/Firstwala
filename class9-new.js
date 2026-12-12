@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 const {R,S,N,clamp,cycle,pack,PI,TAU}=window.PhysicaLab;
-const {ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer}=window.PhysicaGradeKit;
+const {ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer,trk,grip}=window.PhysicaGradeKit;
 const {add,done}=pack();
 // a yellow round -/+ tap button that changes control `key` by d steps (registered as a handle); one place for every sim
 const pm=(c,x,y,key,d)=>{c.fillStyle='#ffd43b';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,15,0,TAU);c.fill();c.stroke();c.fillStyle='#3a2200';c.fillRect(x-7,y-1.5,14,3);if(d>0)c.fillRect(x-1.5,y-7,3,14);window.PhysicaHandle(c,key,x,y,15,d)};
@@ -422,6 +422,142 @@ add({...E13,id:'c9-water-cycle',title:'The water cycle and energy from the Sun',
   LB(c,'Wind to land '+p.f+'%',170,232,'left',12);LB(c,'Sunlight '+p.i+' W/m²',30,100,'left',12);LB(c,'Evaporation '+ev.toFixed(1)+' mm/day',30,284,'left',12);LB(c,'Cloud: vapour condenses',470,100,'left',12);LB(c,'Rain '+rain.toFixed(1)+' mm/day',590,385,'right',12);LB(c,'River back to the sea',305,372,'left',12);
   if(rain>=3)cheer(c,t,'It is pouring!')},
  assumption:'Steady state: 60% of the absorbed sunlight goes into evaporation (the rest heats the air and water); latent heat 2.45 MJ/kg; all the vapour that goes over land falls as rain and flows back by rivers.'});
+
+/* ======================= Rebuilt Class 9 sims, batch 2: energy, gun recoil, standing waves, v-t graph (were flat diagrams) ======================= */
+// Ball state kept between frames: it really rolls in a bowl h = k x² (energy is conserved by the model) and restarts from the rim when the start height changes.
+const BW={x:0,v:0,H:-1,rot:0,ts:0,t0:0};
+add({...E7,id:'c9-energy',title:'Conservation of energy',
+ description:'Watch gravitational potential energy turn into kinetic energy on a frictionless track.',
+ formula:'E = mgh + ½mv²',
+ observe:'As the ball goes lower, potential energy falls and kinetic energy rises.',
+ tryText:'Double the starting height. How does the maximum speed change?',
+ controls:[R('height','Starting height',3,8,.5,6,'m',1),R('mass','Ball mass',1,10,1,3,'kg')],
+ handles:[{key:'height',axis:'y',dir:-1,per:30},{key:'mass',axis:'y',dir:-1,per:10}],
+ kidGoal:{ask:'Send the ball through the bottom at 12 m/s or faster! Slide the yellow knob up the pole to start it higher.',win:'v = √(2gh): at the bottom all the potential energy has become kinetic energy. A higher start gives a faster ball; the mass does not change the speed.',test:p=>Math.sqrt(19.6*p.height)>=12},
+ metrics:p=>[N('Total energy',`${(p.mass*9.8*p.height).toFixed(0)} J`),N('Peak speed',`${Math.sqrt(2*9.8*p.height).toFixed(1)} m/s`)],
+ draw:(c,p,t)=>{const S=30,k=.136,g=9.8,H=p.height,m=p.mass,cx=345,gy=360,now=performance.now(),rb=9+m,hh=x=>k*x*x,Y=x=>gy-Math.min(hh(x),8.3)*S;
+  if(BW.H!==H){BW.H=H;BW.x=-Math.sqrt(H/k);BW.v=0;BW.t0=now;BW.ts=0}
+  const dt=BW.ts?Math.min(.04,(now-BW.ts)/1000):0;BW.ts=now;
+  // 10 small steps per frame: tangential acceleration on the curve, then the speed is reset to what energy conservation allows (stops numerical drift)
+  if(now-BW.t0>700)for(let i=0;i<10;i++){const d=dt/10,s=2*k*BW.x;BW.v-=(g*s+s*2*k*BW.v*BW.v)/(1+s*s)*d;BW.x+=BW.v*d;const s2=2*k*BW.x,vv=Math.sqrt(Math.max(0,2*g*(H-hh(BW.x))/(1+s2*s2)));if(Math.abs(BW.v)>.05)BW.v=Math.sign(BW.v)*vv;BW.rot+=BW.v*d*Math.sqrt(1+s2*s2)*S/rb}
+  const sy=-2*k*BW.x,q=Math.sqrt(1+sy*sy),h=hh(BW.x),vs=Math.sqrt(Math.max(0,2*g*(H-h))),E=m*g*H,PE=m*g*h,KE=Math.max(0,E-PE),ys=gy-H*S,xe=Math.sqrt(H/k)*S,win=Math.sqrt(2*g*H)>=12;
+  scene(c,t,492,'#000','#000');
+  // the skate bowl: brown earth with a grass edge, and the ground level line the ball starts from
+  c.save();const dg=c.createLinearGradient(0,100,0,492);dg.addColorStop(0,'#b5803f');dg.addColorStop(1,'#7a4f27');c.fillStyle=dg;c.beginPath();c.moveTo(20,492);for(let x=20;x<=670;x+=5)c.lineTo(x,Y((x-cx)/S));c.lineTo(670,492);c.closePath();c.fill();
+  c.lineJoin='round';c.beginPath();for(let x=20;x<=670;x+=5){const y=Y((x-cx)/S);x===20?c.moveTo(x,y):c.lineTo(x,y)}c.strokeStyle='#4aa23c';c.lineWidth=9;c.stroke();c.strokeStyle='#86d46f';c.lineWidth=3;c.stroke();c.restore();
+  ln(c,cx-xe,ys,cx+xe,ys,'#ffffffcc',2,[6,6]);
+  // measuring pole with a tick every metre; the yellow knob sets the start height
+  c.save();c.shadowColor='#0004';c.shadowBlur=5;c.fillStyle='#c79a5b';c.fillRect(cx-4,gy-8.3*S,8,8.3*S);c.restore();for(let i=1;i<=8;i++)ln(c,cx-9,gy-i*S,cx+9,gy-i*S,'#5b3a16',2);
+  dot(c,cx,ys,12,'#ffd43b','#fff',3);c.fillStyle='#3a2200';c.beginPath();c.moveTo(cx,ys-8);c.lineTo(cx-4,ys-3);c.lineTo(cx+4,ys-3);c.moveTo(cx,ys+8);c.lineTo(cx-4,ys+3);c.lineTo(cx+4,ys+3);c.fill();window.PhysicaHandle(c,'height',cx,ys,18);
+  LB(c,'H = '+H.toFixed(1)+' m',cx+18,ys,'left',13);
+  // the ball sits on the surface and spins as it rolls
+  const bx=cx+BW.x*S+(rb+3)*sy/q,by=Y(BW.x)-(rb+3)/q;c.save();c.translate(bx,by);c.rotate(BW.rot);c.shadowColor='#0006';c.shadowBlur=8;c.shadowOffsetY=3;dot(c,0,0,rb,'#e8453c');c.shadowColor='transparent';c.fillStyle='#ffd43b';for(let i=0;i<3;i++){c.beginPath();c.moveTo(0,0);c.arc(0,0,rb,i*TAU/3,i*TAU/3+PI/3);c.fill()}dot(c,0,0,rb*.28,'#fff');dot(c,0,0,rb,null,'#8a1f17',1.5);c.restore();dot(c,bx-rb*.35,by-rb*.35,rb*.18,'#ffffff77');
+  // energy panel: one bar of the total energy split into potential (blue) and kinetic (orange)
+  box(c,28,244,148,144,'#fff8e6ee','#d8cfae',10);PT(c,'Energy',102,260,'#1f3b57',14,'center','800');const bh=100,pe=PE/E*bh;box(c,38,272,24,bh,'#0000001a',null,4);c.fillStyle='#3b82f6';c.fillRect(38,372-pe,24,pe);c.fillStyle='#ff922b';c.fillRect(38,272,24,bh-pe);c.strokeStyle='#1f3b57';c.lineWidth=1.5;c.strokeRect(38,272,24,bh);
+  PT(c,'KE '+KE.toFixed(0)+' J',72,284,'#c2410c',14,'left','800');PT(c,'PE '+PE.toFixed(0)+' J',72,308,'#1d4ed8',14,'left','800');PT(c,'v = '+vs.toFixed(1)+' m/s',72,332,'#1f3b57',13);PT(c,'Total '+E.toFixed(0)+' J',72,356,'#1f3b57',14,'left','800');
+  LB(c,'Ball mass '+m+' kg',cx,388,'center',13);pm(c,cx-86,388,'mass',-1);pm(c,cx+86,388,'mass',1);
+  if(win)cheer(c,t,'Fast ball!')},
+ assumption:'A frictionless bowl (height h = 0.136 x²) and a point-like ball: no air drag, and the spin energy is ignored, so mgh turns completely into ½mv² and back. The ball restarts from the rim when you change the height.'});
+
+/* ======================= Chapter 6: a toy cannon on a cart recoils when it fires ======================= */
+add({...E6,id:'c9-gun-recoil',title:'Recoil of a gun',
+ description:'Fire a bullet from a gun on a frictionless cart. Momentum conservation fixes the recoil speed.',
+ formula:'M V = m v  →  V = mv / M',
+ observe:'Total momentum stays zero, yet the bullet carries far more kinetic energy than the gun.',
+ tryText:'Make the gun heavier. How does the recoil speed and the energy split change?',
+ controls:[R('m','Bullet mass',5,50,1,10,'g'),R('v','Muzzle speed',100,900,10,400,'m/s'),R('M','Gun mass',1,8,.1,3,'kg',1)],
+ handles:[{key:'v',axis:'x',dir:1,per:.1875},{key:'M',axis:'x',dir:1,per:150/7},{key:'m',axis:'x',dir:1,per:150/45}],
+ kidGoal:{ask:'Fire a fast bullet (500 m/s or more) but make the gun recoil slower than 1 m/s! Which knob helps?',win:'V = mv / M: the bullet and the gun get the same momentum, so a heavier gun recoils more slowly.',test:p=>p.v>=500&&p.m/1000*p.v/p.M<1},
+ metrics:p=>{const m=p.m/1000,V=m*p.v/p.M;return[N('Recoil speed',V,'m/s'),N('Bullet momentum',m*p.v,'kg m/s'),N('Bullet KE',.5*m*p.v**2,'J',0),N('Gun KE',.5*p.M*V*V,'J',1)]},
+ draw:(c,p,t)=>{const m=p.m/1000,V=m*p.v/p.M,T=4.4,tt=cycle(t,T),tau=Math.max(0,tt-.8),sp=220*V/(V+2),cxc=330-Math.min(195,sp*tau),vpx=100+p.v*.75,mx0=448,run=mx0+vpx*tau,xb=Math.min(592,run),al=clamp(tt/.3,0,1)*clamp((T-tt)/.4,0,1),nb=Math.ceil(p.M),win=p.v>=500&&V<1,ty=240;bg(c,'bench');
+  // metal rail, and a target board on a stand at the end
+  c.save();c.shadowColor='#0007';c.shadowBlur=10;c.shadowOffsetY=5;const rg=c.createLinearGradient(0,300,0,311);rg.addColorStop(0,'#dfe6ea');rg.addColorStop(1,'#8a979f');box(c,30,300,620,11,rg,'#5d6a72',3);c.restore();
+  ln(c,618,270,606,300,'#3a2a18',5);ln(c,642,270,654,300,'#3a2a18',5);c.save();c.shadowColor='#0006';c.shadowBlur=8;c.shadowOffsetY=3;dot(c,630,ty,35,'#fff');c.restore();dot(c,630,ty,35,null,'#8a8f98',2);dot(c,630,ty,27,'#e03131');dot(c,630,ty,19,'#fff');dot(c,630,ty,11,'#e03131');dot(c,630,ty,4,'#ffd43b');
+  c.save();c.globalAlpha=al;
+  // iron weights stacked on the back of the cart (one block per kg), then the cart, wheels, mount and the barrel
+  for(let i=0;i<nb;i++){const f=i===nb-1&&p.M%1>.001?p.M%1:1,hg=12*f,y=252-12*i-hg;box(c,cxc-92,y,64,hg-1,i%2?'#5b6f82':'#46586a',null,2);c.fillStyle='#ffffff55';c.fillRect(cxc-89,y+1,58,1.5)}
+  c.save();c.shadowColor='#0007';c.shadowBlur=9;c.shadowOffsetY=4;const cg=c.createLinearGradient(0,252,0,288);cg.addColorStop(0,'#f1665f');cg.addColorStop(1,'#b8302f');box(c,cxc-95,252,190,36,cg,'#7a1f23',8);c.restore();
+  for(const dx of[-60,60]){dot(c,cxc+dx,291,10,'#263238','#cfd8dc',2.5);const a=(cxc-330)/10;ln(c,cxc+dx-6*Math.cos(a),291-6*Math.sin(a),cxc+dx+6*Math.cos(a),291+6*Math.sin(a),'#cfd8dc',2)}
+  box(c,cxc-8,244,40,10,'#6b4a26',null,3);const bgr=c.createLinearGradient(0,231,0,249);bgr.addColorStop(0,'#aeb9c1');bgr.addColorStop(.5,'#59656e');bgr.addColorStop(1,'#2b353c');box(c,cxc,231,118,18,bgr,'#1c2730',6);
+  c.fillStyle='#ffc53d';c.fillRect(cxc+96,230,8,20);box(c,cxc+112,228,8,24,'#2b3a46','#10171c',3);ln(c,cxc+8,236,cxc+100,236,'#ffffff77',2);
+  if(tau>0){LB(c,'Gun recoils V = '+V.toFixed(2)+' m/s',cxc+70,210,'center',13)}
+  c.restore();
+  // muzzle flash and smoke stay where the shot was fired; the bullet flies on and sticks in the target
+  c.save();c.globalAlpha=al;if(tau>0&&tau<.12){c.fillStyle='#ffd43b';c.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10,r=i%2?7:20;c.lineTo(mx0+8+Math.cos(a)*r,ty+Math.sin(a)*r)}c.closePath();c.fill()}
+  if(tau>0&&tau<.7)for(let i=0;i<3;i++){c.globalAlpha=al*.5*(1-tau/.7);dot(c,mx0+10+tau*50+i*9,ty-6-tau*26+i*4,6+tau*22+i*3,'#e9edf0')}c.globalAlpha=al;
+  if(tau>0){const r=3+p.m*.1;ln(c,xb-Math.min(70,vpx*.08),ty,xb,ty,'#ffd43b88',3);dot(c,xb,ty,r,'#ffc53d','#8a5a00',1.5);if(run>=592&&tau<(592-mx0)/vpx+.35){const a=tau-(592-mx0)/vpx;for(let i=0;i<8;i++){const an=i*TAU/8;ln(c,596+Math.cos(an)*8,ty+Math.sin(an)*8,596+Math.cos(an)*(14+a*60),ty+Math.sin(an)*(14+a*60),'#ffd43b',2.5)}}
+   LB(c,'Bullet '+p.v+' m/s',clamp(xb,150,580),172,'center',13)}
+  c.restore();
+  LB(c,'Bullet: '+m.toFixed(3)+' kg × '+p.v+' m/s = '+(m*p.v).toFixed(2)+' kg m/s',34,92,'left',13);LB(c,'Gun: '+p.M.toFixed(1)+' kg × '+V.toFixed(2)+' m/s = '+(p.M*V).toFixed(2)+' kg m/s',34,118,'left',13);
+  // three sliders on the bench: muzzle speed, gun mass, bullet mass
+  trk(c,'v',70,220,p.v,100,900,352);trk(c,'M',270,420,p.M,1,8,352);trk(c,'m',470,620,p.m,5,50,352);
+  LB(c,'Speed '+p.v+' m/s',145,380,'center',13);LB(c,'Gun '+p.M.toFixed(1)+' kg',345,380,'center',13);LB(c,'Bullet '+p.m+' g',545,380,'center',13);
+  if(win)cheer(c,t,'Slow recoil!')},
+ assumption:'Frictionless cart, gas momentum ignored, bullet leaves along the barrel axis. The recoil distance on the screen is shortened for very fast recoils so the cart stays on the rail.'});
+
+/* ======================= Chapter 10: standing waves on a skipping rope ======================= */
+add({...E10,id:'c9-standing-wave',title:'Standing waves on a string',
+ description:'Form nodes and antinodes between two fixed ends.',
+ formula:'fn = nv/(2L)',
+ observe:'Nodes stay still because the two travelling waves cancel there.',
+ tryText:'Compare the first three harmonics.',
+ controls:[R('harmonic','Harmonic number',1,6,1,2),R('length','String length',1,5,.5,2,'m',1),R('speed','Wave speed',2,10,1,4,'m/s')],
+ handles:[{key:'length',axis:'x',dir:1,per:50}],
+ kidGoal:{ask:'Make the rope hum at 6 Hz or faster! More loops, a faster wave or a shorter rope all help.',win:'f = n v / 2L: more loops (bigger n), a faster wave or a shorter rope all raise the frequency.',test:p=>p.harmonic*p.speed/(2*p.length)>=6},
+ metrics:p=>[N('Frequency',p.harmonic*p.speed/(2*p.length),'Hz',2),N('Wavelength',2*p.length/p.harmonic,'m',2)],
+ draw:(c,p,t)=>{const n=p.harmonic,Lm=p.length,L=Lm*100,xl=360-L/2,xr=360+L/2,gy=312,y0=232,A=52,f=n*p.speed/(2*Lm),ph=Math.cos(TAU*(.4+.5*Math.log2(1+f))*t),yAt=(s,k)=>y0-k*A*Math.sin(n*PI*s),win=f>=6;
+  scene(c,t,gy,'#79c257','#56983c');
+  person(c,xl-26,gy,1,{shirt:'#e5484d',pants:'#364fc7',lean:6,hands:[[xl,y0]],t});person(c,xr+26,gy,-1,{shirt:'#2d7ff9',pants:'#2f4a7a',lean:-6,hands:[[xr,y0]],t});
+  // the dashed envelope shows how far the rope can swing; the rope is a thick orange cord
+  c.save();c.setLineDash([6,6]);c.strokeStyle='#ffffffaa';c.lineWidth=1.5;for(const sg of[1,-1]){c.beginPath();for(let i=0;i<=90;i++){const s=i/90;i?c.lineTo(xl+L*s,yAt(s,sg)):c.moveTo(xl,y0)}c.stroke()}c.setLineDash([]);c.lineCap='round';c.lineJoin='round';
+  for(const [col,w] of[['#7a4a1c',8],['#f0a847',5]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let i=0;i<=90;i++){const s=i/90;i?c.lineTo(xl+L*s,yAt(s,ph)):c.moveTo(xl,y0)}c.stroke()}c.restore();
+  for(let k=0;k<n;k++){const s=(k+.5)/n;dot(c,xl+L*s,yAt(s,ph),6,'#ffd43b','#7a5a00',2)}
+  for(let k=0;k<=n;k++)if(k<n)dot(c,xl+L*k/n,y0,7,'#e03131','#fff',2.5);
+  grip(c,xr,y0,false);window.PhysicaHandle(c,'length',xr,y0,24);
+  LB(c,'f = n v / 2L = '+n+' × '+p.speed+' / (2 × '+Lm.toFixed(1)+') = '+f.toFixed(1)+' Hz',34,92,'left',13);LB(c,'Wavelength λ = 2L / n = '+(2*Lm/n).toFixed(2)+' m',34,118,'left',13);
+  LB(c,'Red dot: node (stays still)',650,92,'right',13);LB(c,'Yellow: antinode (swings most)',650,118,'right',13);
+  const hx=xl+L/n;ln(c,xl,340,hx,340,'#1f3b57',2.5);ln(c,xl,333,xl,347,'#1f3b57',2.5);ln(c,hx,333,hx,347,'#1f3b57',2.5);LB(c,'half wave λ/2 = '+(Lm/n).toFixed(2)+' m',xl,362,'left',13);LB(c,'Slowed down on screen',650,362,'right',13);
+  LB(c,'Harmonic '+n,115,388,'center',13);pm(c,45,388,'harmonic',-1);pm(c,185,388,'harmonic',1);LB(c,'Speed '+p.speed+' m/s',335,388,'center',13);pm(c,265,388,'speed',-1);pm(c,405,388,'speed',1);LB(c,'Length '+Lm.toFixed(1)+' m',545,388,'center',13);pm(c,475,388,'length',-1);pm(c,615,388,'length',1);
+  if(win)cheer(c,t,'Humming rope!')},
+ assumption:'An ideal rope fixed at both ends (the children keep their hands still). Each harmonic fits n half-wavelengths on the rope; the swinging is drawn slowed down so you can see it. Dragging the right hand changes the length; the rope stays centred.'});
+
+/* ======================= Chapter 4: area under a velocity-time graph (a car on a road) ======================= */
+add({...E4,id:'c9-vt-area',title:'Area under a v–t graph',
+ description:'Read displacement as the area beneath a velocity–time graph.',
+ formula:'displacement = area under v–t',
+ observe:'A constant velocity gives a rectangle; steady acceleration adds a triangle.',
+ tryText:'Set acceleration to zero and read the rectangular area.',
+ controls:[R('u','Initial velocity',0,20,1,5,'m/s'),R('a','Acceleration',-3,4,.5,2,'m/s²',1),R('time','Duration',2,10,1,6,'s')],
+ handles:[{key:'u',axis:'x',dir:1,per:7.5},{key:'a',axis:'x',dir:1,per:150/7},{key:'time',axis:'x',dir:1,per:18.75}],
+ kidGoal:{ask:'Drive the car 100 m or more! The shaded area under the line is the distance.',win:'Displacement = area under the v–t graph: a bigger rectangle (u × t) and a bigger triangle (½ a t²) mean a longer drive.',test:p=>p.u*p.time+.5*p.a*p.time*p.time>=100},
+ metrics:p=>{const s=p.u*p.time+.5*p.a*p.time*p.time;return[N('Displacement',s,'m',1),N('Final velocity',p.u+p.a*p.time,'m/s',1),N('Average velocity',s/p.time,'m/s',1)]},
+ draw:(c,p,t)=>{const T=p.time,u=p.u,a=p.a,vT=u+a*T,sT=u*T+.5*a*T*T,tt=cycle(t,T+1.6),tn=Math.min(tt,T),vn=u+a*tn,rect=u*tn,tri=.5*a*tn*tn,sn=rect+tri,win=sT>=100;
+  // the car's position may go backwards, so the road is scaled to the whole path
+  let smin=0,smax=0;for(let i=1;i<=20;i++){const q=T*i/20,s=u*q+.5*a*q*q;smin=Math.min(smin,s);smax=Math.max(smax,s)}
+  const sc=smax-smin>1?470/(smax-smin):1,XS=s=>90+(s-smin)*sc;scene(c,t,150,'#79c257','#56983c');
+  c.fillStyle='#4a4f57';c.fillRect(20,152,650,28);ln(c,20,154,670,154,'#ffffffaa',2);ln(c,20,178,670,178,'#ffffffaa',2);
+  for(const [s,col] of[[0,'#f8f9fa'],[sT,'#2f9e44']]){const x=XS(s);ln(c,x,118,x,180,'#6b6b6b',3);c.fillStyle=col;c.beginPath();c.moveTo(x,118);c.lineTo(x+22,126);c.lineTo(x,134);c.closePath();c.fill()}
+  // red car with spinning wheels and speed lines behind it
+  const cx=XS(sn),cy=174;if(Math.abs(vn)>.5)for(let i=0;i<3;i++){const d=Math.sign(vn);ln(c,cx-d*(38+i*9),cy-8-i*5,cx-d*(46+i*9+Math.min(20,Math.abs(vn))),cy-8-i*5,'#ffffffcc',2.5)}
+  c.save();c.shadowColor='#0005';c.shadowBlur=6;c.shadowOffsetY=3;c.fillStyle='#e5484d';c.beginPath();c.roundRect(cx-32,cy-19,64,15,6);c.fill();c.restore();c.fillStyle='#c92a2a';c.beginPath();c.moveTo(cx-16,cy-19);c.lineTo(cx-10,cy-31);c.lineTo(cx+12,cy-31);c.lineTo(cx+20,cy-19);c.closePath();c.fill();
+  c.fillStyle='#cfe8ff';c.beginPath();c.moveTo(cx-12,cy-20);c.lineTo(cx-8,cy-29);c.lineTo(cx,cy-29);c.lineTo(cx,cy-20);c.moveTo(cx+4,cy-20);c.lineTo(cx+4,cy-29);c.lineTo(cx+11,cy-29);c.lineTo(cx+16,cy-20);c.fill();dot(c,cx+30,cy-12,3,'#ffd43b');
+  for(const dx of[-18,18]){dot(c,cx+dx,cy-3,7,'#263238','#cfd8dc',2);const an=sn*1.6;ln(c,cx+dx-4*Math.cos(an),cy-3-4*Math.sin(an),cx+dx+4*Math.cos(an),cy-3+4*Math.sin(an),'#cfd8dc',1.5)}
+  // stopwatch and live readings
+  dot(c,50,100,17,'#f8f9fa','#495057',3);c.fillStyle='#495057';c.fillRect(47,78,6,6);const ha=tn/T*TAU-PI/2;ln(c,50,100,50+Math.cos(ha)*12,100+Math.sin(ha)*12,'#e03131',2.5);dot(c,50,100,2.5,'#495057');
+  LB(c,'Time '+tn.toFixed(1)+' s · Speed '+vn.toFixed(1)+' m/s',76,100,'left',13);
+  // the graph on squared paper
+  box(c,28,186,634,150,'#fbf6e6f2','#d8cfae',10);const x0=96,w=516,yT=206,yB=308,vmax=Math.max(u,vT,1)*1.08,vmin=Math.min(0,u,vT)*1.08,X=q=>x0+q/T*w,Y=v=>yB-(v-vmin)/(vmax-vmin)*(yB-yT),y0=Y(0);
+  c.strokeStyle='#00000014';c.lineWidth=1;for(let i=0;i<=T;i++){c.beginPath();c.moveTo(X(i),yT);c.lineTo(X(i),yB);c.stroke()}
+  c.save();c.beginPath();c.rect(x0,yT-8,w+2,y0-yT+8);c.clip();c.fillStyle='#4dabf788';c.fillRect(X(0),Y(u),X(tn)-X(0),y0-Y(u));c.restore();
+  c.save();c.beginPath();c.moveTo(X(0),Y(u));c.lineTo(X(tn),Y(u));c.lineTo(X(tn),Y(vn));c.closePath();c.fillStyle=a>=0?'#ffa94d99':'#fa525299';c.fill();c.restore();
+  arrow(c,x0,yB+4,x0,yT-10,'#1f3b57',2,8);arrow(c,x0-4,y0,x0+w+14,y0,'#1f3b57',2,8);
+  ln(c,X(0),Y(u),X(T),Y(vT),'#2f9e4466',2.5,[6,5]);ln(c,X(0),Y(u),X(tn),Y(vn),'#2f9e44',4);ln(c,X(tn),Y(vn),X(tn),y0,'#1f3b5799',1.5,[4,4]);dot(c,X(tn),Y(vn),6,'#ffd43b','#7a5a00',2);
+  PT(c,'v (m/s)',x0+8,196,'#1f3b57',13);PT(c,u,x0-8,Y(u),'#1f3b57',13,'right');PT(c,vT.toFixed(0),x0+w+10,Y(vT),'#1f3b57',13);PT(c,'time '+T+' s',X(T),322,'#1f3b57',13,'right');
+  LB(c,'Area so far = '+rect.toFixed(1)+(tri<0?' − ':' + ')+Math.abs(tri).toFixed(1)+' = '+sn.toFixed(1)+' m',270,322,'left',13);
+  trk(c,'u',60,210,u,0,20,358);trk(c,'a',270,420,a,-3,4,358);trk(c,'time',480,630,T,2,10,358);
+  LB(c,'Start speed '+u+' m/s',135,382,'center',13);LB(c,'Acceleration '+a.toFixed(1)+' m/s²',345,382,'center',13);LB(c,'Time '+T+' s',555,382,'center',13);
+  if(win)cheer(c,t,'Long drive!')},
+ assumption:'Straight road, constant acceleration. The blue rectangle is u × t, the orange triangle is ½ a t² (red when the car slows down); together they are the displacement. The road is scaled to fit the whole trip.'});
 
 done();
 })();
