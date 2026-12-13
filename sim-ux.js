@@ -2,6 +2,8 @@
    controls on screen (the rest under "More controls") and related simulations. Pure DOM (no innerHTML); every piece is
    re-applied when the page redraws that part, so nothing here needs a hook in app.js. */
 (() => {
+  /* Runs fn once the lab (not the landing page) is on screen, so the home page never downloads sim packs it does not use. */
+  window.PhysicaWhenLab = fn => { const l = document.getElementById('landing'), open = () => !l || l.hidden || getComputedStyle(l).display === 'none' || document.documentElement.classList.contains('deep'); if (open()) return fn(); const mo = new MutationObserver(() => { if (open()) { mo.disconnect(); fn() } }); mo.observe(l, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }) };
 'use strict';
 const $ = id => document.getElementById(id), mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
 // rebuilt in the realistic kid style: shown with a "New" tag
@@ -26,7 +28,7 @@ function tagTabs() {
 let learnState = 0;
 function loadLearn() {
   if (learnState) return; learnState = 1; // after the page has loaded and the browser is idle, so the first paint never waits for it
-  const go = () => (window.requestIdleCallback || setTimeout)(() => { const s = mk('script'); s.src = '__LEARN_URL__'; s.async = true; s.onload = () => { learnState = 2; learn() }; document.head.append(s) }, { timeout: 3000 });
+  const go = () => window.PhysicaWhenLab(() => (window.requestIdleCallback || setTimeout)(() => { const s = mk('script'); s.src = '__LEARN_URL__'; s.async = true; s.onload = () => { learnState = 2; learn() }; document.head.append(s) }, { timeout: 3000 }));
   document.readyState === 'complete' ? go() : window.addEventListener('load', go, { once: true });
 }
 function learn() {
