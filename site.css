@@ -121,3 +121,9 @@ details{background:var(--card);border-radius:16px;padding:4px 18px;margin:10px 0
 .band.pink{background:var(--c11)}.band.teal{background:var(--teal)}
 .hero h1,.hero p{overflow-wrap:anywhere}
 .fanart .mini{position:absolute;right:5%;bottom:5%;width:64px;height:64px;z-index:3}
+.team{display:grid;justify-items:center;text-align:center;gap:8px;max-width:520px;margin:12px auto 28px;padding:26px 22px;border-radius:20px;background:var(--s,#3a0a2e);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.team img{width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #f09018,0 0 28px rgba(240,144,24,.3)}
+.team h3{margin:6px 0 0;font:800 24px 'Exo 2',system-ui,sans-serif}.team .edu{margin:0;opacity:.85}
+.team .roles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;margin:6px 0;padding:0}.team .roles li{padding:5px 12px;border-radius:999px;box-shadow:inset 0 0 0 2px #00b4a8;font:700 13px 'Exo 2',system-ui,sans-serif}
+.team p:last-child{margin:4px 0 0;max-width:42ch}
+.mail{font:800 clamp(22px,4vw,34px)/1.2 'Exo 2',system-ui,sans-serif;margin:8px 0 22px}.mail a{color:#f09018;text-decoration:none;border-bottom:3px solid currentColor}
