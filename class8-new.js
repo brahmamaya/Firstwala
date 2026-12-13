@@ -42,7 +42,9 @@ function thermometer(c,x,y,h,v,lo,hi,step,unit='°C',fs=11){c.save();const bulb=
 // a hot plate / heater block whose glow follows `heat` (0..1)
 function plate(c,x,y,w,heat){c.save();c.shadowColor='#0006';c.shadowBlur=10;c.shadowOffsetY=4;const g=c.createLinearGradient(0,y,0,y+34);g.addColorStop(0,'#b8c1c8');g.addColorStop(1,'#59646d');box(c,x,y,w,34,g,'#3c444b',6);c.shadowColor='transparent';
   const gl=c.createLinearGradient(0,y,0,y+8);gl.addColorStop(0,mix('#7a8791','#ff6a2b',heat));gl.addColorStop(1,'#59646d');c.fillStyle=gl;c.fillRect(x+6,y+2,w-12,7);dot(c,x+w-16,y+22,4,mix('#445','#ff3b30',heat));c.restore()}
-window.PhysicaGradeKit={ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer,plate,ch,trk,grip};
+// a yellow drag dot on an object with a short label card under it (one place for every sim; the sliders live only in the Play panel)
+const knob=(c,key,x,y,label,vert=false)=>{grip(c,x,y,vert);window.PhysicaHandle(c,key,x,y,18);if(label)LB(c,label,x,y+31,'center',13)};
+window.PhysicaGradeKit={ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer,plate,ch,trk,grip,knob};
 
 // ---- kid-style helpers (Class 8): handle buttons, a drag grip and the winning stars
 // a round yellow tap button (+ or -) that is also a handle: one tap changes control `key` by d x its step
@@ -114,8 +116,8 @@ add({...E4,id:'c8-heating-effect',title:'Heating effect of electric current',
   // still parts (bench, battery box, wires) are drawn once; the knob and all numbers are live
   layer(c,'c8h','x',g=>{bg(g,'bench');g.save();g.shadowColor='#0006';g.shadowBlur=12;g.shadowOffsetY=5;const sg=g.createLinearGradient(0,300,0,396);sg.addColorStop(0,'#3d4a56');sg.addColorStop(1,'#222b33');box(g,36,300,130,96,sg,'#171d22',8);g.restore();
     g.save();g.lineJoin='round';for(const [col,pts] of [['#c0392b',[[62,314],[62,146],[465,146],[465,285]]],['#2b2b2b',[[140,314],[140,170],[375,170],[375,285]]]]){g.strokeStyle=col;g.lineWidth=5;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.strokeStyle='#ffffff30';g.lineWidth=1.5;g.stroke()}g.restore();
-    dot(g,62,314,9,'#c0392b','#ffb4ac',2);dot(g,140,314,9,'#222','#999',2);PT(g,'+',62,314.5,'#fff',16,'center');PT(g,'−',140,314.5,'#fff',16,'center');PT(g,'Battery',101,314,'#e9f6ff',13,'center');PT(g,'less',56,388,'#cfd8dc',13,'left');PT(g,'more',146,388,'#cfd8dc',13,'right')});
-  const kx=64+(p.i-.5)*84/4.5;ln(c,64,368,148,368,'#0b0f12',7);ln(c,64,368,kx,368,'#ffb74d',4);grip(c,kx,368,false);window.PhysicaHandle(c,'i',kx,368,18);
+    dot(g,62,314,9,'#c0392b','#ffb4ac',2);dot(g,140,314,9,'#222','#999',2);PT(g,'+',62,314.5,'#fff',16,'center');PT(g,'−',140,314.5,'#fff',16,'center');PT(g,'Battery',101,314,'#e9f6ff',13,'center');PT(g,'drag: less ↔ more',101,389,'#cfd8dc',11.5,'center')});
+  knob(c,'i',101,364,'');
   const tint=mix('#8fd0f0','#ff9a6a',(T-25)/75);const hq=Math.round(heat*20)/20;spr(c,'c8pl'+hq,310,310,220,70,g=>plate(g,325,322,190,hq));spr(c,'c8bk'+tint,326,146,188,196,g=>beaker(g,340,160,160,160,tint+'cc',.72));
   // the coil: more turns and a thinner wire = more resistance
   c.save();c.beginPath();c.rect(342,wy,156,160*.72-4);c.clip();
@@ -129,16 +131,15 @@ add({...E4,id:'c8-heating-effect',title:'Heating effect of electric current',
   // current arrows: the speed follows I (arrows travel along the wires and through the coil)
   flow(c,heatPath(nt),advance(HF.st,t,p.i*38),12);
   // coil grip (drag up/down) and readouts in plain words
-  PT(c,'Coil',322,228,'#fbf6e6',13,'center');grip(c,322,252,true);window.PhysicaHandle(c,'r',322,252,18);
   card(c,'Current I = '+p.i.toFixed(1)+' A',176,124,'left',13);card(c,'Voltage V = '+V.toFixed(1)+' V',176,196,'left',13);
-  tapBtn(c,'r',328,376,-1);card(c,'Resists R = '+p.r.toFixed(1)+' Ω',420,376,'center',13);tapBtn(c,'r',512,376,1);
+  knob(c,'r',344,380,'',true);card(c,'Coil wire resists R = '+p.r.toFixed(1)+' Ω · drag the dot ↕',372,380,'left',13);
   PT(c,'Heat made',562,226,'#fbf6e6',13,'center');card(c,H.toFixed(0)+' J',562,250,'center',13);PT(c,'Power',562,290,'#fbf6e6',13,'center');card(c,P.toFixed(1)+' W',562,314,'center',13);
   // stopwatch: drag it sideways or tap − / + to change how long the current flows
   const sx=245,sy=280;spr(c,'c8sw'+p.t,196,208,98,118,g=>{g.save();g.shadowColor='#0006';g.shadowBlur=9;g.shadowOffsetY=4;box(g,sx-6,sy-48,12,10,'#90a4ae');dot(g,sx,sy,36,'#eef3f6','#78909c',4);g.restore();
   for(let k=0;k<12;k++){const a=k*TAU/12;ln(g,sx+Math.cos(a)*29,sy+Math.sin(a)*29,sx+Math.cos(a)*33,sy+Math.sin(a)*33,'#78909c',1.5)}
-  const ha=-PI/2+TAU*p.t/300;ln(g,sx,sy,sx+Math.cos(ha)*26,sy+Math.sin(ha)*26,'#d62828',3);dot(g,sx,sy,3,'#d62828');PT(g,p.t+' s',sx,sy+17,'#1f3b57',13,'center');PT(g,'Time',sx,sy-62,'#fbf6e6',13,'center');
+  const ha=-PI/2+TAU*p.t/300;ln(g,sx,sy,sx+Math.cos(ha)*26,sy+Math.sin(ha)*26,'#d62828',3);dot(g,sx,sy,3,'#d62828');PT(g,p.t+' s',sx,sy+17,'#1f3b57',13,'center');PT(g,'Time · drag ↔',sx,sy-62,'#fbf6e6',13,'center');
 });
-  window.PhysicaHandle(c,'t',sx,sy,36);tapBtn(c,'t',sx-30,344,-1);tapBtn(c,'t',sx+30,344,1);
+  window.PhysicaHandle(c,'t',sx,sy,36);
   spr(c,'c8th'+T.toFixed(1),596,128,76,240,g=>thermometer(g,650,142,180,T,20,100,20,'°C',13));card(c,T.toFixed(1)+' °C',668,120,'right',13);
   const cw=p.i<1.5?'Small current: only a little electricity flows':p.i<3.5?'Medium current: some electricity flows':'Big current: a lot of electricity flows';
   capBar(c,t,win,cw+(P<25?', so the water warms slowly.':P<100?', so the water warms steadily.':', so the water heats up fast.'),'Boiling! H = I²Rt: the current counts most, because it is squared.');
@@ -712,8 +713,8 @@ add({...E4,id:'c8-circuit',title:'Ohm’s law circuit',
   card(c,'Battery '+V.toFixed(1)+' V',104,222,'left',13);card(c,'Resistor R = '+Rr.toFixed(0)+' Ω',305,122,'center',13);
   card(c,'Voltage V = '+V.toFixed(1)+' V',305,266,'center',13);card(c,'Current I = '+I.toFixed(2)+' A',540,266,'center',13);card(c,'Power '+Pw.toFixed(1)+' W',425,222,'center',13);
   // the two sliders on the table: the battery push (first handle) and the resistor
-  card(c,'Battery push: V = '+V.toFixed(0)+' V',150,316,'center',13);tapBtn(c,'voltage',50,368,-1);const kv=trk(c,'voltage',84,214,V,1,24,368);tapBtn(c,'voltage',248,368,1);
-  card(c,'Resistor: R = '+Rr.toFixed(0)+' Ω',450,316,'center',13);tapBtn(c,'resistance',352,368,-1);trk(c,'resistance',384,514,Rr,2,40,368,'#b39ddb');tapBtn(c,'resistance',548,368,1);
+  knob(c,'voltage',70,336,'Battery: '+V.toFixed(0)+' V');knob(c,'resistance',305,152,'');
+  card(c,'I = V ÷ R = '+V.toFixed(0)+' ÷ '+Rr.toFixed(0)+' = '+I.toFixed(2)+' A',400,346,'center',14);PT(c,'Drag the dots on the battery and the resistor',400,380,'#fbf6e6',12.5,'center');
   const cw=I<.5?'Tiny current: only a trickle of electricity flows':I<2?'Small current: a little electricity flows':I<5?'Medium current: some electricity flows':'Big current: a lot of electricity flows';
   capBar(c,t,win,cw+'. Push '+(V<8?'small':V<16?'medium':'big')+', resistor '+(Rr<12?'easy':Rr<26?'medium':'hard')+'.','Ohm’s law, I = V ÷ R: more push or less resistance gives more current.');
   if(win)cheer(c,t,425,190,50)},
@@ -733,11 +734,11 @@ add({...E4,id:'c8-magnet',title:'Bar magnet and compass',
  description:'Explore the field around a bar magnet and the direction a compass points.',
  formula:'B ∝ magnetic moment / r³',
  observe:'Outside the magnet, magnetic field lines leave the north pole and enter the south pole.',
- tryText:'Try this: 1) Look at the five compasses: the red end of each needle follows the field line next to it. 2) Turn the magnet strength up to 3 ×: the field lines crowd closer and the “Field” numbers grow. 3) Turn it down to 0.5 ×: the needles far away start to lean towards Earth’s north (up).',
+ tryText:'Try this: 1) Look at the five compasses: the red end of each needle follows the field line next to it. 2) Make the magnet very strong: the field lines crowd closer and every needle snaps to them. 3) Make it weak: the needles far away start to lean towards Earth’s north (up).',
  controls:[R('strength','How strong the magnet is (field strength B)',.5,3,.1,1.4,'×',1)],
  metrics:p=>[N('Field strength',`${p.strength.toFixed(1)}× reference`),N('Outside field','N → S')],
  handles:[{key:'strength',axis:'x',dir:1,per:64}],
- kidGoal:{ask:'Make a STRONG magnet: 2.5 × or more! Watch the field lines crowd together.',win:'A stronger magnet crowds the field lines and pulls every needle harder.',test:p=>p.strength>=2.5},
+ kidGoal:{ask:'Make a STRONG magnet! Drag the yellow dot on the magnet to the right and watch the field lines crowd together.',win:'A stronger magnet crowds the field lines and pulls every needle harder.',test:p=>p.strength>=2.5},
  draw:(c,p,t)=>{const s=p.strength,cx=345,cy=235,win=s>=2.5,h=Math.round(2+s*2.2);
   // the still picture (bench, field lines for this strength, the magnet) is drawn once per strength; the needles and numbers are live
   layer(c,'c8m',s.toFixed(1),g=>{bg(g,'bench');
@@ -756,11 +757,11 @@ add({...E4,id:'c8-magnet',title:'Bar magnet and compass',
     for(let k=0;k<2;k++){MG.v[i]+=(wrapA(tar-MG.a[i])*(30+28*Math.min(bm,4))-6*MG.v[i])*dt/2;MG.a[i]+=MG.v[i]*dt/2}
     const x=cx+dx,y=cy+dy,a=MG.a[i];spr(c,'c8cf',x-30,y-30,60,60,g=>{g.save();g.shadowColor='#0006';g.shadowBlur=6;g.shadowOffsetY=2;dot(g,x,y,23,'#fffdf5','#5c6b78',3.5);g.restore();for(let q=0;q<4;q++){const b=q*PI/2;ln(g,x+Math.cos(b)*17,y+Math.sin(b)*17,x+Math.cos(b)*21,y+Math.sin(b)*21,'#8a97a2',1.5)}});
     c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#d62828';c.beginPath();c.moveTo(18,0);c.lineTo(0,-5);c.lineTo(0,5);c.closePath();c.fill();c.fillStyle='#cfd8dc';c.beginPath();c.moveTo(-18,0);c.lineTo(0,-5);c.lineTo(0,5);c.closePath();c.fill();c.restore();dot(c,x,y,2.6,'#37474f');
-    const deg=Math.round(((-a*180/PI)%360+360)%360)%360,lx=side==='r'?x+32:x-32,al=side==='r'?'left':'right';card(c,'Points '+deg+'°',lx,y-13,al,13);card(c,'Field '+bm.toFixed(1)+' ×',lx,y+13,al,13)});
+    });
   // the strength slider (the first handle: nothing above its knob but the hint)
-  card(c,'Magnet strength: '+s.toFixed(1)+' ×',170,316,'center',13);tapBtn(c,'strength',48,368,-1);trk(c,'strength',100,260,s,.5,3,368);tapBtn(c,'strength',294,368,1);
-  PT(c,'Field lines run from N to S',505,376,'#fbf6e6',13,'center');
-  capBar(c,t,win,s<1?'Weak magnet: few field lines and a small pull on the needles.':s<2.2?'Medium magnet: the needles follow the field lines around it.':'Strong magnet: crowded field lines and a big pull on the needles.','A stronger magnet crowds the field lines and pulls every needle harder.');
+  knob(c,'strength',cx,cy,'');LB(c,'Magnet: '+(s<1?'weak':s<2.2?'medium':'strong')+' · drag the dot ↔',cx,cy+58,'center',13);
+  box(c,34,364,626,32,'#fbf6e6ee','#d8cfae',8);PT(c,'Yellow lines = the magnet\'s field, running from N to S. Each needle follows the line next to it:',44,373,'#1f3b57',12,'left','700');PT(c,'its red tip points away from N and towards S.',44,388,'#1f3b57',12,'left','700');
+  capBar(c,t,win,s<1?'Weak magnet: few field lines, and the needles feel only a small pull.':s<2.2?'Medium magnet: the needles follow the field lines around it.':'Strong magnet: crowded field lines and a big pull on the needles.','A stronger magnet crowds the field lines and pulls every needle harder.');
   if(win)cheer(c,t,190,200,60)},
  assumption:'The magnet is drawn as two poles at its ends (N and S); the field is the sum of the two pole fields and is shown in units of the field on its axis 170 px (about 20 cm) from its centre at strength 1 ×. Each compass also feels Earth’s weak field (0.1 of that unit, pointing up the page), so needles far from a weak magnet lean towards Earth’s north.'});
 
