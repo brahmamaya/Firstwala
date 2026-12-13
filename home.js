@@ -20,6 +20,9 @@ function card(s, cls) {
   const f = el('span', 'fb'), lab = el('small', '', 'Interactive · Class ' + s.grade); if (NEW.has(s.id)) lab.append(el('em', '', 'NEW!'));
   f.append(lab, el('b', '', s.title)); b.append(t, f); return b;
 }
+// ---- playful title: each letter is its own span (bounces on hover or tap); the h1 keeps its plain text name for screen readers
+{ const h = document.getElementById('landing-title'); if (h && !h.querySelector('.tl')) { const t = h.textContent.trim(); h.setAttribute('aria-label', t); h.textContent = ''; [...t].forEach((ch, i) => { const s = el('span', 'tl', ch); s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--i', i); h.append(s) });
+  const hop = e => { const s = e.target.closest && e.target.closest('.tl'); if (!s || calm || s.classList.contains('hop')) return; s.classList.add('hop'); s.addEventListener('animationend', () => s.classList.remove('hop'), { once: true }) }; h.addEventListener('pointerover', hop); h.addEventListener('pointerdown', hop) } }
 // ---- hero fan
 const fan = document.getElementById('home-fan'), hero = document.getElementById('home-hero'), tog = [...document.querySelectorAll('.home-toggle button')];
 let grade = 11; try { const g = JSON.parse(localStorage.getItem('physica-start') || '{}').grade; if (g >= 8 && g <= 12) grade = g } catch {}
