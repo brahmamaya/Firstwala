@@ -11,7 +11,8 @@
 <link rel="canonical" href="https://physica.in/jee-main-thermodynamics.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/sim-page.css">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physica">
 <meta property="og:title" content="Thermodynamics – JEE Main Formulas &amp; Notes | Physica">
@@ -30,28 +31,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="sh"><a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="28" height="28">PHYSICA</a></header>
-<main id="main">
-<p class="crumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> · Class 11 · Physics</p>
+<header class="sh"><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><nav class="nav" aria-label="Main"><a href="/simulations.html">Simulations</a><a class="x" href="/simulations.html#classes">Classes</a><a href="/jee-main-chapters.html" aria-current="page">JEE Main</a><a class="x" href="/about.html">About</a><a class="open" href="/">Open the lab</a><button class="themebtn" id="themebtn" type="button" aria-label="Switch theme">☀</button></nav></header>
+<main id="main"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> › Class 11 › Physics</nav>
+<div class="jee">
+<p class="pill">JEE Main · Class 11 Physics</p>
 <h1>Thermodynamics: JEE Main Physics formulas and notes</h1>
 <p class="lead">Thermodynamics is one of the most scoring chapters: JEE Mains usually asks 2 to 3 questions, almost all from the first law, the four processes, the P–V graph and the efficiency of the Carnot engine. If you know the five process formulas and the signs, you can do almost every question in a minute. About 10 hours is enough.</p>
-<p><a class="cta" href="/">Practise this chapter free in Competitive mode</a></p>
+<p><a class="btn" href="/">Practise this chapter free in Competitive mode</a></p>
 <p>Open Physica, choose Competitive mode, JEE Mains, then Physics and this chapter for the guide, formulas, most-asked questions, past-year questions and a mock test.</p>
-<h2>Quick revision</h2>
-<ul>
-<li>Q = ΔU + W, ΔU = nC(v)ΔT, W = area under P–V</li>
-<li>U = (f)/(2)nRT, C(v) = (fR)/(2), C(p) = C(v) + R, γ = 1 + (2)/(f)</li>
-<li>Isothermal: W = nRT ln(V₂)/(V₁), ΔU = 0, Q = W</li>
-<li>Adiabatic: PV^γ = constant, TV^γ − 1 = constant, W = (nR(T₁ − T₂))/(γ − 1)</li>
-<li>Isobaric W = PΔV; isochoric W = 0</li>
-<li>Monatomic isobaric: Q : ΔU : W = 5 : 3 : 2; diatomic: 7 : 5 : 2</li>
-<li>Polytropic PV^x: C = C(v) + (R)/(1 − x)</li>
-<li>η = 1 − (Q₂)/(Q₁), Carnot η = 1 − (T₂)/(T₁)</li>
-<li>Refrigerator β = (T₂)/(T₁ − T₂), η = (1)/(1 + β)</li>
-<li>ΔS = (Q)/(T), Otto η = 1 − r^1 − γ</li>
-</ul>
+<section class="box learn"><h2>Quick revision</h2><ul><li>Q = ΔU + W, ΔU = nC(v)ΔT, W = area under P–V</li><li>U = (f)/(2)nRT, C(v) = (fR)/(2), C(p) = C(v) + R, γ = 1 + (2)/(f)</li><li>Isothermal: W = nRT ln(V₂)/(V₁), ΔU = 0, Q = W</li><li>Adiabatic: PV^γ = constant, TV^γ − 1 = constant, W = (nR(T₁ − T₂))/(γ − 1)</li><li>Isobaric W = PΔV; isochoric W = 0</li><li>Monatomic isobaric: Q : ΔU : W = 5 : 3 : 2; diatomic: 7 : 5 : 2</li><li>Polytropic PV^x: C = C(v) + (R)/(1 − x)</li><li>η = 1 − (Q₂)/(Q₁), Carnot η = 1 − (T₂)/(T₁)</li><li>Refrigerator β = (T₂)/(T₁ − T₂), η = (1)/(1 + β)</li><li>ΔS = (Q)/(T), Otto η = 1 − r^1 − γ</li></ul></section>
 <h2>Formulas with solved examples</h2>
 <h3>Basics</h3>
+<div class="box">
 <h4>Zeroth law, state variables and the ideal gas</h4>
 <ul>
 <li>zeroth law: two bodies in thermal equilibrium with a third are in equilibrium with each other (this defines temperature)</li>
@@ -62,6 +54,8 @@
 </ul>
 <p><b>How to apply.</b> A state function has a change that depends only on the end points; heat and work depend on the path. Use PV = nRT with T in kelvin to connect the states.</p>
 <p><b>Example.</b> 1 mol at 300 K and 1 atm: V = 8.31 × 300 ÷ (1.013 × 10⁵) = 0.0246 m³ = 24.6 L.</p>
+</div>
+<div class="box">
 <h4>Degrees of freedom and equipartition</h4>
 <ul>
 <li>each quadratic term in the energy has ½kT per molecule</li>
@@ -72,7 +66,9 @@
 </ul>
 <p><b>How to apply.</b> Count the independent ways the molecule can store energy. Translation and rotation count at room temperature; vibration is frozen unless a question says that it is active.</p>
 <p><b>Example.</b> Argon (f = 3) at 300 K: U = 1.5 × 8.31 × 300 = 3740 J per mole.</p>
+</div>
 <h3>Work and the first law</h3>
+<div class="box">
 <h4>Work done by a gas</h4>
 <ul>
 <li>dW = P dV</li>
@@ -84,6 +80,8 @@
 </ul>
 <p><b>How to apply.</b> Find the area under the curve from the initial to the final volume, and take its sign from the direction. For a cycle, use the area of the loop; for a triangle ½ × base × height.</p>
 <p><b>Example.</b> A gas expands at 2 × 10⁵ Pa from 1 L to 3 L: W = 2 × 10⁵ × 2 × 10⁻³ = 400 J.</p>
+</div>
+<div class="box">
 <h4>First law of thermodynamics</h4>
 <ul>
 <li>Q = ΔU + W</li>
@@ -94,6 +92,8 @@
 </ul>
 <p><b>How to apply.</b> Write ΔU from the change of temperature, W from the area, and then find Q. Keep the signs: heat out of the gas is negative, work done on the gas is negative.</p>
 <p><b>Example.</b> 100 J of heat is given to a gas and it does 40 J of work: ΔU = 100 − 40 = 60 J.</p>
+</div>
+<div class="box">
 <h4>Mechanical equivalent of heat</h4>
 <ul>
 <li>W = JQ, J = 4.18 J/cal</li>
@@ -102,7 +102,9 @@
 </ul>
 <p><b>How to apply.</b> Convert between joules and calories first, and use a fraction if only part of the energy becomes heat.</p>
 <p><b>Example.</b> A kilogram of water falling through 420 m: mgh = 1 × 10 × 420 = 4200 J, enough to warm it by 1 K.</p>
+</div>
 <h3>Processes</h3>
+<div class="box">
 <h4>Isothermal process</h4>
 <ul>
 <li>T constant, PV = constant</li>
@@ -114,6 +116,8 @@
 </ul>
 <p><b>How to apply.</b> All the heat taken in is turned into work, because the internal energy of an ideal gas does not change when T does not change. Take care to use the natural logarithm unless the log₁₀ form is written.</p>
 <p><b>Example.</b> 1 mol at 300 K doubles its volume: W = 8.31 × 300 × ln 2 = 1730 J, and the gas takes in 1730 J of heat.</p>
+</div>
+<div class="box">
 <h4>Adiabatic process</h4>
 <ul>
 <li>Q = 0</li>
@@ -128,6 +132,8 @@
 </ul>
 <p><b>How to apply.</b> With no heat exchange, the work comes from the internal energy: the gas cools when it expands and heats when it is compressed. Use the three power laws to relate P, V and T; do not use the isothermal law here.</p>
 <p><b>Example.</b> A monatomic gas (γ = 5/3) compressed to 1/8 of its volume: T₂ = T₁ × 8^2/3 = 4T₁ and P₂ = P₁ × 8^5/3 = 32P₁.</p>
+</div>
+<div class="box">
 <h4>Isochoric and isobaric processes</h4>
 <ul>
 <li>isochoric (V constant): W = 0, Q = ΔU = nC(v)ΔT</li>
@@ -138,6 +144,8 @@
 </ul>
 <p><b>How to apply.</b> Choose the heat capacity to match the process: C(v) at constant volume, C(p) at constant pressure. In the isobaric case the heat divides into internal energy and work in a fixed ratio for each type of gas.</p>
 <p><b>Example.</b> Isobaric heating of a diatomic gas: W ÷ Q = 2 ÷ 7 = 28.6% of the heat becomes work; for a monatomic gas 2 ÷ 5 = 40%.</p>
+</div>
+<div class="box">
 <h4>Reading P–V graphs: work, temperature and heat</h4>
 <ul>
 <li>T ∝ PV: the point farther from the axes is hotter</li>
@@ -149,6 +157,8 @@
 </ul>
 <p><b>How to apply.</b> Find T at each end from PV, then ΔU from the change in T, then W from the area, and last Q. The same two points joined by different paths have the same ΔU but different W and Q.</p>
 <p><b>Example.</b> P = kV and the volume doubles from V₁: T becomes 4 times, and W = ½(kV₁ + 2kV₁)V₁ = 1.5kV₁².</p>
+</div>
+<div class="box">
 <h4>Polytropic process and molar heat capacity</h4>
 <ul>
 <li>PV^x = constant</li>
@@ -161,6 +171,8 @@
 </ul>
 <p><b>How to apply.</b> A polytropic process is a family: the exponent x tells which process it is. The molar heat capacity along it follows from the first law.</p>
 <p><b>Example.</b> A monatomic gas with PV² = constant (x = 2): C = 1.5R + R ÷ (1 − 2) = 0.5R, which is positive, so the gas warms when heat is added.</p>
+</div>
+<div class="box">
 <h4>Free expansion and mixing of gases</h4>
 <ul>
 <li>free expansion into a vacuum (not reversible): Q = 0, W = 0, ΔU = 0, so the temperature of an ideal gas does not change; P₂ = P₁V₁ ÷ V₂</li>
@@ -169,6 +181,8 @@
 </ul>
 <p><b>How to apply.</b> Use conservation of energy for the isolated gas. Because the vessel is rigid, no work is done on or by the gas.</p>
 <p><b>Example.</b> 1 mol of helium at 300 K mixed with 1 mol of helium at 400 K in an insulated rigid vessel: T = 350 K.</p>
+</div>
+<div class="box">
 <h4>Straight-line P–V process: maximum temperature</h4>
 <ul>
 <li>P = P₀ − aV</li>
@@ -177,6 +191,8 @@
 </ul>
 <p><b>How to apply.</b> Write T in terms of V, set dT/dV = 0 for the maximum, and test the sign of Q = nC(v)ΔT + PΔV on each part of the line (Q can change sign along a straight line).</p>
 <p><b>Example.</b> P = 4 − V (in suitable units): T ∝ V(4 − V), which is greatest at V = 2, where P = 2.</p>
+</div>
+<div class="box">
 <h4>Irreversible (sudden) adiabatic change against a constant external pressure</h4>
 <ul>
 <li>Q = 0</li>
@@ -185,7 +201,9 @@
 <li>PV^γ = constant does NOT hold</li>
 </ul>
 <p><b>How to apply.</b> When the gas is released suddenly against a fixed external pressure or a piston is pushed with a fixed load, use the first law with W = P(ext)ΔV, not the reversible power law.</p>
+</div>
 <h3>Specific heats</h3>
+<div class="box">
 <h4>C(p), C(v) and γ</h4>
 <ul>
 <li>C(p) − C(v) = R (Mayer’s relation)</li>
@@ -196,6 +214,8 @@
 </ul>
 <p><b>How to apply.</b> Know C(v) and C(p) for each type of gas and the value of γ. When the type is not stated, a diatomic gas has f = 5.</p>
 <p><b>Example.</b> Diatomic gas: C(v) = 2.5R = 20.8 J/mol K, C(p) = 3.5R = 29.1 J/mol K.</p>
+</div>
+<div class="box">
 <h4>Mixture of gases</h4>
 <ul>
 <li>C(v) = (n₁C(v1) + n₂C(v2))/(n₁ + n₂)</li>
@@ -205,6 +225,8 @@
 </ul>
 <p><b>How to apply.</b> Add the heat capacities in proportion to the number of moles. The γ of a mixture lies between the two values.</p>
 <p><b>Example.</b> 1 mol of monatomic and 1 mol of diatomic gas: C(v) = (1.5R + 2.5R) ÷ 2 = 2R, C(p) = 3R, γ = 1.5.</p>
+</div>
+<div class="box">
 <h4>C(v) and C(p) in terms of γ</h4>
 <ul>
 <li>C(v) = (R)/(γ − 1)</li>
@@ -214,7 +236,9 @@
 </ul>
 <p><b>How to apply.</b> Use these when γ is given and f is not. Then ΔU = (nRΔT)/(γ − 1) and W(adiabatic) = (nR(T₁ − T₂))/(γ − 1).</p>
 <p><b>Example.</b> γ = 1.4: C(v) = R ÷ 0.4 = 2.5R, C(p) = 1.4R ÷ 0.4 = 3.5R.</p>
+</div>
 <h3>Heat engines</h3>
+<div class="box">
 <h4>Heat engine</h4>
 <ul>
 <li>η = (W)/(Q₁) = 1 − (Q₂)/(Q₁)</li>
@@ -225,6 +249,8 @@
 </ul>
 <p><b>How to apply.</b> The work in a cycle is the area of the loop and the net heat. Efficiency is what you get divided by what you pay for: the work divided by the heat taken from the source.</p>
 <p><b>Example.</b> An engine takes 500 J and rejects 400 J: W = 100 J and η = 20%.</p>
+</div>
+<div class="box">
 <h4>Carnot engine and cycle</h4>
 <ul>
 <li>four steps: isothermal expansion at T₁, adiabatic expansion, isothermal compression at T₂, adiabatic compression</li>
@@ -235,6 +261,8 @@
 </ul>
 <p><b>How to apply.</b> Use kelvin. For a change in the source or the sink temperature compute η twice. The efficiency is independent of the working substance.</p>
 <p><b>Example.</b> Source 500 K and sink 300 K: η = 40%. Lowering the sink by 50 K gives 50%; raising the source by 50 K gives only 45.5%.</p>
+</div>
+<div class="box">
 <h4>Otto engine</h4>
 <ul>
 <li>η = 1 − (1)/(r^γ − 1) where r is the compression ratio</li>
@@ -243,6 +271,8 @@
 </ul>
 <p><b>How to apply.</b> The cycle is a petrol engine: use the compression ratio r = V₁ ÷ V₂. It is always less than the Carnot efficiency between the extreme temperatures.</p>
 <p><b>Example.</b> r = 8 and γ = 1.4: η = 1 − 1 ÷ 8^0.4 = 1 − 0.435 = 56.5%.</p>
+</div>
+<div class="box">
 <h4>Refrigerator and heat pump</h4>
 <ul>
 <li>coefficient of performance β = (Q₂)/(W) = (Q₂)/(Q₁ − Q₂)</li>
@@ -253,6 +283,8 @@
 </ul>
 <p><b>How to apply.</b> A refrigerator is a heat engine in reverse: work W is used to take Q₂ from the cold body and give Q₁ to the hot one. The COP can be greater than 1.</p>
 <p><b>Example.</b> A Carnot refrigerator between 270 K and 300 K: β = 270 ÷ 30 = 9. The same cycle as an engine has η = 1 ÷ 10 = 10%.</p>
+</div>
+<div class="box">
 <h4>Engines in series and a Carnot cycle with ideal-gas data</h4>
 <ul>
 <li>two engines in series: Q₂ of the first = Q₁ of the second</li>
@@ -261,7 +293,9 @@
 </ul>
 <p><b>How to apply.</b> The sink of the first engine is the source of the second. For equal work output, T₂ = (T₁ + T₃)/(2).</p>
 <p><b>Example.</b> Engines between 600 K, 450 K and 300 K: η(total) = 1 − 300 ÷ 600 = 50%.</p>
+</div>
 <h3>Second law and entropy</h3>
+<div class="box">
 <h4>Second law of thermodynamics</h4>
 <ul>
 <li>Kelvin–Planck: no cyclic engine can take heat from a single reservoir and turn it all into work</li>
@@ -272,6 +306,8 @@
 </ul>
 <p><b>How to apply.</b> The first law counts the energy, and the second law says which direction a process can go. A process that would break either statement is impossible; a reversible process is an ideal limit.</p>
 <p><b>Example.</b> A refrigerator needs a compressor: heat does not flow from a cold to a hot body on its own, so W &gt; 0 is always needed.</p>
+</div>
+<div class="box">
 <h4>Entropy</h4>
 <ul>
 <li>dS = (dQ(rev))/(T)</li>
@@ -283,6 +319,8 @@
 </ul>
 <p><b>How to apply.</b> Entropy measures the disorder. For a phase change at constant T, ΔS = mL ÷ T. For the universe, the entropy never decreases.</p>
 <p><b>Example.</b> Melting 10 g of ice at 273 K: ΔS = 3360 ÷ 273 = 12.3 J/K. A gas taking 600 J reversibly at 300 K has ΔS = 2 J/K.</p>
+</div>
+<div class="box">
 <h4>Entropy change of an ideal gas and of mixing hot and cold bodies</h4>
 <ul>
 <li>ΔS = nC(v) ln(T₂)/(T₁) + nR ln(V₂)/(V₁)</li>
@@ -293,35 +331,23 @@
 </ul>
 <p><b>How to apply.</b> For the universe add the gas and surroundings. A reversible adiabatic process is isentropic.</p>
 <p><b>Example.</b> 1 mol doubles its volume isothermally: ΔS = 8.31 × ln 2 = 5.76 J/K.</p>
+</div>
 <h2>Most asked question types</h2>
-<h3>How do I solve “First law and heat, work and internal energy” questions in JEE Main?</h3>
-<p>Heat is given to a gas, or a gas does work. Find ΔU, Q or W. 1. Write Q = ΔU + W. 2. Take ΔU = nC(v)ΔT. 3. Watch the signs: work done on the gas is negative. Example: 100 J of heat and 40 J of work give ΔU = 60 J.</p>
-<h3>How do I solve “Work from a P–V graph” questions in JEE Main?</h3>
-<p>A P–V graph of a process or a cycle is given. Find the work, the heat or the change in internal energy. 1. Find the area under the curve (or the area of the loop). 2. Take the sign from the direction. 3. Find ΔU from the end temperatures. Example: 2 × 10⁵ Pa, volume 1 L to 3 L: W = 400 J.</p>
-<h3>How do I solve “Isothermal and adiabatic processes” questions in JEE Main?</h3>
-<p>A gas expands or is compressed isothermally or adiabatically. Find the work, the final temperature or the final pressure. 1. Isothermal: PV = constant; W = nRT ln(V₂/V₁). 2. Adiabatic: PV^γ = constant; W = (P₁V₁ − P₂V₂)/(γ − 1). 3. Compare the slopes on the graph. Example: Monatomic gas compressed to 1/8 of the volume: T becomes 4 times and P becomes 32 times.</p>
-<h3>How do I solve “Heat, work and internal energy at constant P or V” questions in JEE Main?</h3>
-<p>A gas is heated at constant pressure or constant volume. Find the heat used for work and the heat used for internal energy. 1. Isochoric: Q = ΔU, W = 0. 2. Isobaric: Q = nC(p)ΔT, W = nRΔT. 3. Use the ratio 5 : 3 : 2 (monatomic) or 7 : 5 : 2 (diatomic). Example: Isobaric heating of a diatomic gas: 2/7 of the heat becomes work.</p>
-<h3>How do I solve “Specific heats, γ and degrees of freedom” questions in JEE Main?</h3>
-<p>A gas with given degrees of freedom or a mixture of gases is considered. Find C(v), C(p), γ or the internal energy. 1. C(v) = fR/2. 2. C(p) = C(v) + R. 3. For a mixture weight by the moles. Example: 1 mol monatomic + 1 mol diatomic: γ = 1.5.</p>
-<h3>How do I solve “Polytropic process and molar heat capacity” questions in JEE Main?</h3>
-<p>A gas follows PV^x = constant (P ∝ V is x = −1). Find the molar heat capacity or the work. 1. C = C(v) + R/(1 − x). 2. W = (P₁V₁ − P₂V₂)/(x − 1). 3. Identify x = 0, 1, γ or ∞. Example: Monatomic gas, PV² = constant: C = 0.5R.</p>
-<h3>How do I solve “Free expansion and mixing of gases” questions in JEE Main?</h3>
-<p>A gas expands into a vacuum or two gases mix in an insulated vessel. Find the final temperature or pressure. 1. Q = 0 and W = 0, so ΔU = 0. 2. For mixing, add the energies n C(v) T. 3. Use PV = nRT for the pressure. Example: 1 mol of He at 300 K with 1 mol at 400 K gives 350 K.</p>
-<h3>How do I solve “Cycles: total work and heat” questions in JEE Main?</h3>
-<p>A cyclic process made up of several steps is given. Find the net work, the heat absorbed or the efficiency. 1. Find the work and heat of each step. 2. The net work is the area of the loop; ΔU = 0. 3. η = W ÷ (heat absorbed). Example: A triangle of ΔP = 2 × 10⁵ Pa and ΔV = 3 × 10⁻³ m³ does W = 300 J per cycle.</p>
-<h3>How do I solve “Carnot engine and efficiency” questions in JEE Main?</h3>
-<p>An engine works between two reservoirs. Find the efficiency, the work or the heat rejected. 1. Convert the temperatures to kelvin. 2. η = 1 − T₂/T₁. 3. Use Q₂/Q₁ = T₂/T₁. Example: 500 K and 300 K: η = 40%.</p>
-<h3>How do I solve “Changing the source or the sink temperature” questions in JEE Main?</h3>
-<p>The temperature of the source or the sink is changed. Find the new efficiency or the change needed for a given η. 1. Write η in terms of T₁ and T₂. 2. Make the change in one of them. 3. Solve for the unknown. Example: η = 40% at 500 K and 300 K: lowering T₂ by 50 K gives 50%, raising T₁ by 50 K gives 45.5%.</p>
-<h3>How do I solve “Refrigerator and heat pump” questions in JEE Main?</h3>
-<p>A refrigerator or heat pump works between two temperatures. Find the coefficient of performance, the work or the heat given out. 1. β = T₂/(T₁ − T₂). 2. W = Q₂/β. 3. Q₁ = Q₂ + W. Example: 270 K and 300 K: β = 9.</p>
-<h3>How do I solve “Second law and reversibility” questions in JEE Main?</h3>
-<p>Statements about engines, refrigerators or processes are given. Decide which are possible or reversible. 1. Check the Kelvin–Planck and Clausius statements. 2. Reversible: slow and without friction. 3. Compare any efficiency with the Carnot value. Example: An engine with η above the Carnot limit is impossible.</p>
-<h3>How do I solve “Entropy change” questions in JEE Main?</h3>
-<p>Heat flows reversibly at a given temperature or a substance changes state. Find the change of entropy. 1. ΔS = Q/T for an isothermal change. 2. For a phase change ΔS = mL/T. 3. Entropy of an isolated system does not decrease. Example: Melting 10 g of ice: ΔS = 12.3 J/K.</p>
+<div class="box"><h3>How do I solve “First law and heat, work and internal energy” questions in JEE Main?</h3><p>Heat is given to a gas, or a gas does work. Find ΔU, Q or W. 1. Write Q = ΔU + W. 2. Take ΔU = nC(v)ΔT. 3. Watch the signs: work done on the gas is negative. Example: 100 J of heat and 40 J of work give ΔU = 60 J.</p></div>
+<div class="box"><h3>How do I solve “Work from a P–V graph” questions in JEE Main?</h3><p>A P–V graph of a process or a cycle is given. Find the work, the heat or the change in internal energy. 1. Find the area under the curve (or the area of the loop). 2. Take the sign from the direction. 3. Find ΔU from the end temperatures. Example: 2 × 10⁵ Pa, volume 1 L to 3 L: W = 400 J.</p></div>
+<div class="box"><h3>How do I solve “Isothermal and adiabatic processes” questions in JEE Main?</h3><p>A gas expands or is compressed isothermally or adiabatically. Find the work, the final temperature or the final pressure. 1. Isothermal: PV = constant; W = nRT ln(V₂/V₁). 2. Adiabatic: PV^γ = constant; W = (P₁V₁ − P₂V₂)/(γ − 1). 3. Compare the slopes on the graph. Example: Monatomic gas compressed to 1/8 of the volume: T becomes 4 times and P becomes 32 times.</p></div>
+<div class="box"><h3>How do I solve “Heat, work and internal energy at constant P or V” questions in JEE Main?</h3><p>A gas is heated at constant pressure or constant volume. Find the heat used for work and the heat used for internal energy. 1. Isochoric: Q = ΔU, W = 0. 2. Isobaric: Q = nC(p)ΔT, W = nRΔT. 3. Use the ratio 5 : 3 : 2 (monatomic) or 7 : 5 : 2 (diatomic). Example: Isobaric heating of a diatomic gas: 2/7 of the heat becomes work.</p></div>
+<div class="box"><h3>How do I solve “Specific heats, γ and degrees of freedom” questions in JEE Main?</h3><p>A gas with given degrees of freedom or a mixture of gases is considered. Find C(v), C(p), γ or the internal energy. 1. C(v) = fR/2. 2. C(p) = C(v) + R. 3. For a mixture weight by the moles. Example: 1 mol monatomic + 1 mol diatomic: γ = 1.5.</p></div>
+<div class="box"><h3>How do I solve “Polytropic process and molar heat capacity” questions in JEE Main?</h3><p>A gas follows PV^x = constant (P ∝ V is x = −1). Find the molar heat capacity or the work. 1. C = C(v) + R/(1 − x). 2. W = (P₁V₁ − P₂V₂)/(x − 1). 3. Identify x = 0, 1, γ or ∞. Example: Monatomic gas, PV² = constant: C = 0.5R.</p></div>
+<div class="box"><h3>How do I solve “Free expansion and mixing of gases” questions in JEE Main?</h3><p>A gas expands into a vacuum or two gases mix in an insulated vessel. Find the final temperature or pressure. 1. Q = 0 and W = 0, so ΔU = 0. 2. For mixing, add the energies n C(v) T. 3. Use PV = nRT for the pressure. Example: 1 mol of He at 300 K with 1 mol at 400 K gives 350 K.</p></div>
+<div class="box"><h3>How do I solve “Cycles: total work and heat” questions in JEE Main?</h3><p>A cyclic process made up of several steps is given. Find the net work, the heat absorbed or the efficiency. 1. Find the work and heat of each step. 2. The net work is the area of the loop; ΔU = 0. 3. η = W ÷ (heat absorbed). Example: A triangle of ΔP = 2 × 10⁵ Pa and ΔV = 3 × 10⁻³ m³ does W = 300 J per cycle.</p></div>
+<div class="box"><h3>How do I solve “Carnot engine and efficiency” questions in JEE Main?</h3><p>An engine works between two reservoirs. Find the efficiency, the work or the heat rejected. 1. Convert the temperatures to kelvin. 2. η = 1 − T₂/T₁. 3. Use Q₂/Q₁ = T₂/T₁. Example: 500 K and 300 K: η = 40%.</p></div>
+<div class="box"><h3>How do I solve “Changing the source or the sink temperature” questions in JEE Main?</h3><p>The temperature of the source or the sink is changed. Find the new efficiency or the change needed for a given η. 1. Write η in terms of T₁ and T₂. 2. Make the change in one of them. 3. Solve for the unknown. Example: η = 40% at 500 K and 300 K: lowering T₂ by 50 K gives 50%, raising T₁ by 50 K gives 45.5%.</p></div>
+<div class="box"><h3>How do I solve “Refrigerator and heat pump” questions in JEE Main?</h3><p>A refrigerator or heat pump works between two temperatures. Find the coefficient of performance, the work or the heat given out. 1. β = T₂/(T₁ − T₂). 2. W = Q₂/β. 3. Q₁ = Q₂ + W. Example: 270 K and 300 K: β = 9.</p></div>
+<div class="box"><h3>How do I solve “Second law and reversibility” questions in JEE Main?</h3><p>Statements about engines, refrigerators or processes are given. Decide which are possible or reversible. 1. Check the Kelvin–Planck and Clausius statements. 2. Reversible: slow and without friction. 3. Compare any efficiency with the Carnot value. Example: An engine with η above the Carnot limit is impossible.</p></div>
+<div class="box"><h3>How do I solve “Entropy change” questions in JEE Main?</h3><p>Heat flows reversibly at a given temperature or a substance changes state. Find the change of entropy. 1. ΔS = Q/T for an isothermal change. 2. For a phase change ΔS = mL/T. 3. Entropy of an isolated system does not decrease. Example: Melting 10 g of ice: ΔS = 12.3 J/K.</p></div>
 <h2>Common myths and the truth</h2>
-<ul>
+<div class="box"><ul>
 <li>Myth: Heat and temperature are the same thing. Truth: Temperature measures how hot a body is; heat is the energy that flows because of a temperature difference.</li>
 <li>Myth: A gas must exchange heat to change its temperature. Truth: In an adiabatic process the temperature changes with Q = 0, because work is done on or by the gas.</li>
 <li>Myth: In an isothermal process there is no energy change at all. Truth: The internal energy of an ideal gas is constant, but heat Q = W is exchanged.</li>
@@ -332,9 +358,9 @@
 <li>Myth: Work is a property of the state of a gas. Truth: Work and heat depend on the path; only U, P, V, T and S are state functions.</li>
 <li>Myth: A refrigerator with a COP of 5 breaks the laws of physics. Truth: The COP is not an efficiency; it is the ratio of heat removed to work done and can exceed 1.</li>
 <li>Myth: Entropy always increases. Truth: It never decreases for an isolated system, but it can fall in a part of it (a refrigerator interior) if more is produced outside.</li>
-</ul>
+</ul></div>
 <h2>Mistakes to avoid</h2>
-<ul>
+<div class="box"><ul>
 <li>Use kelvin, not Celsius, in PV = nRT, in adiabatic laws and in η = 1 − T₂/T₁.</li>
 <li>ΔU = 0 for an isothermal process of an ideal gas, not for an adiabatic one.</li>
 <li>Work done on the gas is negative in Q = ΔU + W.</li>
@@ -343,21 +369,12 @@
 <li>C(p) − C(v) = R applies per mole of an ideal gas.</li>
 <li>Efficiency uses the heat taken from the source, not the net heat.</li>
 <li>The COP of a refrigerator can be greater than 1; the efficiency of an engine cannot.</li>
-</ul>
+</ul></div>
 <h2>Simulations for Thermodynamics</h2>
-<ul class="links">
-<li><a href="/sim/adiabatic.html">Adiabatic compression and expansion</a> — Move an insulated piston and trade mechanical work with the gas’s internal energy.</li>
-<li><a href="/sim/carnot.html">Carnot heat engine</a> — Follow two isotherms and two adiabats around a reversible cycle.</li>
-<li><a href="/sim/first-law.html">First law of thermodynamics</a> — Add heat and let the gas do work; track its internal energy.</li>
-<li><a href="/sim/isobaric-process.html">Heating gas at constant pressure</a> — Weights hold the piston pressure fixed while you heat the gas. Track Q, W and ΔU.</li>
-<li><a href="/sim/isothermal-entropy.html">Entropy in isothermal expansion</a> — Expand an ideal gas reversibly at constant temperature and connect heat to entropy.</li>
-<li><a href="/sim/otto-cycle.html">Petrol engine (Otto cycle)</a> — Compress the fuel–air mixture more and the ideal efficiency rises — watch the piston and crank turn.</li>
-<li><a href="/sim/rectangle-cycle.html">Work from a rectangular P–V cycle</a> — Take a monatomic gas round a rectangular cycle. The enclosed area is the net work per cycle.</li>
-<li><a href="/sim/refrigerator.html">Refrigerator and heat pump</a> — Pump heat from a cold box to a warm room. The ideal coefficient of performance depends only on the…</li>
-<li><a href="/sim/thermo.html">Gas under a piston</a> — Compress or heat an ideal gas and watch its pressure respond.</li>
-</ul>
+<div class="grid"><a class="card c11" href="/sim/adiabatic.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag">Basic</span></span></span><span class="body"><h3>Adiabatic compression and expansion</h3><span class="meta">Thermodynamics</span></span></a><a class="card c11" href="/sim/carnot.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag ch">Challenge</span><span class="tag new">New</span></span></span><span class="body"><h3>Carnot heat engine</h3><span class="meta">Thermodynamics</span></span></a><a class="card c11" href="/sim/first-law.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag ch">Challenge</span><span class="tag new">New</span></span></span><span class="body"><h3>First law of thermodynamics</h3><span class="meta">Thermodynamics</span></span></a><a class="card c11" href="/sim/isobaric-process.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Heating gas at constant pressure</h3><span class="meta">Thermodynamics</span></span></a><a class="card c11" href="/sim/isothermal-entropy.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag">Basic</span></span></span><span class="body"><h3>Entropy in isothermal expansion</h3><span class="meta">Thermodynamics</span></span></a><a class="card c11" href="/sim/otto-cycle.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag">Basic</span></span></span><span class="body"><h3>Petrol engine (Otto cycle)</h3><span class="meta">Thermodynamics</span></span></a><a class="card c11" href="/sim/rectangle-cycle.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag">Basic</span></span></span><span class="body"><h3>Work from a rectangular P–V cycle</h3><span class="meta">Thermodynamics</span></span></a><a class="card c11" href="/sim/refrigerator.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag">Basic</span></span></span><span class="body"><h3>Refrigerator and heat pump</h3><span class="meta">Thermodynamics</span></span></a><a class="card c11" href="/sim/thermo.html"><span class="thumb"><img class="mas" src="/icons/phy.svg" width="64" height="64" alt="" loading="lazy"><span class="tags"><span class="tag">Class 11</span><span class="tag">Basic</span></span></span><span class="body"><h3>Gas under a piston</h3><span class="meta">Thermodynamics</span></span></a></div>
 <p>More: <a href="/class-11-physics-simulations.html">Class 11 Physics simulations</a> · <a href="/jee-main-chapters.html">all JEE Main chapters</a>.</p>
-</main>
-<footer class="sf"><a href="/">Physica home</a><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></footer>
+</div>
+</div></main>
+<footer class="sf"><div class="cols"><div><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><p>See physics, chemistry and biology move. Free simulations for Class 8 to 12.</p></div><div><h3>Learn</h3><a href="/class-8-simulations.html">Class 8</a><a href="/class-9-simulations.html">Class 9</a><a href="/class-10-simulations.html">Class 10</a><a href="/class-11-simulations.html">Class 11</a><a href="/class-12-simulations.html">Class 12</a></div><div><h3>Explore</h3><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/#">Rank mode</a></div><div><h3>About</h3><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></div></div><p class="fine">Free for every student. No ads, no analytics, no third-party requests.</p></footer>
 </body>
 </html>
