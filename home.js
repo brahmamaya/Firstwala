@@ -72,9 +72,16 @@ const bar = el('header', 'hbar'), bb = el('a', 'hbrand'); bb.href = '#'; bb.appe
 const bn = el('nav', 'hbnav'); for (const [t, u] of [['Simulations', 'simulations.html'], ['For schools', 'schools.html'], ['JEE Main', 'jee-main-chapters.html']]) { const a = el('a', '', t); a.href = u; bn.append(a) } const go = el('button', 'hbtn', 'Open the lab'); go.type = 'button'; go.onclick = () => jump('projectile'); bar.append(bb, bn, go); L.prepend(bar);
 const cols = [...root.querySelectorAll('.hcol')], frame = root.querySelector('.hframe');
 let tick = 0;
-function frameUpdate() { tick = 0; const y = L.scrollTop, h = hero ? hero.offsetHeight : 600, p = Math.max(0, Math.min(1, y / (h * .75))); if (hero) hero.style.setProperty('--p', p.toFixed(3)); bar.classList.toggle('on', y > h * .8);
-  if (!calm) { const vh = innerHeight; for (const c of cols) { const r = c.parentElement.getBoundingClientRect(); const mid = r.top + r.height / 2 - vh / 2; c.style.transform = 'translateY(' + (-mid * Number(c.dataset.sp)).toFixed(1) + 'px)' }
-    if (frame) { const r = frame.getBoundingClientRect(), k = Math.max(0, Math.min(1, (r.top - vh * .15) / (vh * .7))); frame.style.setProperty('--k', k.toFixed(3)) } } }
+/* Scroll work runs only for the parts that are on screen (hero, wall, frame), reads before writes: no layout thrash on slow tablets. */
+const vis = new Map(); const wall = cols[0] && cols[0].closest('.hs-wall');
+if ('IntersectionObserver' in window) { const vio = new IntersectionObserver(es => { for (const e of es) vis.set(e.target, e.isIntersecting) }, { rootMargin: '150px 0px' }); for (const t of [hero, wall, frame]) if (t) { vis.set(t, true); vio.observe(t) } }
+const seen = t => !t || vis.get(t) !== false;
+function frameUpdate() { tick = 0; const y = L.scrollTop, h = hero ? hero.offsetHeight : 600, p = Math.max(0, Math.min(1, y / (h * .75)));
+  if (hero && seen(hero)) hero.style.setProperty('--p', p.toFixed(3));
+  if (!calm) { const vh = innerHeight, tf = [];
+    if (seen(wall)) for (const c of cols) { const r = c.parentElement.getBoundingClientRect(); tf.push((-(r.top + r.height / 2 - vh / 2) * Number(c.dataset.sp)).toFixed(1)) }
+    const k = frame && seen(frame) ? Math.max(0, Math.min(1, (frame.getBoundingClientRect().top - vh * .15) / (vh * .7))).toFixed(3) : null;
+    tf.forEach((v, i) => { cols[i].style.transform = 'translateY(' + v + 'px)' }); if (k !== null) frame.style.setProperty('--k', k) } }
 if (!calm) L.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(frameUpdate) }, { passive: true }); frameUpdate();
 const io = 'IntersectionObserver' in window && new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const t = e.target; t.classList.add('in'); if (t.dataset.t && !t.textContent) type(t); io.unobserve(t) } }, { root: L, rootMargin: '0px 0px -8% 0px' });
 function type(p) { const s = p.dataset.t; let i = 0; (function step() { p.textContent = s.slice(0, ++i); if (i < s.length) setTimeout(step, 28) })() }

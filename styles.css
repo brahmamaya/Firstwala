@@ -110,7 +110,6 @@ body.no-scroll{overflow:hidden}
 @font-face{font-family:'Orbitron';src:url('fonts/orbitron.woff2') format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Exo 2';src:url('fonts/exo2.woff2') format('woff2');font-weight:100 900;font-display:swap}
 .landing{position:fixed;inset:0;z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--s-000);color:var(--t-fff);display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));font-family:'Exo 2',system-ui,sans-serif}.landing[hidden]{display:none}body.landing-open{overflow:hidden;background:var(--s-000)}
-.landing-bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;background:var(--s-000)}
 .landing-inner{position:relative;z-index:1;width:100%;max-width:800px;margin:auto;text-align:center;padding:12px 0}.landing-inner:before{content:'';position:absolute;inset:-4% -8%;z-index:-1;background:radial-gradient(closest-side,rgb(var(--bk) / .5),rgb(var(--bk) / .22) 70%,rgb(var(--bk) / 0));pointer-events:none}
 .landing-logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:18px}.landing-logo .brand-word{font-family:'Orbitron',sans-serif;font-weight:800;font-size:24px;letter-spacing:.06em;color:var(--t-fff)}
 .landing h1{margin:0;font-family:'Orbitron',sans-serif;font-size:clamp(28px,6.2vw,62px);line-height:1.12;letter-spacing:.04em;font-weight:900;color:var(--t-fff);text-transform:uppercase;text-shadow:0 0 24px rgba(255,255,255,.25),0 4px 30px #000}
@@ -1367,7 +1366,7 @@ html.kid body .transport .play-button,html.kid body #play{background:var(--kid)!
 .simulation-tabs .selected .sim-tags i{background:rgba(255,255,255,.25);color:var(--u-on)}
 /* Home hero: flat plum page, one rounded panel fading plum > magenta > peach, a fan of real simulation cards (built by home.js). Everything below it is home.css. */
 html body #landing{--hp-bg:#28001e;--hp-s:#3a0a2e;--hp-text:#fff;--hp-soft:#f3dcec;--hp-muted:#d3a9c6;--hp-line:rgba(255,255,255,.18);--hp-ink:#28001e;--hp-orange:#f09018;--hp-teal:#00b4a8;--hp-pink:#f386b9;--hp-magenta:#b41884;--hp-indigo:#462f92;--hp-navy:#004286;background:var(--hp-bg);color:var(--hp-text);padding-left:0;padding-right:0}
-html body #landing .landing-bg,html body #landing .landing-inner:before{display:none}
+html body #landing .landing-inner:before{display:none}
 html body #landing .landing-inner{max-width:none;padding:0;display:flex;flex-direction:column;align-items:center;margin:0 auto;width:100%}
 html body #landing .home-hero{color:#fff;position:relative;width:calc(100% - 24px);max-width:1280px;margin:12px auto 0;border-radius:32px;overflow:hidden;min-height:clamp(600px,88vh,760px);background:linear-gradient(180deg,#28001e 0%,#4a0640 38%,#b41884 74%,#f6a97a 100%);text-align:center;padding:clamp(26px,5vw,52px) 16px 0;--p:0}
 html body #landing .home-logo{position:relative;z-index:3;transform-origin:50% 0;transform:translateY(calc(var(--p)*-26px)) scale(calc(1 - var(--p)*.5));opacity:calc(1 - var(--p)*1.1)}
