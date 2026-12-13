@@ -14,7 +14,7 @@ const { loadSims, STATIC, SITE } = require('./seo.js'), root = path.join(__dirna
     assert.strictEqual((h.match(/<h1>/g) || []).length, 1, f + ': exactly one h1');
     assert(h.includes('lang="en"') && h.includes('property="og:image"') && h.includes('twitter:card') && h.includes('"LearningResource"'), f + ': og/twitter/jsonld/lang');
     assert(h.includes(`href="/#${encodeURIComponent(s.id)}"`), f + ': open link');
-    assert(h.includes('<link rel="stylesheet" href="/site.css">') && h.includes('<script src="/site.js" defer></script>') && h.includes('id="themebtn"') && h.includes('class="sf"'), f + ': design system, header, footer');
+    assert(h.includes('<link rel="stylesheet" href="/site.css">') && h.includes('<script src="/site.js" defer></script>') && h.includes('class="sf"'), f + ': design system, header, footer');
     assert.strictEqual((h.match(/<a class="card /g) || []).length, 5, f + ': 5 related cards');
     assert.strictEqual(fs.existsSync(path.join(root, 'thumbs', s.id + '.webp')), h.includes(`src="/thumbs/${s.id}.webp" width="480" height="252"`), f + ': thumbnail img iff file exists');
     assert(!/<style[\s>]/i.test(h) && !/\sstyle=/i.test(h) && !/\son[a-z]+=/i.test(h), f + ': inline style/handler');
@@ -32,7 +32,7 @@ const { loadSims, STATIC, SITE } = require('./seo.js'), root = path.join(__dirna
     const d = (h.match(/<meta name="description" content="([^"]*)">/) || [])[1]; assert(d && d.length >= 60 && d.length <= 160, f + ': description length ' + (d || '').length);
     assert(h.includes(`<link rel="canonical" href="${u}">`), f + ': canonical'); [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].forEach(m => JSON.parse(m[1]));
     for (const m of h.matchAll(/href="(\/[^"#?]*\.html)"/g)) assert(existing(m[1]), f + ': broken link ' + m[1]); assert(!/undefined|NaN|\[object/.test(h), f + ': bad token');
-    assert(h.includes('href="/site.css"') && h.includes('id="themebtn"'), f + ': design system');
+    assert(h.includes('href="/site.css"'), f + ': design system');
     if (/-simulations\.html$/.test(f)) assert(h.includes('id="count"') && h.includes('id="q"') && h.includes('data-text='), f + ': filter bar, count, cards'); }
   for (const f of files) { const h = fs.readFileSync(path.join(dir, f), 'utf8'); for (const m of h.matchAll(/href="(\/[^"#?]*\.html)"/g)) assert(existing(m[1]), 'sim/' + f + ': broken link ' + m[1]); }
   assert(/Sitemap: https:\/\/physica\.in\/sitemap\.xml/.test(fs.readFileSync(path.join(root, 'robots.txt'), 'utf8')), 'robots.txt sitemap line');

@@ -1,11 +1,7 @@
-/* Static pages: theme (shared with the app through localStorage physica-theme), mobile-safe theme button, scroll reveal and the live filter on catalogue pages. */
+/* Static pages: scroll reveal and the live filter on catalogue pages. */
 (() => {
 'use strict';
 const root = document.documentElement; root.classList.add('js');
-try { const t = localStorage.getItem('physica-theme'); if (t === 'light' || t === 'dark') root.dataset.theme = t } catch {}
-const btn = document.getElementById('themebtn');
-const paint = () => { if (btn) { const light = root.dataset.theme === 'light' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: light)').matches); btn.textContent = light ? '☾' : '☀'; btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme') } };
-if (btn) { paint(); btn.onclick = () => { const light = root.dataset.theme === 'light' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: light)').matches); root.dataset.theme = light ? 'dark' : 'light'; try { localStorage.setItem('physica-theme', root.dataset.theme) } catch {} paint() } }
 const els = [...document.querySelectorAll('.reveal')];
 if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }, { rootMargin: '0px 0px -8% 0px' }); els.forEach(e => io.observe(e)) } else els.forEach(e => e.classList.add('in'));
 // catalogue filter: any element with data-filter="level|subject|q" buttons/inputs and cards with data-class / data-subject / data-level / data-text

@@ -205,7 +205,6 @@ const CSS = `
 .ps-full .ps-bar{display:none}.ps-full .ps-main{max-width:none;padding:0}
 .ps-ov h1,.ps-ov h2,.ps-ov h3{margin:.2em 0 .5em;line-height:1.25}
 .ps-ov{--ps-ok:#59e08f;--ps-err:#ff8a93;--ps-warn:#ffb347;--ps-link:var(--blue);--ps-s0:#2a3a4a;--ps-s0t:#eff8ff;--ps-s0b:#5b7186;--ps-s1:#c62828;--ps-s2:#2e7d32;--ps-s3:#6a1b9a}
-:root[data-theme="light"] .ps-ov{--ps-ok:#0b6b3a;--ps-err:#b3261e;--ps-warn:#8a5300;--ps-link:#1a4fb8;--ps-s0:#e6e9ee;--ps-s0t:#1b2530;--ps-s0b:#9aa6b4}
 .ps-quote{margin:12px 0;border-left:4px solid var(--ps-link)}.ps-quote blockquote{margin:0;font-size:1.05em;line-height:1.5}.ps-quote figcaption{margin-top:6px;font-size:.9em;color:var(--muted)}
 .ps-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
 .ps-ov button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);padding:9px 14px}
