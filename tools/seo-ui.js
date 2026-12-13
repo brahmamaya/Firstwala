@@ -30,7 +30,7 @@ const NAV = [['/simulations.html', 'Simulations'], ['/simulations.html#classes',
 /* sticky header: brand, nav, "Open the lab" */
 const header = current => `<header class="sh"><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><nav class="nav" aria-label="Main">${NAV.map(([h, t, x]) => `<a${x ? ' class="x"' : ''} href="${h}"${h === current ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="open" href="/">Open the lab</a></nav></header>`;
 /* footer with four columns: promise, classes, explore, about */
-const footer = grades => `<footer class="sf"><div class="cols"><div><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><p>See physics, chemistry and biology move. Free simulations for Class 8 to 12.</p></div>`
+const footer = grades => `<footer class="sf"><div class="cols"><div><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><p>See physics, chemistry and biology move. Simulations for Class 8 to 12.</p></div>`
   + `<div><h3>Learn</h3>${grades.map(g => `<a href="/class-${g}-simulations.html">Class ${g}</a>`).join('')}</div>`
   + '<div><h3>Explore</h3><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/schools.html">For schools</a><a href="/#">Rank mode</a></div>'
   + '<div><h3>About</h3><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></div></div>'

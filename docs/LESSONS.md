@@ -69,3 +69,5 @@ Rule: at the end of every task ask "did a tool, an agent or my own method misbeh
 - Question bank PDF with a text layer (Atoms, 2026-12-05): crops came out cut at the right edge; tell writer agents to read stems/options from `pdftotext -layout` and use crops only for figures.
 - Service worker page fetch had no timeout (2026-12-05): on a stuck mobile network the site waited ~30 s; now the saved page shows after 1.5 s. Test the stall with /tmp-style script: after a stalled request Chrome locks the same URL, so the next 'normal' timing is not meaningful.
 - 2026-12-05: a merge with conflicts was followed by push+PR with ';' and conflict markers reached main. Always chain merge -> build -> check -> push -> PR with '&&' and grep for '^<<<<<<<' before pushing.
+
+- Subject packs (bio, chem, junior) now load on demand, so any tool that reads every sim (seo.js, thumbs.js) must first call PhysicaLoadSubject for each pack, or it waits for sims that never arrive.

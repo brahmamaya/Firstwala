@@ -1,6 +1,6 @@
 # Physica
 
-> Physica (physica.in) is a free site of interactive physics, chemistry and biology simulations for Class 8-12 (NCERT), with JEE Main and NEET revision: formulas, most-asked question types, past-year questions with step-by-step solutions, mock tests and an AI tutor. Content is original and written for students aged 15-18 in India.
+> Physica (physica.in) is a site of interactive physics, chemistry and biology simulations for Class 8-12 (NCERT), with JEE Main and NEET revision: formulas, most-asked question types, past-year questions with step-by-step solutions, mock tests and an AI tutor. Content is original and written for students aged 15-18 in India.
 
 ## Start here
 - [All simulations](https://physica.in/simulations.html): 540 interactive simulations by class and subject

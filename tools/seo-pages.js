@@ -48,7 +48,7 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
     for (const items of m.values()) { const x = items[0], head = [gs.length > 1 ? `Class ${x.grade}` : '', ss.length > 1 ? SUBJECT[x.subject] : '', x.chapter].filter(Boolean).join(' · ');
       body.push(`<section class="chsec"><h2>${esc(head)} <span class="n">${items.length}</span></h2><div class="grid">${items.map(y => ui.card(y, true)).join('')}</div></section>`); }
     body.push('<h2>Keep exploring</h2>', links(more));
-    add(file, shell({ title, desc, url, current: file === 'simulations.html' ? '/simulations.html' : '', ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: h1, description: desc, url, inLanguage: 'en', isAccessibleForFree: true }, crumbLd([['Physica', SITE + '/'], [h1, url]])], body }));
+    add(file, shell({ title, desc, url, current: file === 'simulations.html' ? '/simulations.html' : '', ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: h1, description: desc, url, inLanguage: 'en', }, crumbLd([['Physica', SITE + '/'], [h1, url]])], body }));
   };
   const byChapter = arr => { const m = new Map(); for (const s of arr) (m.get(s.chapter) || m.set(s.chapter, []).get(s.chapter)).push(s); return [...m]; };
   const grades = [...new Set(sims.map(s => s.grade))].sort((a, b) => a - b), subjects = [...new Set(sims.map(s => s.subject))];
@@ -56,7 +56,7 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
   const subjList = [...subjects, 'biology'].filter(x => sims.some(s => bioSubs(x).includes(s.subject)));
   for (const g of grades) for (const sub of subjects) {
     const arr = sims.filter(s => s.grade === g && s.subject === sub); if (!arr.length) continue; const label = SUBJECT[sub] || sub, ch = byChapter(arr), jee = chaptersFor(g, sub);
-    hubPage({ file: hubFile(g, sub), title: `Class ${g} ${label} Simulations – Free, Interactive | Physica`, h1: `Class ${g} ${label} simulations`, pill: `Class ${g} · ${label}`, arr,
+    hubPage({ file: hubFile(g, sub), title: `Class ${g} ${label} Simulations – Interactive | Physica`, h1: `Class ${g} ${label} simulations`, pill: `Class ${g} · ${label}`, arr,
       intro: `${arr.length} interactive Class ${g} ${label} simulations covering ${ch.length} NCERT chapters, including ${ch.slice(0, 3).map(c => c[0]).join(', ')}. Change the variables, watch the result, and learn for school exams, JEE Main and NEET.`,
       more: [[`/class-${g}-simulations.html`, `All Class ${g} simulations`], [subjHub(sub), `All ${label} simulations`], ...jee.map(c => [`/${c.file}`, `${c.name}: JEE Main formulas and notes`])],
       crumbs: `<a href="/simulations.html">All simulations</a> › Class ${g} › ${esc(label)}` });
@@ -64,7 +64,7 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
   for (const sub of subjList) {
     const arr = sims.filter(s => bioSubs(sub).includes(s.subject)); const label = SUBJ_LABEL[sub] || sub, short = label.replace(' (Botany and Zoology)', '');
     const gs = [...new Set(arr.map(s => s.grade))].sort((a, b) => a - b);
-    hubPage({ file: `${sub}-simulations.html`, title: `${short} Simulations, Class ${gs[0]}–${gs.at(-1)} – Free Lab | Physica`, h1: `${label} simulations`, pill: `${short} · Class ${gs[0]}-${gs.at(-1)}`, arr,
+    hubPage({ file: `${sub}-simulations.html`, title: `${short} Simulations, Class ${gs[0]}–${gs.at(-1)} – Lab | Physica`, h1: `${label} simulations`, pill: `${short} · Class ${gs[0]}-${gs.at(-1)}`, arr,
       intro: `${arr.length} interactive ${short} simulations for Class ${gs.join(', ')}, with explanations, key relations and things to try. Built for NCERT, NEET and JEE preparation.`,
       more: gs.flatMap(g => [...new Set(arr.filter(s => s.grade === g).map(s => s.subject))].map(x => [`/${hubFile(g, x)}`, `Class ${g} ${SUBJECT[x]} simulations`])),
       crumbs: `<a href="/simulations.html">All simulations</a> › ${esc(label)}` });
@@ -74,14 +74,14 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
       intro: `${arr.length} interactive Class ${g} simulations across ${subs.map(x => SUBJECT[x]).join(', ')}. Pick a subject, then a chapter, and experiment with the variables.`,
       more: subs.map(sub => [`/${hubFile(g, sub)}`, `Class ${g} ${SUBJECT[sub]} simulations (${arr.filter(s => s.subject === sub).length})`]), crumbs: `<a href="/simulations.html">All simulations</a> › Class ${g}` }); }
   const classCards = `<section aria-label="Choose your class"><h2 id="classes">Pick your class</h2><div class="classes">${grades.map(g => `<a class="classcard c${g}" href="/class-${g}-simulations.html"><b>Class ${g}</b><span>${sims.filter(s => s.grade === g).length} simulations</span></a>`).join('')}</div></section>`;
-  hubPage({ file: 'simulations.html', title: 'Free Physics, Chemistry & Biology Simulations | Physica', h1: 'All Physica simulations', pill: `${sims.length} simulations · Class 8-12`, arr: sims, top: classCards,
+  hubPage({ file: 'simulations.html', title: 'Physics, Chemistry & Biology Simulations | Physica', h1: 'All Physica simulations', pill: `${sims.length} simulations · Class 8-12`, arr: sims, top: classCards,
     intro: `${sims.length} interactive simulations for Class 8 to 12 Physics, Chemistry, Botany and Zoology, in 2D and ultra-realistic views, with JEE Main and NEET chapter notes, formulas, most-asked questions and mock tests.`,
     more: [...grades.map(g => [`/class-${g}-simulations.html`, `Class ${g} simulations`]), ...subjList.map(x => [subjHub(x), `${SUBJ_LABEL[x] || x} simulations`]), ['/jee-main-chapters.html', 'JEE Main Physics and Maths chapters: formulas, notes and most-asked questions']], crumbs: 'All simulations' });
 
   // ---- JEE Main chapter pages ----
   for (const c of chapters) {
     const d = c.d, url = `${SITE}/${c.file}`, nF = d.formulas.length, title = [`${c.name} – JEE Main ${c.subject} Formulas, Notes & Questions | Physica`, `${c.name} – JEE Main Formulas & Notes | Physica`, `${c.name} – JEE Main | Physica`, `${c.name} | Physica`].find(x => x.length <= 66) || `${c.name} | Physica`; /* the longest title that Google shows in full */
-    const desc = clip(`Free ${c.name} JEE Main ${c.subject} formula sheet: ${nF} formulas with solved examples, quick-revision notes, the most asked question types and common mistakes. Practise on Physica.`, 160);
+    const desc = clip(`${c.name} JEE Main ${c.subject} formula sheet: ${nF} formulas with solved examples, quick-revision notes, the most asked question types and common mistakes. Practise on Physica.`, 160);
     const rel = simsOf(c), body = [`<nav class="crumb" aria-label="Breadcrumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> › ${esc(c.cls)} › ${esc(c.subject)}</nav>`, '<div class="jee">', `<p class="pill">JEE Main · ${esc(c.cls)} ${esc(c.subject)}</p>`, `<h1>${esc(c.name)}: JEE Main ${esc(c.subject)} formulas and notes</h1>`];
     if (d.guide?.intro) body.push(`<p class="lead">${esc(plain(d.guide.intro))}</p>`);
     body.push('<p><a class="btn" href="/">Practise this chapter in Competitive mode</a></p>', '<p>Open Physica, choose Competitive mode, JEE Mains, then ' + esc(c.subject) + ' and this chapter for the guide, formulas, most-asked questions, past-year questions and a mock test.</p>');
@@ -97,14 +97,14 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
     if (rel.length) body.push(`<h2>Simulations for ${esc(c.name)}</h2>`, `<div class="grid">${rel.map(s => ui.card(s)).join('')}</div>`);
     const g = +c.cls.slice(-2); if (c.subject === 'Physics') body.push(`<p>More: <a href="/${hubFile(g, 'physics')}">Class ${g} Physics simulations</a> · <a href="/jee-main-chapters.html">all JEE Main chapters</a>.</p>`); else body.push('<p>More: <a href="/jee-main-chapters.html">all JEE Main chapters</a>.</p>');
     body.push('</div>');
-    add(c.file, shell({ title, desc, url, current: '/jee-main-chapters.html', ld: [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: `${c.name}: JEE Main ${c.subject} formulas and notes`, description: desc, educationalLevel: `${c.cls}, JEE Main`, about: c.name, teaches: c.name, inLanguage: 'en', learningResourceType: 'Study notes', isAccessibleForFree: true, url },
+    add(c.file, shell({ title, desc, url, current: '/jee-main-chapters.html', ld: [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: `${c.name}: JEE Main ${c.subject} formulas and notes`, description: desc, educationalLevel: `${c.cls}, JEE Main`, about: c.name, teaches: c.name, inLanguage: 'en', learningResourceType: 'Study notes', url },
       ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.slice(0, 12).map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: short(x.a, 600) } })) }] : []),
       crumbLd([['Physica', SITE + '/'], ['JEE Main chapters', `${SITE}/jee-main-chapters.html`], [c.name, url]])], body }));
   }
-  const cu = `${SITE}/jee-main-chapters.html`, cd = clip(`JEE Main Physics and Maths chapter-wise formulas, notes and most-asked questions: ${chapters.length} chapters of Class 11 and 12, free on Physica.`, 160);
+  const cu = `${SITE}/jee-main-chapters.html`, cd = clip(`JEE Main Physics and Maths chapter-wise formulas, notes and most-asked questions: ${chapters.length} chapters of Class 11 and 12, on Physica.`, 160);
   const cbody = ['<nav class="crumb" aria-label="Breadcrumb"><a href="/simulations.html">All simulations</a> › JEE Main chapters</nav>', `<section class="hero"><div><p class="pill">JEE Main · ${chapters.length} chapters</p><h1>JEE Main chapter-wise formulas, notes and questions</h1><p class="lead">${esc(cd)}</p><p><a class="btn" href="/">Open Competitive mode</a></p></div>${heroArt(["projectile","coulomb-distance","lens"].map(id => ({ id })))}</section>`];
   for (const [subject, cl] of LISTS) for (const [cls, names] of cl) { const cs = chapters.filter(c => c.subject === subject && c.cls === cls); if (cs.length) cbody.push(`<h2>${esc(cls)} ${esc(subject)}</h2>`, `<div class="chgrid">${cs.map(c => `<a class="chcard c${+cls.slice(-2)}" href="/${c.file}"><b>${esc(c.name)}</b><span>${c.d.formulas.length} formulas</span></a>`).join('')}</div>`); }
-  add('jee-main-chapters.html', shell({ current: '/jee-main-chapters.html', title: 'JEE Main Chapter-wise Formulas, Notes & Questions | Physica', desc: cd, url: cu, ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'JEE Main chapter-wise formulas and notes', description: cd, url: cu, inLanguage: 'en', isAccessibleForFree: true }, crumbLd([['Physica', SITE + '/'], ['JEE Main chapters', cu]])], body: cbody }));
+  add('jee-main-chapters.html', shell({ current: '/jee-main-chapters.html', title: 'JEE Main Chapter-wise Formulas, Notes & Questions | Physica', desc: cd, url: cu, ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'JEE Main chapter-wise formulas and notes', description: cd, url: cu, inLanguage: 'en', }, crumbLd([['Physica', SITE + '/'], ['JEE Main chapters', cu]])], body: cbody }));
   /* the Rank (JEE Main) chapter page that practises a given simulation's chapter, or null: lets a simulation page link to it (two-way internal links) */
   const jeeFor = s => s.subject !== 'physics' ? null : chapters.find(c => c.subject === 'Physics' && (SIM_CH[c.name] || []).includes(s.chapter)) || null;
   return { files, urls, jeeFor };
