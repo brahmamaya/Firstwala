@@ -121,7 +121,9 @@ add({...ch(8,'Cell: The Unit of Life',U3),id:'bio-fluid-mosaic',title:'Fluid mos
   s.label([-3.3,1.6,0],'outside the cell',C.muted,12,'left');s.label([-3.3,-1.5,0],'cytoplasm',C.muted,12,'left');s.render();tag(c,'red: polar heads   yellow: fatty-acid tails',44,98,C.muted,13)},
  assumption:'Molecules not to scale; cholesterol and carbohydrate chains simplified.'});
 
-const RQ=[0,.28,.52,.72,.86,.95,1],RA=32,RT=[],RC=['#f58a8a','#ee6a6a','#e44a4a','#d93636','#cc2a2a','#bf2424'];
+// the RBC mesh: 20 rings x 80 sectors with a colour that blends smoothly from the pale dimple to the dark rim (was 6 flat bands, which looked faceted)
+const RQ=Array.from({length:21},(_,i)=>Math.sin(i/20*TAU/4)),RA=80,RT=[],lc=(a,b,k)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));return'#'+h(a).map((v,i)=>Math.round(v+(h(b)[i]-v)*k).toString(16).padStart(2,'0')).join('')},
+  RC=Array.from({length:20},(_,i)=>{const q=(RQ[i]+RQ[i+1])/2;return q<.55?lc('#f4908f','#e24a4a',q/.55):lc('#e24a4a','#8f1620',(q-.55)/.45)});
 for(let i=0;i<RA;i++)RT.push([Math.cos(TAU*i/RA),Math.sin(TAU*i/RA)]);
 /* Human RBC: biconcave disc, Evans–Fung profile, R = 3.5 µm; axis tilted so the dimple shows. */
 function rbcDisc(s,p,su,a){const R=3.5*su,ca=Math.cos(a),sa=Math.sin(a),Y=q=>.5*R*Math.sqrt(Math.max(0,1-q*q))*(.207+2.003*q*q-1.123*q**4),
@@ -137,7 +139,7 @@ add({...ch(8,'Cell: The Unit of Life',U3),id:'bio-cell-sizes',title:'How big are
  controls:[R('zoom','Zoom (μm across view)',1,20,.5,10,'μm',1)],
  metrics:p=>[N('Mycoplasma',.3,'μm',1),N('Bacteria','3–5 μm'),N('Human RBC',7,'μm',1),N('RBC ÷ Mycoplasma',7/.3,'×',0),N('Largest isolated cell','Ostrich egg')],
  draw:(c,p,t)=>{const s=P3.scene(c,{scale:56,pitch:.25}),su=6/p.zoom,gap=.35,W=.3*su+4*su+7*su+2*gap,x0=-W/2;s.ball([x0+.15*su,0,0],Math.max(.02,.15*su),'#82c91e');const bx=x0+.3*su+gap;capsule(s,[bx+.5*su,0,0],[bx+3.5*su,0,0],.5*su,'#94d82d',{segs:24});
-  rbcDisc(s,[bx+4*su+gap+3.5*su,0,0],su,PI/2-.5);s.render();
+  rbcDisc(s,[bx+4*su+gap+3.5*su,0,0],su,PI/2-1.05);s.render();
   const pxPerUm=Math.hypot(s.P([su,0,0])[0]-s.P([0,0,0])[0],s.P([su,0,0])[1]-s.P([0,0,0])[1]);c.save();c.strokeStyle='#e9f6ff';c.lineWidth=2;c.beginPath();c.moveTo(80,400);c.lineTo(80+pxPerUm,400);c.stroke();c.restore();tag(c,'1 μm',80+pxPerUm/2,388,C.white,12,'center');tag(c,'left: Mycoplasma · centre: bacterium · right: RBC',44,98,C.muted,13)},
  assumption:'Sizes from NCERT Chapter 8; the RBC is drawn as a flattened disc and the bacterium as a 4 μm rod.'});
 

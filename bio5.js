@@ -340,8 +340,9 @@ add({...ch(11,'Organisms and Populations',U10),id:'bio-predator-prey',title:'Pre
   E.panel(c,44,96,246,152,'#1b4d6e','#2b7a45',150);E.panel(c,44,254,246,152,'#1c3b52','#245f46',402);
   for(let k=0;k<6;k++)E.tree(c,56+k*46,142,.62,k%2?'#2b8a3e':'#37a14a');for(let k=0;k<5;k++)E.tree(c,70+k*48,300,.7,k%2?'#1f6f3a':'#2b8a3e');
   for(let k=0;k<7;k++)E.grass(c,52+k*38,168+(k%2)*45,.8,'#69db7c');
-  for(let k=0;k<nd;k++)E.deer(c,64+(k%7)*33+(k>6?14:0),178+Math.floor(k/7)*55,.72,k%4===1?-1:1);
-  for(let k=0;k<nw;k++)E.wolf(c,72+(k%5)*44+(k>4?14:0),338+Math.floor(k/5)*58,.8,k%3===1?-1:1);
+  // herds in loose rows: back rows are higher and smaller, drawn first, so animals overlap like real depth instead of colliding
+  for(let r=2;r>=0;r--)for(let k=r;k<nd;k+=3){const i=Math.floor(k/3),sc=.6+.09*(2-r);E.deer(c,68+(i%5)*45+r*15+(hash(k)-.5)*8,(r===0?224:r===1?204:184),sc,hash(k+4)>.5?1:-1)}
+  for(let r=1;r>=0;r--)for(let k=r;k<nw;k+=2){const i=Math.floor(k/2),sc=.56+.1*(1-r);E.wolf(c,68+(i%5)*44+r*12+(hash(k+9)-.5)*8,(r===0?386:348),sc,hash(k+2)>.5?1:-1)}
   tag(c,'Prey (deer): each ≈ '+uh,56,110,'#f1e3c6',12);tag(c,'Predators (wolves): each ≈ '+up,56,268,'#ffa8a8',12);
   chart(c,304,98,352,150,{title:'Populations vs time',xl:'time',xmin:0,xmax:60,ymin:0,ymax:ym,series:[{pts:g.tp,col:'#f1e3c6'},{pts:g.pp,col:C.red}],marker:[p.t,H,'#f1e3c6']});
   c.beginPath();c.arc(E.cx(304,352,0,60,p.t),E.cy(98,150,0,ym,P),4.5,0,TAU);c.fillStyle=C.red;c.fill();
