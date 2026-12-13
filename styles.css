@@ -1452,3 +1452,5 @@ html body #landing #landing-title .tl:nth-child(odd){--r:-3deg}html body #landin
 html body #landing #landing-title .tl:nth-child(3n){color:#ffd166}html body #landing #landing-title .tl:nth-child(4n+1){color:#fff}
 html body #landing #landing-title .tl.hop{animation:tlHop .5s cubic-bezier(.34,1.56,.64,1)}
 @media(prefers-reduced-motion:reduce){html body #landing .fc,html body #landing #landing-title .tl{animation:none;transition:none}html body #landing .fc:hover{translate:0 -8px;scale:1}}
+/* the little rotated square on the goal banner looked like a glitch */
+html body #kid-bubble:before{display:none!important}

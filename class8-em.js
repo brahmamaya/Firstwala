@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 const {R,N,clamp,cycle,pack,PI,TAU}=window.PhysicaLab;
-const {ln,arrow,dot,box,mix,PT,LB,bg,ch,trk,grip}=window.PhysicaGradeKit;
+const {ln,arrow,dot,box,mix,PT,LB,bg,ch,grip,knob}=window.PhysicaGradeKit;
 const {add,done}=pack();
 const E4=ch(4,'Electricity: Magnetic and Heating Effects','physics','EFFECTS OF CURRENT');
 // a yellow round -/+ tap button that changes control `key` by d steps (registered as a handle); one place for every sim here
@@ -17,7 +17,7 @@ const win=(c,t,msg,tx,ty)=>{c.save();c.font='800 14px system-ui,sans-serif';cons
   dot(c,tx,ty,22,'#2f9e44','#fff',3);c.strokeStyle='#fff';c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(tx-10,ty);c.lineTo(tx-3,ty+8);c.lineTo(tx+11,ty-8);c.stroke();c.restore();
 };
 // the top line of the stage: a friendly caption card and a "try this" line (replaced by the success pill when the challenge is won)
-const head=(c,cap,tryLine)=>{LB(c,cap,34,90,'left',14);PT(c,tryLine,36,114,'#fbf6e6',14)};
+const head=(c,cap,tryLine)=>{LB(c,cap,34,86,'left',14);PT(c,tryLine,36,108,'#fbf6e6',13.5)};
 // points along a polyline at distance d (pts [[x,y,visible]...]; the flag belongs to the segment that ENDS at that point); returns [x,y,visible]
 const along=(pts,len,d)=>{for(let i=1;i<pts.length;i++){if(d<=len[i]){const k=(d-len[i-1])/(len[i]-len[i-1]||1);return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*k,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*k,pts[i][2]]}}return[pts.at(-1)[0],pts.at(-1)[1],true]};
 const cum=pts=>{const l=[0];for(let i=1;i<pts.length;i++)l.push(l[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return l};
@@ -42,7 +42,7 @@ add({...E4,id:'c8-solenoid',title:'Magnetic field inside a solenoid',
  description:'Change the coil density and current to control the internal magnetic field.',
  formula:'B ≈ μ₀NI/L',
  observe:'More turns per unit length produce a stronger field for the same current.',
- tryText:'Step 1: look at the strength B. Step 2: tap + on the loops of wire. Step 3: drag the yellow dot on the length line to make the coil shorter. Step 4: slide the electricity up. What happens to B each time?',
+ tryText:'Step 1: look at the magnet strength. Step 2: drag the yellow dot on the coil to add loops. Step 3: drag the dot at the end of the length line to make the coil shorter. Step 4: drag the battery dot to send more electricity. What happens to the strength each time?',
  controls:[R('turns','How many loops of wire (number of turns N)',200,1000,100,600),R('length','How long the coil is (length L)',.2,1,.1,.6,'m',1),R('current','How much electricity flows (current I)',.5,5,.5,2,'A',1)],
  metrics:p=>[N('Internal field',`${solB(p).toFixed(2)} mT`),N('Turns per metre',`${(p.turns/p.length).toFixed(0)} m⁻¹`)],
  handles:[{key:'current',axis:'x',dir:1,per:154/4.5},{key:'length',axis:'x',dir:1,per:130},{key:'turns',axis:'x',dir:1,per:124/800}],
@@ -51,13 +51,11 @@ add({...E4,id:'c8-solenoid',title:'Magnetic field inside a solenoid',
   if(ok)win(c,t,'A strong magnet! More loops or more current = stronger.',625,126);else head(c,'A coil of wire becomes a magnet when electricity flows through it!','Try this: add loops, send more electricity, or squeeze the coil shorter.');
   LB(c,'Magnet strength inside: '+mT.toFixed(2)+' mT',345,ok?138:134,'center',15);
   // controls first (the first handle gets the 'Drag me!' hint): electricity (drag) and loops (drag), labels in plain words
-  zone(c,'current',170,240,350,p.current,.5,5,'Electricity flowing: I = '+p.current.toFixed(1)+' A');
-  zone(c,'turns',430,210,350,p.turns,200,1000,'Loops of wire: N = '+p.turns);
   // iron filings: they line up with the field (more visible when the magnet is stronger)
   c.save();c.globalAlpha=.2+.6*s;c.drawImage(filingLayer(p.length),20,176,650,124);c.restore();
   // battery and the wire path (red = from +, dark = back to -)
   c.save();c.shadowColor='#0006';c.shadowBlur=8;c.shadowOffsetY=3;const bgd=c.createLinearGradient(0,322,0,384);bgd.addColorStop(0,'#3d4a56');bgd.addColorStop(1,'#222b33');box(c,36,322,114,62,bgd,'#171d22',8);c.restore();
-  dot(c,60,324,7,'#c0392b','#600');dot(c,126,324,7,'#222','#000');PT(c,'+',60,342,'#ffb4ac',17,'center');PT(c,'−',126,342,'#ccc',17,'center');PT(c,'Battery',93,366,'#e9f6ff',14,'center');
+  dot(c,60,324,7,'#c0392b','#600');dot(c,126,324,7,'#222','#000');PT(c,'+',60,342,'#ffb4ac',17,'center');PT(c,'−',126,342,'#ccc',17,'center');
   c.save();c.lineJoin='round';c.lineWidth=5;c.strokeStyle='#c0392b';c.beginPath();c.moveTo(60,324);c.lineTo(60,296);c.lineTo(xs+4,296);c.lineTo(xs+4,ay+rr);c.stroke();c.strokeStyle='#2b2b2b';c.beginPath();c.moveTo(xe-4,ay+rr);c.lineTo(xe-4,306);c.lineTo(126,306);c.lineTo(126,324);c.stroke();c.restore();
   // the coil: back strands, glass core, front strands (copper, hotter colour with more current)
   const cop=mix('#c77b3c','#ff9a3c',p.current/5);c.save();c.strokeStyle='#7a4a22';c.lineWidth=3;c.beginPath();for(let k=0;k<nl;k++){const x=xs+4+k*pitch;c.moveTo(x,ay+rr);c.lineTo(x+pitch/2,ay-rr)}c.stroke();c.restore();
@@ -70,11 +68,14 @@ add({...E4,id:'c8-solenoid',title:'Magnetic field inside a solenoid',
   for(const x of[xs-40,xe+40]){const [dx,dy]=poleDir(x,ay,xs,xe);compass(c,x,ay,dx,dy,mT*1.2);PT(c,'Compass',x,ay+34,'#fbf6e6',13,'center')}
   // length line with a drag handle at the right end, and - / + buttons
   ln(c,xs,164,xe,164,'#fbf6e6',2.5);ln(c,xs,156,xs,172,'#fbf6e6',2.5);ln(c,xe,156,xe,172,'#fbf6e6',2.5);LB(c,'Coil length L = '+p.length.toFixed(1)+' m',345,164,'center',13);
-  pm(c,48,164,'length',-1);pm(c,84,164,'length',1);PT(c,'Length',66,142,'#fbf6e6',13,'center');grip(c,xe,164,false);window.PhysicaHandle(c,'length',xe,164,16);
+  knob(c,'length',xe,164,'');PT(c,'drag to change length',xe,188,'#fbf6e6',12,'right');
   // moving charges along the wire; they go faster with more current. The coil strands: back strands hidden
   const pts=[[60,324,1],[60,296,1],[xs+4,296,1],[xs+4,ay+rr,1]];for(let k=0;k<nl;k++){const x=xs+4+k*pitch;pts.push([x+pitch/2,ay-rr,0],[x+pitch,ay+rr,1])}pts.push([xe-4,306,1],[126,306,1],[126,324,1]);
   const len=cum(pts),tot=len.at(-1),spd=40+55*p.current;for(let i=0;i<14;i++){const [x,y,v]=along(pts,len,cycle(t*spd+i*tot/14,tot));if(v)dot(c,x,y,3.8,'#ffd43b','#7a5c00',1)}
-  // controls: electricity (drag), loops (drag), labels in plain words
+  // drag dots on the objects themselves: the battery gives the electricity, the coil gives the loops
+  knob(c,'current',93,350,'Battery: '+p.current.toFixed(1)+' A flows');knob(c,'turns',345,336,'Loops of wire: '+p.turns);
+  // the rule that explains the picture, in plain words
+  box(c,404,318,256,78,'#fbf6e6ee','#d8cfae',8);PT(c,'Right-hand rule',414,333,'#1f3b57',13);PT(c,'Curl your fingers the way the electricity',414,351,'#1f3b57',12,'left','600');PT(c,'goes round the coil: your thumb points',414,367,'#1f3b57',12,'left','600');PT(c,'to the N end.',414,383,'#1f3b57',12,'left','600');
 }
  ,assumption:'Long air-core solenoid approximation (end effects neglected): B = μ₀NI/L. The picture shows representative loops, not one drawn loop per physical turn; the compass needle mixes the coil field with the Earth\'s field.'});
 
@@ -92,12 +93,11 @@ add({...E4,id:'c8-force-on-wire',title:'Force on a current-carrying wire',
  kidGoal:{ask:'Push the wire to the RIGHT with a force of at least 1.5 N! Press Reverse, then make the push bigger (stronger magnet, more current or a longer wire).',win:'Fleming’s left-hand rule: reverse the current and the push reverses too. F = B × I × L, so a stronger magnet, more current or a longer wire pushes harder.',test:p=>p.current<0&&forceOf(p)>=1.5},
  draw:(c,p,t)=>{const B=p.field,I=p.current,L=p.length,F=forceOf(p),sg=I>0?-1:I<0?1:0,ok=I<0&&F>=1.5,yc=232,wl=52+100*L,yt=yc-wl/2,yb=yc+wl/2,
    wx=250+sg*95*(1-Math.exp(-F/2.2))+(sg?Math.sin(t*22)*1.3*Math.min(1,F/2):0),dirTxt=sg<0?'left':sg>0?'right':'none';bg(c,'bench');
-  if(!ok)head(c,'A wire carrying electricity in a magnet gets pushed sideways!',I<0?'Now make the push bigger: stronger magnet, more current or a longer wire.':'Try this: press the Reverse button and watch the wire swing the other way.');
-  ln(c,434+40+52,340,434+40+52,360,'#fbf6e6aa',2);
+  if(!ok)head(c,'A wire carrying electricity in a magnet gets pushed sideways!',I<0?'Make the push bigger: stronger magnet, more current, longer wire.':'Press Reverse and watch the wire swing the other way.');
   // the magnet's field: crosses mean "into the page"; closer crosses = stronger magnet
   c.save();c.shadowColor='#0006';c.shadowBlur=10;c.shadowOffsetY=4;const fg=c.createLinearGradient(0,148,0,314);fg.addColorStop(0,ok?'#d9f5dc':'#e3f2ff');fg.addColorStop(1,ok?'#b7e6bd':'#bcdcf5');box(c,60,148,380,166,fg,ok?'#2f9e44':'#6aa5d6',12);c.restore();
   const sp=60-26*(B-.1)/1.9;c.save();c.strokeStyle='#1c6dbd';c.globalAlpha=.55;c.lineWidth=2;c.beginPath();for(let y=148+sp/2;y<312;y+=sp)for(let x=60+sp/2;x<440;x+=sp){c.moveTo(x-5,y-5);c.lineTo(x+5,y+5);c.moveTo(x+5,y-5);c.lineTo(x-5,y+5)}c.stroke();c.restore();
-  LB(c,'× = the magnet\'s field going into the page',300,132,'center',13);
+  PT(c,'× = magnet\'s field goes into the page',430,163,'#1f5a99',12.5,'right','700');
   // supply box: terminals swap when the current is reversed
   c.save();c.shadowColor='#0006';c.shadowBlur=8;c.shadowOffsetY=3;const sgd=c.createLinearGradient(0,136,0,204);sgd.addColorStop(0,'#3d4a56');sgd.addColorStop(1,'#222b33');box(c,476,136,174,68,sgd,'#171d22',8);c.restore();
   const topPlus=I<0;for(const [y,plus] of[[160,topPlus],[188,!topPlus]]){dot(c,478,y,6.5,plus?'#c0392b':'#222','#000');PT(c,plus?'+':'−',494,y,plus?'#ffb4ac':'#ccc',17,'center')}PT(c,'Battery',536,174,'#e9f6ff',14,'center');
@@ -121,10 +121,11 @@ add({...E4,id:'c8-force-on-wire',title:'Force on a current-carrying wire',
   if(I)arrow(c,497,I>0?306:290,497,I>0?290:306,'#2f9e44',3.5,9);PT(c,I?'Current I: '+(I>0?'up':'down'):'Current: off',512,296,'#1f3b57',13);
   if(sg)arrow(c,sg<0?504:486,316,sg<0?486:504,316,'#e03131',3.5,9);PT(c,sg?'Force F: '+dirTxt:'Force: none',514,318,'#1f3b57',13);
   // controls
-  zone(c,'current',434,190,350,I,-10,10,I?'Current I = '+Math.abs(I)+' A, '+(I>0?'up':'down'):'Current I = 0 A (off)');
-  zone(c,'field',30,190,350,B,.1,2,'Magnet B = '+B.toFixed(1)+' T');
-  // wire length: - / + buttons with a little wire icon between them (the rail on the picture can also be dragged)
-  pm(c,262,350,'length',-1);pm(c,386,350,'length',1);ln(c,324,350-(6+10*L),324,350+(6+10*L),'#e8590c',7);LB(c,'Wire length L = '+L.toFixed(1)+' m',232,384,'left',13);
+  knob(c,'field',250,348,'Magnet strength B = '+B.toFixed(1)+' T');knob(c,'current',563,346,'Electricity: '+Math.abs(I)+' A '+(I>0?'(up)':I<0?'(down)':'(off)'));
+  LB(c,'Wire length L = '+L.toFixed(1)+' m · drag the dot on the top rail',40,330,'left',13);
+  // progress to the goal: how much push to the RIGHT, out of 1.5 N
+  {const pr=I<0?F:0,fr=clamp(pr/1.5,0,1);box(c,34,122,406,18,'#2a1a0c','#fbf6e6',9);if(fr>0){c.save();c.beginPath();c.roundRect(35,123,404*fr,16,8);c.fillStyle=ok?'#2f9e44':'#ffa94d';c.fill();c.restore()}
+   PT(c,I<0?'Push to the right: '+pr.toFixed(2)+' of 1.5 N':I>0?'Wrong way! Press Reverse so the push goes right':'Current is off: raise it in the Play panel',237,131.5,'#fff',12.5,'center','800')}
   if(ok)win(c,t,'Pushed to the RIGHT! Reverse the current, reverse the push.',412,176)}
  ,assumption:'Straight wire at right angles to a uniform field: F = B I L. With the field into the page, upward current gives a push to the left (Fleming\'s left-hand rule); reversing the current reverses the push. The wire\'s sideways shift on the picture only shows the direction and size of the push.'});
 
