@@ -182,8 +182,9 @@ add({...E6,id:'c8-sea-breeze',title:'Why does the wind blow? Sea and land breeze
   const hotX=dir>=0?520:140,coldX=dir>=0?140:520;
   if(!calm)for(let k=0;k<3;k++){const ph=cycle(t*.5+k/3,1);c.globalAlpha=Math.sin(ph*PI);arrow(c,hotX-30+k*30,285-ph*90,hotX-30+k*30,255-ph*90,'#ff5a36',3,8);arrow(c,coldX-30+k*30,170+ph*90,coldX-30+k*30,200+ph*90,'#3b82f6',3,8);c.globalAlpha=1}
   // thermometers: drag the red top up or down
-  const hs=205+110*(1-(p.sea-15)/15),hl=225+90*(1-(p.land-15)/30);thermometer(c,50,205,110,p.sea,15,30,5);thermometer(c,640,225,90,p.land,15,45,10);
-  window.PhysicaHandle(c,'land',sx,sy,30);grip(c,50,hs,true);window.PhysicaHandle(c,'sea',50,hs,16);grip(c,640,hl,true);window.PhysicaHandle(c,'land',640,hl,16);
+  const hs=205+110*(1-(p.sea-15)/15),hl=225+90*(1-(p.land-15)/30);thermometer(c,76,205,110,p.sea,15,30,5);thermometer(c,640,225,90,p.land,15,45,10);
+  grip(c,76,hs,true);window.PhysicaHandle(c,'sea',76,hs,16);grip(c,640,hl,true);window.PhysicaHandle(c,'land',640,hl,16);window.PhysicaHandle(c,'land',sx,sy,30);
+  LB(c,calm?'Same temperature: no wind, the air is calm':dT>0?'Day: land is '+Math.round(dT)+'° warmer, so the wind blows from SEA to LAND':'Night: land is '+Math.round(-dT)+'° cooler, so the wind blows from LAND to SEA',345,86,'center',14);
   LB(c,dir>=0?'Sea: cooler, higher pressure':'Sea: warmer, lower pressure',30,362,'left');LB(c,dir>=0?'Land: warmer, lower pressure':'Land: cooler, higher pressure',660,362,'right');
   LB(c,'Sea '+p.sea+' °C',30,388,'left');LB(c,'Land '+p.land+' °C',660,388,'right');
   if(calm)LB(c,'No temperature difference: calm air',345,200,'center');if(win)cheer(c,t,330,170,110)},
@@ -468,7 +469,7 @@ add({...E6,id:'c8-pressure-depth',title:'Pressure at depth in a tank',
  observe:'Pressure depends only on depth and density — not on the tank’s shape or the amount of liquid.',tryText:'Switch to mercury and keep the probe depth fixed.',
  controls:[S('fluid','Liquid',1000,[[1000,'Water (1000 kg/m³)'],[800,'Oil (800 kg/m³)'],[13600,'Mercury (13 600 kg/m³)']]),R('H','Liquid depth H',.5,5,.1,3,'m',1),R('h','Probe depth (fraction of H)',0,1,.05,.6,'',2),R('W','Wall width W',1,5,.5,2,'m',1)],
  metrics:p=>{const rho=Number(p.fluid),d=p.h*p.H,P=101325+rho*9.81*d;return[N('Probe depth',d,'m'),N('Gauge pressure',rho*9.81*d/1000,'kPa',1),N('Absolute pressure',P/1000,'kPa',1),N('Force on side wall',.5*rho*9.81*p.H**2*p.W/1000,'kN',1)]},
- handles:[{key:'h',axis:'y',dir:1,per:150},{key:'H',axis:'y',dir:-1,per:50}],
+ handles:[{key:'h',axis:'y',dir:1,per:150},{key:'H',axis:'y',dir:-1,per:50},{key:'W',axis:'x',dir:1,per:40}],
  kidGoal:{ask:'Dive the probe deeper (or make the tank deeper) until the gauge reads 25 kPa or more!',win:'P = ρgh: pressure grows with depth and with the liquid’s density, whatever the width of the tank.',test:p=>Number(p.fluid)*9.81*p.h*p.H/1000>=25},
  draw:(c,p,t)=>{const rho=Number(p.fluid),H=p.H,Hp=H*50,bot=382,sy=bot-Hp,yp=sy+p.h*Hp,gauge=rho*9.81*p.h*H/1000,top=rho*9.81*H/1000,max=[10,20,50,100,200,500,1000,2000].find(v=>v>=top)||2000,
    dd=8+p.W*9,dx=dd*.6,dy=-dd*.45,X0=150,X1=390,col=rho>2000?['#d8dfe5','#8b98a3']:rho<900?['#f0c14a','#c88a12']:['#6bc2f2','#2b86c4'],win=gauge>=25;setPer('h',Hp);bg(c,'bench');
@@ -493,7 +494,8 @@ add({...E6,id:'c8-pressure-depth',title:'Pressure at depth in a tank',
   // depth grip on the liquid surface (drag up = deeper tank)
   grip(c,X1+dx+16,sy+dy,true);window.PhysicaHandle(c,'H',X1+dx+16,sy+dy,16);PT(c,'Tank depth',X1+dx+32,sy+dy,'#fbf6e6',11.5,'left');
   // wall width buttons
-  PT(c,'Wall width (into the page)',495,296,'#fbf6e6',12,'left');tapBtn(c,'W',515,330,-1);LB(c,'W = '+p.W.toFixed(1)+' m',582,330,'center');tapBtn(c,'W',650,330,1);
+  knob(c,'W',572,330,'Wall width: '+p.W.toFixed(1)+' m');
+  {const fr=clamp(gauge/25,0,1);box(c,34,76,216,20,'#2a1a0c','#fbf6e6',10);if(fr>0){c.save();c.beginPath();c.roundRect(35,77,214*fr,18,9);c.fillStyle=win?'#2f9e44':'#ffa94d';c.fill();c.restore()}PT(c,'Gauge: '+gauge.toFixed(1)+' of 25 kPa goal',142,86.5,'#fff',12.5,'center','800')}
   if(win)cheer(c,t,300,140,80)},
  assumption:'Liquid at rest, incompressible; atmospheric pressure P₀ = 101.3 kPa at the surface.'});
 
@@ -502,7 +504,7 @@ add({...E6,id:'c8-hydraulic-lift',title:'Hydraulic lift (Pascal)',
  observe:'Pressure spreads equally, so a larger area multiplies the force.',tryText:'Widen the output piston and lift a heavier load.',
  controls:[R('force','Input force',10,200,10,60,'N'),R('a1','Input area',1,10,1,2,'cm²'),R('a2','Output area',5,60,5,30,'cm²')],
  metrics:p=>[N('Output force',p.force*p.a2/p.a1,'N',0),N('Pressure',p.force/(p.a1/1e4)/1000,'kPa',1),N('Force gain',p.a2/p.a1,'×',1)],
- handles:[{key:'force',axis:'y',dir:-1,per:.3}],
+ handles:[{key:'force',axis:'y',dir:-1,per:.3},{key:'a1',axis:'x',dir:1,per:14},{key:'a2',axis:'x',dir:1,per:3}],
  kidGoal:{ask:'Lift the 1000 kg car (it weighs 9810 N)! Push harder, make the small piston thinner or the big piston wider.',win:'F₂ = F₁ × A₂/A₁: the same pressure on a bigger area gives a much bigger force, so a small push lifts a car.',test:p=>p.force*p.a2/p.a1>=9810},
  draw:(c,p,t)=>{const F=p.force,F2=F*p.a2/p.a1,P=F/(p.a1/1e4)/1000,lift=F2>=9810,d1=10*Math.sqrt(p.a1),d2=10*Math.sqrt(p.a2),xi=150,xo=470,s1=lift?24*(1-Math.cos(t*1.3))/2:0,s2=s1*p.a1/p.a2,
    hi=212+s1,ho=242-s2,pipeY=312,botY=340,win=lift;bg(c,'bench');
@@ -521,12 +523,12 @@ add({...E6,id:'c8-hydraulic-lift',title:'Hydraulic lift (Pascal)',
   // platform, car and the lifting force
   const platY=187-s2;box(c,xo-85,platY-8,170,10,'#78909c','#37474f',3);car(c,xo,platY-8);
   const ah=clamp(10+F2*.007,10,80);arrow(c,572,platY-8,572,platY-8-ah,lift?'#2e7d32':'#8a6d00',6,13);LB(c,'F₂ = '+Math.round(F2)+' N',620,platY-8-ah-16,'center');
-  LB(c,lift?'Car lifted!':'Needs 9810 N to lift',665,platY+30,'right');
+  {const fr=clamp(F2/9810,0,1);box(c,230,96,300,20,'#2a1a0c','#fbf6e6',10);if(fr>0){c.save();c.beginPath();c.roundRect(231,97,298*fr,18,9);c.fillStyle=lift?'#2f9e44':'#ffa94d';c.fill();c.restore()}PT(c,lift?'Car lifted!':'Lifting force '+Math.round(F2)+' of 9810 N needed',380,106.5,'#fff',12.5,'center','800')}
+  LB(c,(p.a2/p.a1).toFixed(0)+'× the area = '+(p.a2/p.a1).toFixed(0)+'× the push',305,232,'center',13);
   // pressure label, pipe flow dots, and area pickers
   LB(c,'Same pressure everywhere: '+P.toFixed(0)+' kPa',310,268,'center');
   if(lift)for(let i=0;i<4;i++){const u=cycle(t*.5+i/4,1);dot(c,xi+(xo-xi)*u,(pipeY+botY)/2-3,3,'#ffe0b2')}
-  LB(c,'A₁ = '+p.a1+' cm²',xi,360,'center');tapBtn(c,'a1',xi-40,384,-1);tapBtn(c,'a1',xi+40,384,1);
-  LB(c,'A₂ = '+p.a2+' cm²',xo,360,'center');tapBtn(c,'a2',xo-40,384,-1);tapBtn(c,'a2',xo+40,384,1);
+  knob(c,'a1',xi,356,'Small piston A₁ = '+p.a1+' cm²');knob(c,'a2',xo,356,'Big piston A₂ = '+p.a2+' cm²');
   if(win)cheer(c,t,300,130,80)},
  assumption:'Incompressible oil and ideal pistons (no friction or leaks). Piston diameters are drawn in proportion to the square root of their areas; the pump cycle repeats while the load can be lifted.'});
 
