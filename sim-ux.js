@@ -83,13 +83,20 @@ function perf() {
   document.readyState === 'complete' ? setTimeout(show, 2500) : addEventListener('load', () => setTimeout(show, 2500), { once: true });
 }
 
-function onSim() { learn(); related() }
+// ---- the 2D / Ultra-Realistic switch is shown only for simulations that really have an Ultra-Realistic scene (a plain kid-style sim would show the same picture twice)
+function viewSwitch() {
+  const cur = window.PhysicaState?.sim, sw = document.querySelector('.mode-switch'); if (!cur || !sw) return;
+  const rid = window.PhysicaAliasOf?.[cur.id] || cur.id;
+  sw.style.display = (cur.view3d || cur.r3 || window.PhysicaUltraScenes?.[rid] || window.PhysicaInteractive?.[rid]) ? '' : 'none';
+}
+
+function onSim() { learn(); related(); viewSwitch() }
 function init() {
   perf(); theory(); tagTabs(); limitControls(); onSim();
   new MutationObserver(tagTabs).observe($('simulation-tabs'), { childList: true });
   new MutationObserver(limitControls).observe($('controls'), { childList: true });
   new MutationObserver(onSim).observe($('title'), { childList: true });
-  window.addEventListener('physica-pack', () => { tagTabs(); related() });
+  window.addEventListener('physica-pack', () => { tagTabs(); related(); viewSwitch() });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();
