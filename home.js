@@ -71,7 +71,7 @@ const head = (w, text, lead) => { w.append(el('h2', 'hh rv', text)); if (lead) w
 L.append(root);
 // ---- header that appears once the hero has scrolled away, scroll-driven hero and wall, reveal, typing
 const bar = el('header', 'hbar'), bb = el('a', 'hbrand'); bb.href = '#'; bb.append(Object.assign(new Image(), { src: 'icons/phy.svg', width: 30, height: 30, alt: '' }), document.createTextNode('PHYSICA')); bb.onclick = e => { e.preventDefault(); L.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }) };
-const bn = el('nav', 'hbnav'); for (const [t, u] of [['Simulations', 'simulations.html'], ['For schools', 'schools.html'], ['JEE Main', 'jee-main-chapters.html']]) { const a = el('a', '', t); a.href = u; bn.append(a) } const go = el('button', 'hbtn', 'Open the lab'); go.type = 'button'; go.onclick = () => jump('projectile'); bar.append(bb, bn, go); L.prepend(bar);
+const bn = el('nav', 'hbnav'); for (const [t, u] of [['Simulations', 'simulations.html'], ['For schools', 'schools.html'], ['JEE Main', 'jee-main-chapters.html'], ['About', 'about.html'], ['Contact', 'contact.html']]) { const a = el('a', '', t); a.href = u; bn.append(a) } const go = el('button', 'hbtn', 'Open the lab'); go.type = 'button'; go.onclick = () => jump('projectile'); bar.append(bb, bn, go); L.prepend(bar);
 const cols = [...root.querySelectorAll('.hcol')], frame = root.querySelector('.hframe');
 let tick = 0;
 /* Scroll work runs only for the parts that are on screen (hero, wall, frame), reads before writes: no layout thrash on slow tablets. */
