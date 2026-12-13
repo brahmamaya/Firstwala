@@ -44,11 +44,14 @@ try{bundle([...TUTOR,'.hlvoice.tmp.js','.examidx.tmp.js'],'physica-tutor.min.js'
 const crypto0=require('crypto'),packV=crypto0.createHash('md5').update(fs.readFileSync(path.join(root,'physica-3d.min.js'))).digest('hex').slice(0,8);
 const hashOf=f=>crypto0.createHash('md5').update(fs.readFileSync(path.join(root,f))).digest('hex').slice(0,8);
 for(const k of Object.keys(SUBJECTS))bundle(SUBJECTS[k],'physica-'+k+'.min.js');
-bundle(['learn-goals.js'],'physica-learn.min.js'); // the three "What you'll learn" lines of every simulation, fetched after the page is up
+bundle(['learn-goals.js'],'physica-learn.min.js');
+bundle(['home.js'],'physica-home.min.js'); // the sections under the Welcome hero (class cards, featured wall, bands, footer)
+execFileSync(ESB,[path.join(root,'home.css'),'--minify','--log-level=warning','--outfile='+path.join(root,'physica-home.min.css')],{stdio:'inherit'});
+{const hp=path.join(root,'physica-home.min.js');fs.writeFileSync(hp,fs.readFileSync(hp,'utf8').replace('__HOME_CSS__','./physica-home.min.css?v='+hashOf('physica-home.min.css')))} // the three "What you'll learn" lines of every simulation, fetched after the page is up
 fs.writeFileSync(path.join(root,'.subjects.tmp.js'),require('./subject-manifest.js')(root,SUBJECTS));
 try{bundle(MAIN,'physica.min.js')}finally{fs.unlinkSync(path.join(root,'.subjects.tmp.js'))}
 {const pm=path.join(root,'physica.min.js');let js=fs.readFileSync(pm,'utf8');for(const k of Object.keys(SUBJECTS))js=js.replace('__'+k.toUpperCase()+'_URL__','./physica-'+k+'.min.js?v='+hashOf('physica-'+k+'.min.js'));fs.writeFileSync(pm,js
-.replace('__LEARN_URL__','./physica-learn.min.js?v='+hashOf('physica-learn.min.js')).replace('__SERIES_URL__','./physica-series.min.js?v='+hashOf('physica-series.min.js')).replace('__LAZY_URL__','./physica-3d.min.js?v='+packV).replace('__RANK_URL__','./physica-rank.min.js?v='+crypto0.createHash('md5').update(fs.readFileSync(path.join(root,'physica-rank.min.js'))).digest('hex').slice(0,8)).replace('__TUTOR_URL__','./physica-tutor.min.js?v='+crypto0.createHash('md5').update(fs.readFileSync(path.join(root,'physica-tutor.min.js'))).digest('hex').slice(0,8)))}
+.replace('__HOME_URL__','./physica-home.min.js?v='+hashOf('physica-home.min.js')).replace('__LEARN_URL__','./physica-learn.min.js?v='+hashOf('physica-learn.min.js')).replace('__SERIES_URL__','./physica-series.min.js?v='+hashOf('physica-series.min.js')).replace('__LAZY_URL__','./physica-3d.min.js?v='+packV).replace('__RANK_URL__','./physica-rank.min.js?v='+crypto0.createHash('md5').update(fs.readFileSync(path.join(root,'physica-rank.min.js'))).digest('hex').slice(0,8)).replace('__TUTOR_URL__','./physica-tutor.min.js?v='+crypto0.createHash('md5').update(fs.readFileSync(path.join(root,'physica-tutor.min.js'))).digest('hex').slice(0,8)))}
 // styles: drop overridden declarations (tools/optimize-css.js), then serve a minified copy
 execFileSync(process.execPath,[path.join(__dirname,'optimize-css.js')],{stdio:'inherit'});execFileSync(ESB,[path.join(root,'styles.css'),'--minify','--log-level=warning','--outfile='+path.join(root,'styles.min.css')],{stdio:'inherit'});
 const crypto=require('crypto'),ip=path.join(root,'index.html');let html=fs.readFileSync(ip,'utf8');

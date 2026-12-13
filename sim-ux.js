@@ -66,6 +66,13 @@ function related() {
   host.append(row);
 }
 
+// ---- the home sections under the Welcome hero (class cards, featured wall, bands, footer): a separate file fetched when the browser is idle
+function loadHome() {
+  if (!$('landing') || $('landing').hidden) return;
+  const go = () => (window.requestIdleCallback || setTimeout)(() => { const s = mk('script'); s.src = '__HOME_URL__'; s.async = true; document.head.append(s) }, { timeout: 1500 });
+  document.readyState === 'complete' ? go() : window.addEventListener('load', go, { once: true });
+}
+
 // ---- ?perf: a small local read-out of this device's load timings (nothing is sent anywhere); lets the owner see WHERE a slow first visit spends its time
 function perf() {
   if (!/[?&]perf\b/.test(location.search)) return;
@@ -92,7 +99,7 @@ function viewSwitch() {
 
 function onSim() { learn(); related(); viewSwitch() }
 function init() {
-  perf(); theory(); tagTabs(); limitControls(); onSim();
+  perf(); loadHome(); theory(); tagTabs(); limitControls(); onSim();
   new MutationObserver(tagTabs).observe($('simulation-tabs'), { childList: true });
   new MutationObserver(limitControls).observe($('controls'), { childList: true });
   new MutationObserver(onSim).observe($('title'), { childList: true });

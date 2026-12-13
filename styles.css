@@ -1499,3 +1499,24 @@ html.kid body .transport .play-button,html.kid body #play{background:var(--kid)!
 .more-controls{margin-top:10px}.more-controls summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:700;color:var(--u-ac)}
 .related-sims h2{font-size:16px;margin:24px 0 10px}.related-row{display:flex;flex-wrap:wrap;gap:8px}.related-row button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--u-line2);background:var(--u-s1);color:var(--u-tx);font:600 13px var(--u-font);cursor:pointer}.related-row i{font-style:normal;font-size:10px;margin-left:8px;color:var(--u-mu)}
 .simulation-tabs .selected .sim-tags i{background:rgba(255,255,255,.25);color:var(--u-on)}
+/* Home hero (plum, rounded, big type). Sections below it come from home.js + home.css. */
+html body #landing{--hp-bg:#1a0f2e;--hp-card:#2b1a52;--hp-card2:#36226a;--hp-line:rgba(255,255,255,.16);--hp-text:#fff;--hp-soft:#e7dffa;--hp-muted:#bfb2dd;--hp-ink:#2a1250;background:radial-gradient(1200px 520px at 50% -10%,#3b1f78,transparent 70%),var(--hp-bg);color:var(--hp-text)}
+:root[data-theme=light] html body #landing,html:root[data-theme=light] body #landing{--hp-bg:#fbf8ff;--hp-card:#fff;--hp-card2:#f4ecff;--hp-line:rgba(42,18,80,.16);--hp-text:#22103f;--hp-soft:#3a2766;--hp-muted:#5c4b82;background:radial-gradient(1200px 520px at 50% -10%,#e7d9ff,transparent 70%),var(--hp-bg)}
+html body #landing .landing-bg{display:none}html body #landing .landing-inner:before{display:none}
+html body #landing .landing-inner{max-width:980px;padding-top:clamp(18px,5vw,56px)}
+html body #landing .home-pill{display:inline-block;margin:0 0 16px;padding:8px 16px;border-radius:999px;background:var(--hp-card2);color:var(--hp-soft);font:800 12px/1 'Exo 2',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+html body #landing #landing-title{font:900 clamp(36px,8vw,76px)/1.04 'Exo 2',system-ui,sans-serif!important;letter-spacing:-.015em!important;text-transform:none!important;text-shadow:none!important;color:var(--hp-text);margin:0 0 14px}
+html body #landing .landing-grad{background:linear-gradient(90deg,#ff5d9e,#ffc23d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none!important}
+html body #landing .landing-sub .ls-words b{font:800 14px 'Exo 2',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--hp-soft)}
+html body #landing .landing-sub .ls-line{display:block;font:500 clamp(16px,2.2vw,21px)/1.5 'Exo 2',sans-serif;color:var(--hp-soft);margin:10px auto 0;max-width:56ch}
+html body #landing .land-mode{border-radius:24px!important;min-height:92px;font-family:'Exo 2',sans-serif;box-shadow:var(--shadow,0 10px 30px rgba(8,2,22,.45))}
+html body #landing .land-sim{background:linear-gradient(135deg,#ff5d9e,#c026d3)!important;border-color:transparent!important;color:#fff!important}
+html body #landing .land-rank{background:linear-gradient(135deg,#0e9f8f,#1fb8d6)!important;border-color:transparent!important;color:#fff!important}
+html body #landing .land-mode b,html body #landing .land-mode strong{font-weight:900;color:inherit}
+html body #landing .landing-inner{display:flex;flex-direction:column;align-items:center}html body #landing .landing-inner>*{order:5}
+html body #landing .landing-inner>.home-pill,html body #landing .landing-inner>#landing-title,html body #landing .landing-inner>.landing-sub{order:0}html body #landing .landing-inner>.landing-step3{order:1;width:100%}html body #landing .landing-inner>.home-art{order:2}
+html body #landing:has(.home-sections) .landing-links{display:none}
+html body #landing .home-art{margin:26px auto 4px;width:min(100%,560px);height:clamp(150px,24vw,220px);border-radius:34px;background:linear-gradient(135deg,#ec4899,#8b5cf6 55%,#3b82f6);display:flex;align-items:center;justify-content:center;padding:14px;box-shadow:0 16px 40px rgba(8,2,22,.45);overflow:hidden}
+html body #landing .home-phy{height:100%;width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:phyfloat 5s ease-in-out infinite}
+@keyframes phyfloat{50%{transform:translateY(-8px) rotate(2deg)}}@media(prefers-reduced-motion:reduce){html body #landing .home-phy{animation:none}}
+html body #landing .landing-links a,html body #landing .landing-links{color:var(--hp-muted)}
