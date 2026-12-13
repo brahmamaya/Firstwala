@@ -11,7 +11,8 @@
 <link rel="canonical" href="https://physica.in/jee-main-electromagnetic-waves.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/sim-page.css">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physica">
 <meta property="og:title" content="Electromagnetic Waves – JEE Main Formulas &amp; Notes | Physica">
@@ -30,27 +31,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="sh"><a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="28" height="28">PHYSICA</a></header>
-<main id="main">
-<p class="crumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> · Class 12 · Physics</p>
+<header class="sh"><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><nav class="nav" aria-label="Main"><a href="/simulations.html">Simulations</a><a class="x" href="/simulations.html#classes">Classes</a><a href="/jee-main-chapters.html" aria-current="page">JEE Main</a><a href="/schools.html">Schools</a><a class="x" href="/about.html">About</a><a class="open" href="/">Open the lab</a><button class="themebtn" id="themebtn" type="button" aria-label="Switch theme">☀</button></nav></header>
+<main id="main"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> › Class 12 › Physics</nav>
+<div class="jee">
+<p class="pill">JEE Main · Class 12 Physics</p>
 <h1>Electromagnetic Waves: JEE Main Physics formulas and notes</h1>
 <p class="lead">Electromagnetic Waves is a short chapter that gives 1 question in most JEE Mains papers, and sometimes 2: the displacement current, the order and use of the spectrum, the relation E₀ = cB₀ with directions, the energy density and intensity, or radiation pressure. The formulas are few and each question is a one-step substitution if you know the direction rules and keep E₀ and rms values apart. About 4 hours is enough.</p>
-<p><a class="cta" href="/">Practise this chapter free in Competitive mode</a></p>
+<p><a class="btn" href="/">Practise this chapter free in Competitive mode</a></p>
 <p>Open Physica, choose Competitive mode, JEE Mains, then Physics and this chapter for the guide, formulas, most-asked questions, past-year questions and a mock test.</p>
-<h2>Quick revision</h2>
-<ul>
-<li>Iᵈ = ε₀ dΦᴇ/dt = C dV/dt; B = μ₀Iᵈr/2πR² inside, μ₀Iᵈ/2πr outside</li>
-<li>Maxwell: Gauss (E), Gauss (B) = 0, Faraday, Ampère–Maxwell with ε₀ dΦᴇ/dt</li>
-<li>c = 1/√(μ₀ε₀) = fλ = ω/k = E₀/B₀; E₀ = cB₀; v = c/n, n = √(μᵣεᵣ)</li>
-<li>E⃗ × B⃗ is the direction of travel; E and B are in phase; f never changes</li>
-<li>Order (long λ to short): radio, microwave, IR, visible, UV, X-ray, γ</li>
-<li>u = ½ε₀E² + B²/2μ₀ = ε₀E²; average ½ε₀E₀²</li>
-<li>I = ½ε₀cE₀² = cB₀²/2μ₀ = uc; point source I = P/4πr²</li>
-<li>p = U/c; absorber F = IA/c; reflector F = 2IA/c</li>
-<li>Photon energy E = 1240/λ(nm) eV</li>
-</ul>
+<section class="box learn"><h2>Quick revision</h2><ul><li>Iᵈ = ε₀ dΦᴇ/dt = C dV/dt; B = μ₀Iᵈr/2πR² inside, μ₀Iᵈ/2πr outside</li><li>Maxwell: Gauss (E), Gauss (B) = 0, Faraday, Ampère–Maxwell with ε₀ dΦᴇ/dt</li><li>c = 1/√(μ₀ε₀) = fλ = ω/k = E₀/B₀; E₀ = cB₀; v = c/n, n = √(μᵣεᵣ)</li><li>E⃗ × B⃗ is the direction of travel; E and B are in phase; f never changes</li><li>Order (long λ to short): radio, microwave, IR, visible, UV, X-ray, γ</li><li>u = ½ε₀E² + B²/2μ₀ = ε₀E²; average ½ε₀E₀²</li><li>I = ½ε₀cE₀² = cB₀²/2μ₀ = uc; point source I = P/4πr²</li><li>p = U/c; absorber F = IA/c; reflector F = 2IA/c</li><li>Photon energy E = 1240/λ(nm) eV</li></ul></section>
 <h2>Formulas with solved examples</h2>
 <h3>Displacement current and Maxwell</h3>
+<div class="box">
 <h4>Displacement current</h4>
 <ul>
 <li>Iᵈ = ε₀ (dΦᴇ)/(dt), Φᴇ = EA the electric flux</li>
@@ -61,6 +54,8 @@
 </ul>
 <p><b>How to apply.</b> Find the flux Φᴇ = EA (or E = V/d) as a function of time and differentiate. Between the plates of a charging capacitor the displacement current is equal to the conduction current in the wires.</p>
 <p><b>Example.</b> Capacitor of 100 pF with V changing at 5 × 10⁸ V/s: Iᵈ = C dV/dt = 100 × 10⁻¹² × 5 × 10⁸ = 0.05 A. Plates of radius 0.1 m with E changing at 10¹² V/m s: Iᵈ = 8.85 × 10⁻¹² × π(0.1)² × 10¹² = 0.28 A.</p>
+</div>
+<div class="box">
 <h4>Magnetic field of the displacement current</h4>
 <ul>
 <li>Ampère–Maxwell law: ∮B⃗·dl⃗ = μ₀(I + Iᵈ) = μ₀I + μ₀ε₀ (dΦᴇ)/(dt)</li>
@@ -70,6 +65,8 @@
 </ul>
 <p><b>How to apply.</b> Take a circle of radius r coaxial with the plates. For r &lt; R only the fraction πr²/πR² of Iᵈ passes through it; for r &gt; R all of it does. Then B × 2πr = μ₀ × (current through the circle).</p>
 <p><b>Example.</b> Iᵈ = 2 A, R = 0.1 m: at r = 0.04 m, B = 2 × 10⁻⁷ × 2 × 0.04 ÷ 0.1² = 1.6 μT. At r = 0.2 m, B = 2 × 10⁻⁷ × 2 ÷ 0.2 = 2 μT.</p>
+</div>
+<div class="box">
 <h4>Maxwell’s four equations</h4>
 <ul>
 <li>Gauss (electric): ∮E⃗·dA⃗ = (q)/(ε₀)</li>
@@ -81,7 +78,9 @@
 </ul>
 <p><b>How to apply.</b> Know which law each equation states, and which one Maxwell added (the displacement term). The last two say: a changing B makes an E, a changing E makes a B; this is why waves exist.</p>
 <p><b>Example.</b> 1/√(μ₀ε₀) = 1 ÷ √(4π × 10⁻⁷ × 8.85 × 10⁻¹²) = 1 ÷ √(1.112 × 10⁻¹⁷) = 3.0 × 10⁸ m/s. The term Maxwell added is the second part of the Ampère–Maxwell law.</p>
+</div>
 <h3>Nature of EM waves</h3>
+<div class="box">
 <h4>Nature and production</h4>
 <ul>
 <li>produced by accelerated (oscillating) charges, not by a charge moving with uniform velocity</li>
@@ -95,6 +94,8 @@
 </ul>
 <p><b>How to apply.</b> Check the direction with E⃗ × B⃗: if E is along +y and the wave travels along +x then B is along +z. For a source circuit, the frequency of the wave equals the frequency of the charge oscillation.</p>
 <p><b>Example.</b> LC circuit with L = 1 μH and C = 100 pF: f = 1 ÷ (2π√(10⁻⁶ × 10⁻¹⁰)) = 1 ÷ (2π × 10⁻⁸) = 1.59 × 10⁷ Hz and λ = c/f = 18.9 m.</p>
+</div>
+<div class="box">
 <h4>Wave equation, c = fλ and E₀ = cB₀</h4>
 <ul>
 <li>E = E₀ sin(kx − ωt), B = B₀ sin(kx − ωt)</li>
@@ -106,6 +107,8 @@
 </ul>
 <p><b>How to apply.</b> Read k and ω from the equation: c = ω/k, λ = 2π/k, f = ω/2π. Then B₀ = E₀/c, with B along the third axis (E⃗ × B⃗ = direction of travel).</p>
 <p><b>Example.</b> E = 45 sin(2πx − 6π × 10⁸ t) V/m, along y: c = ω/k = 6π × 10⁸ ÷ 2π = 3 × 10⁸ m/s, λ = 1 m, f = 3 × 10⁸ Hz, B₀ = 45 ÷ 3 × 10⁸ = 1.5 × 10⁻⁷ T, along z.</p>
+</div>
+<div class="box">
 <h4>EM waves in a medium</h4>
 <ul>
 <li>v = (1)/(√(με)) = (c)/(√(μᵣεᵣ)) = (c)/(n), n = √(μᵣεᵣ)</li>
@@ -116,7 +119,9 @@
 </ul>
 <p><b>How to apply.</b> Find n from εᵣ and μᵣ, then v = c/n and λ = λ₀/n. Frequency stays the same when the wave enters a medium.</p>
 <p><b>Example.</b> A medium with εᵣ = 4 and μᵣ = 1: n = 2, v = 1.5 × 10⁸ m/s. A 600 nm wave becomes 300 nm and keeps its frequency of 5 × 10¹⁴ Hz.</p>
+</div>
 <h3>Electromagnetic spectrum</h3>
+<div class="box">
 <h4>Electromagnetic spectrum: order and ranges</h4>
 <ul>
 <li>increasing frequency (decreasing λ): radio, microwave, infrared, visible, ultraviolet, X-rays, γ-rays</li>
@@ -131,6 +136,8 @@
 </ul>
 <p><b>How to apply.</b> Convert with λ = c/f. Know the order from long to short λ: radio, microwave, IR, visible, UV, X-ray, γ. Violet has a shorter λ than red.</p>
 <p><b>Example.</b> A microwave oven works at 2.45 GHz: λ = 3 × 10⁸ ÷ 2.45 × 10⁹ = 0.122 m. Green light of 5.5 × 10¹⁴ Hz has λ = 545 nm, between 400 nm and 700 nm.</p>
+</div>
+<div class="box">
 <h4>Spectrum: sources and uses</h4>
 <ul>
 <li>radio: oscillating circuits; AM, FM, TV, mobile signals</li>
@@ -143,6 +150,8 @@
 </ul>
 <p><b>How to apply.</b> Match the application to the property: microwave resonates with water molecules, infrared is the heat radiation, UV causes fluorescence and sterilises, X-rays pass through soft tissue, γ-rays penetrate the most.</p>
 <p><b>Example.</b> Heat felt from a hot iron is infrared; the Earth’s warmth is kept by the atmosphere (greenhouse effect) because it absorbs infrared. Ozone absorbs the harmful UV-B from the Sun.</p>
+</div>
+<div class="box">
 <h4>Photon energy across the spectrum</h4>
 <ul>
 <li>E = hf = (hc)/(λ) = (1240)/(λ(nm)) eV</li>
@@ -153,7 +162,9 @@
 </ul>
 <p><b>How to apply.</b> Take λ in nm in the shortcut 1240/λ to get the energy in eV. A smaller wavelength means a larger photon energy.</p>
 <p><b>Example.</b> Light of λ = 620 nm: E = 1240 ÷ 620 = 2.0 eV. An X-ray of 0.1 nm has 12 400 eV, about 6200 times more.</p>
+</div>
 <h3>Energy, intensity and pressure</h3>
+<div class="box">
 <h4>Energy density</h4>
 <ul>
 <li>u = ½ε₀E² + (B²)/(2μ₀)</li>
@@ -164,6 +175,8 @@
 </ul>
 <p><b>How to apply.</b> Use the rms or the peak value consistently: the average energy density is half of ε₀E₀² because sin² averages to 1/2. Each field carries half of the total.</p>
 <p><b>Example.</b> E₀ = 30 V/m: average u = ½ × 8.85 × 10⁻¹² × 30² = 3.98 × 10⁻⁹ J/m³. The magnetic part is half of it, 2.0 × 10⁻⁹ J/m³.</p>
+</div>
+<div class="box">
 <h4>Intensity and Poynting vector</h4>
 <ul>
 <li>S⃗ = (1)/(μ₀) E⃗ × B⃗ (W/m², along the direction of travel)</li>
@@ -175,6 +188,8 @@
 </ul>
 <p><b>How to apply.</b> Find I from the power and the area (I = P/4πr² for a point source in all directions), then E₀ = √(2I/ε₀c) and B₀ = E₀/c. For a beam of constant cross-section I is the same all along it.</p>
 <p><b>Example.</b> E₀ = 100 V/m: I = ½ × 8.85 × 10⁻¹² × 3 × 10⁸ × 10⁴ = 13.3 W/m². A 50 W isotropic source at 2 m: I = 50 ÷ (4π × 4) = 0.995 W/m², E₀ = √(2 × 0.995 ÷ 2.655 × 10⁻³) = 27.4 V/m, B₀ = 9.1 × 10⁻⁸ T.</p>
+</div>
+<div class="box">
 <h4>Momentum and radiation pressure</h4>
 <ul>
 <li>momentum carried by energy U: p = (U)/(c)</li>
@@ -185,6 +200,8 @@
 </ul>
 <p><b>How to apply.</b> Decide whether the surface absorbs (momentum change U/c) or reflects (change 2U/c). Then pressure = (change in momentum per second per area) = I/c or 2I/c.</p>
 <p><b>Example.</b> I = 500 W/m² on a 2 m² absorber: F = 500 × 2 ÷ 3 × 10⁸ = 3.33 × 10⁻⁶ N. If the surface is a perfect mirror, F = 6.67 × 10⁻⁶ N. A light pulse of 6 J absorbed carries p = 6 ÷ 3 × 10⁸ = 2 × 10⁻⁸ kg m/s.</p>
+</div>
+<div class="box">
 <h4>Laser beam and sail: typical numbers</h4>
 <ul>
 <li>I = (P)/(A) for a beam of power P and area A</li>
@@ -195,27 +212,19 @@
 </ul>
 <p><b>How to apply.</b> From power and spot area get I. Then E₀ = 27.4√I (SI, since √(2/ε₀c) = 27.4) and B₀ = E₀/c.</p>
 <p><b>Example.</b> Beam power 5 mW, spot area 1 mm²: I = 5 × 10⁻³ ÷ 10⁻⁶ = 5000 W/m², E₀ = 27.4 × √5000 = 1940 V/m. Force on an absorber = 5 × 10⁻³ ÷ 3 × 10⁸ = 1.7 × 10⁻¹¹ N.</p>
+</div>
 <h2>Most asked question types</h2>
-<h3>How do I solve “Displacement current in a capacitor” questions in JEE Main?</h3>
-<p>A capacitor is charged by a changing voltage or a current. Find the displacement current, show it equals the conduction current, or find the magnetic field between the plates. 1. Iᵈ = ε₀ dΦᴇ/dt = C dV/dt. 2. The displacement current is the same as the conduction current in the wires. 3. For B use Ampère–Maxwell with the part of Iᵈ inside the loop. Example: C = 100 pF, dV/dt = 5 × 10⁸ V/s: Iᵈ = 0.05 A.</p>
-<h3>How do I solve “Maxwell’s equations and the displacement term” questions in JEE Main?</h3>
-<p>A statement or a list of equations is given. Name the law, say which equation was added by Maxwell, or say what a changing field produces. 1. Match each equation to its law. 2. The term ε₀ dΦᴇ/dt in Ampère’s law is Maxwell’s. 3. A changing E produces B and a changing B produces E. Example: The equation containing μ₀ε₀ dΦᴇ/dt is the Ampère–Maxwell law.</p>
-<h3>How do I solve “Directions of E, B and the wave” questions in JEE Main?</h3>
-<p>The direction of E or B and of travel are given for an EM wave. Find the remaining one or the equation of the wave. 1. E⃗ × B⃗ gives the direction of travel. 2. E and B are in phase and perpendicular. 3. Use E₀ = cB₀ for the amplitude. Example: E along +y and travel along +x give B along +z.</p>
-<h3>How do I solve “Wave equation: find E₀, B₀, λ, f, k, ω” questions in JEE Main?</h3>
-<p>The equation of an EM wave is given, such as E = E₀ sin(kx − ωt). Find the amplitude of B, the wavelength, the frequency, the speed or the direction. 1. Compare with E₀ sin(kx − ωt): read k and ω. 2. λ = 2π/k, f = ω/2π, c = ω/k. 3. B₀ = E₀/c; the sign gives the direction. Example: E = 45 sin(2πx − 6π × 10⁸ t): λ = 1 m, f = 3 × 10⁸ Hz, B₀ = 1.5 × 10⁻⁷ T.</p>
-<h3>How do I solve “Speed and wavelength in a medium” questions in JEE Main?</h3>
-<p>An EM wave passes into a medium of given εᵣ and μᵣ or n. Find the speed, the wavelength or the frequency. 1. n = √(μᵣεᵣ), v = c/n. 2. Frequency is unchanged. 3. λ = λ₀/n. Example: εᵣ = 4, μᵣ = 1: v = 1.5 × 10⁸ m/s.</p>
-<h3>How do I solve “Parts of the electromagnetic spectrum” questions in JEE Main?</h3>
-<p>Names of waves are given with wavelengths, frequencies, sources or uses. Arrange them in order, or match source with use. 1. Order by frequency: radio, microwave, IR, visible, UV, X-ray, γ. 2. Use λ = c/f to compare. 3. Match the use to the property of the wave. Example: Microwave oven: 2.45 GHz, λ = 12 cm.</p>
-<h3>How do I solve “Energy density and the electric and magnetic parts” questions in JEE Main?</h3>
-<p>The amplitude of E or B is given. Find the energy density, the share of the electric or magnetic part, or the energy in a volume. 1. u = ½ε₀E₀² (average) and the electric and magnetic parts are equal. 2. Use B₀ = E₀/c to switch between E and B. 3. Energy = u × volume. Example: E₀ = 30 V/m: u = 3.98 × 10⁻⁹ J/m³.</p>
-<h3>How do I solve “Intensity of a source and the field amplitude” questions in JEE Main?</h3>
-<p>A bulb, laser or antenna of given power is observed at some distance. Find the intensity, E₀ or B₀, or the energy received. 1. I = P/4πr² for a point source (P/A for a beam). 2. E₀ = √(2I/ε₀c), B₀ = E₀/c. 3. Energy = I × A × t. Example: 50 W source at 2 m: I = 0.995 W/m², E₀ = 27.4 V/m.</p>
-<h3>How do I solve “Radiation pressure and force” questions in JEE Main?</h3>
-<p>Light falls on an absorbing or reflecting surface. Find the pressure, the force or the momentum transferred. 1. Absorber: P = I/c; reflector: 2I/c. 2. Force = pressure × area; momentum = U/c. 3. For a slanted surface use I cos²θ in the pressure. Example: 500 W/m² on 2 m² absorber: F = 3.33 × 10⁻⁶ N.</p>
+<div class="box"><h3>How do I solve “Displacement current in a capacitor” questions in JEE Main?</h3><p>A capacitor is charged by a changing voltage or a current. Find the displacement current, show it equals the conduction current, or find the magnetic field between the plates. 1. Iᵈ = ε₀ dΦᴇ/dt = C dV/dt. 2. The displacement current is the same as the conduction current in the wires. 3. For B use Ampère–Maxwell with the part of Iᵈ inside the loop. Example: C = 100 pF, dV/dt = 5 × 10⁸ V/s: Iᵈ = 0.05 A.</p></div>
+<div class="box"><h3>How do I solve “Maxwell’s equations and the displacement term” questions in JEE Main?</h3><p>A statement or a list of equations is given. Name the law, say which equation was added by Maxwell, or say what a changing field produces. 1. Match each equation to its law. 2. The term ε₀ dΦᴇ/dt in Ampère’s law is Maxwell’s. 3. A changing E produces B and a changing B produces E. Example: The equation containing μ₀ε₀ dΦᴇ/dt is the Ampère–Maxwell law.</p></div>
+<div class="box"><h3>How do I solve “Directions of E, B and the wave” questions in JEE Main?</h3><p>The direction of E or B and of travel are given for an EM wave. Find the remaining one or the equation of the wave. 1. E⃗ × B⃗ gives the direction of travel. 2. E and B are in phase and perpendicular. 3. Use E₀ = cB₀ for the amplitude. Example: E along +y and travel along +x give B along +z.</p></div>
+<div class="box"><h3>How do I solve “Wave equation: find E₀, B₀, λ, f, k, ω” questions in JEE Main?</h3><p>The equation of an EM wave is given, such as E = E₀ sin(kx − ωt). Find the amplitude of B, the wavelength, the frequency, the speed or the direction. 1. Compare with E₀ sin(kx − ωt): read k and ω. 2. λ = 2π/k, f = ω/2π, c = ω/k. 3. B₀ = E₀/c; the sign gives the direction. Example: E = 45 sin(2πx − 6π × 10⁸ t): λ = 1 m, f = 3 × 10⁸ Hz, B₀ = 1.5 × 10⁻⁷ T.</p></div>
+<div class="box"><h3>How do I solve “Speed and wavelength in a medium” questions in JEE Main?</h3><p>An EM wave passes into a medium of given εᵣ and μᵣ or n. Find the speed, the wavelength or the frequency. 1. n = √(μᵣεᵣ), v = c/n. 2. Frequency is unchanged. 3. λ = λ₀/n. Example: εᵣ = 4, μᵣ = 1: v = 1.5 × 10⁸ m/s.</p></div>
+<div class="box"><h3>How do I solve “Parts of the electromagnetic spectrum” questions in JEE Main?</h3><p>Names of waves are given with wavelengths, frequencies, sources or uses. Arrange them in order, or match source with use. 1. Order by frequency: radio, microwave, IR, visible, UV, X-ray, γ. 2. Use λ = c/f to compare. 3. Match the use to the property of the wave. Example: Microwave oven: 2.45 GHz, λ = 12 cm.</p></div>
+<div class="box"><h3>How do I solve “Energy density and the electric and magnetic parts” questions in JEE Main?</h3><p>The amplitude of E or B is given. Find the energy density, the share of the electric or magnetic part, or the energy in a volume. 1. u = ½ε₀E₀² (average) and the electric and magnetic parts are equal. 2. Use B₀ = E₀/c to switch between E and B. 3. Energy = u × volume. Example: E₀ = 30 V/m: u = 3.98 × 10⁻⁹ J/m³.</p></div>
+<div class="box"><h3>How do I solve “Intensity of a source and the field amplitude” questions in JEE Main?</h3><p>A bulb, laser or antenna of given power is observed at some distance. Find the intensity, E₀ or B₀, or the energy received. 1. I = P/4πr² for a point source (P/A for a beam). 2. E₀ = √(2I/ε₀c), B₀ = E₀/c. 3. Energy = I × A × t. Example: 50 W source at 2 m: I = 0.995 W/m², E₀ = 27.4 V/m.</p></div>
+<div class="box"><h3>How do I solve “Radiation pressure and force” questions in JEE Main?</h3><p>Light falls on an absorbing or reflecting surface. Find the pressure, the force or the momentum transferred. 1. Absorber: P = I/c; reflector: 2I/c. 2. Force = pressure × area; momentum = U/c. 3. For a slanted surface use I cos²θ in the pressure. Example: 500 W/m² on 2 m² absorber: F = 3.33 × 10⁻⁶ N.</p></div>
 <h2>Common myths and the truth</h2>
-<ul>
+<div class="box"><ul>
 <li>Myth: Displacement current is the current of charges moving across the gap of a capacitor. Truth: No charge crosses the gap; the displacement current comes from the changing electric field and produces the magnetic field in the same way a current does.</li>
 <li>Myth: EM waves need a medium, like sound. Truth: They travel in vacuum at c; the medium only slows them to c/n.</li>
 <li>Myth: E and B are 90 degrees out of phase in an EM wave. Truth: They are perpendicular in space but in phase in time: both are largest at the same instant.</li>
@@ -224,9 +233,9 @@
 <li>Myth: Infrared rays are the only heat rays. Truth: Every EM wave that is absorbed warms the body; infrared is the radiation emitted by warm bodies and absorbed most easily by matter.</li>
 <li>Myth: The magnetic energy in an EM wave is much smaller than the electric energy. Truth: They are equal at every point, uᴇ = uʙ, because E = cB.</li>
 <li>Myth: The radiation pressure of light is large enough to feel. Truth: It is about 10⁻⁶ Pa for sunlight; it matters only for very intense beams, comet tails and space sails.</li>
-</ul>
+</ul></div>
 <h2>Mistakes to avoid</h2>
-<ul>
+<div class="box"><ul>
 <li>The average intensity uses E₀²/2; do not forget the ½ (or use the rms value).</li>
 <li>Displacement current is not a movement of charge; there are no charges crossing the gap.</li>
 <li>E₀ = cB₀ holds in vacuum; in a medium E₀/B₀ = v = c/n.</li>
@@ -235,18 +244,12 @@
 <li>A uniformly moving charge does not radiate; an accelerated charge does.</li>
 <li>Do not confuse the order of the spectrum: in terms of frequency, infrared is below visible and ultraviolet above.</li>
 <li>I = P/4πr² makes E₀ fall as 1/r, not as 1/r².</li>
-</ul>
+</ul></div>
 <h2>Simulations for Electromagnetic Waves</h2>
-<ul class="links">
-<li><a href="/sim/dipole-antenna.html">Radiation from a dipole antenna</a> — A half-wave dipole radiates most strongly at right angles to its length and not at all along it.</li>
-<li><a href="/sim/displacement-current.html">Displacement current between plates</a> — Charge and discharge a capacitor, and connect a changing electric field with current continuity.</li>
-<li><a href="/sim/em-wave-medium.html">Light entering a medium (3D fields)</a> — Watch E and B oscillate at right angles as light travels into glass. Rotate the polarisation plane.</li>
-<li><a href="/sim/emwave.html">Electromagnetic wave</a> — See perpendicular electric and magnetic fields oscillate as a wave travels.</li>
-<li><a href="/sim/photon-energy.html">Photon energy across the spectrum</a> — Pick a frequency and read the energy carried by each photon.</li>
-<li><a href="/sim/spectrum.html">Explore the EM spectrum</a> — Slide across the spectrum: the source glows with that radiation and shows its wavelength and frequency.</li>
-</ul>
+<div class="grid"><a class="card c12" href="/sim/dipole-antenna.html"><span class="thumb"><img src="/thumbs/dipole-antenna.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Radiation from a dipole antenna</h3><span class="meta">Electromagnetic Waves</span></span></a><a class="card c12" href="/sim/displacement-current.html"><span class="thumb"><img src="/thumbs/displacement-current.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Displacement current between plates</h3><span class="meta">Electromagnetic Waves</span></span></a><a class="card c12" href="/sim/em-wave-medium.html"><span class="thumb"><img src="/thumbs/em-wave-medium.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Light entering a medium (3D fields)</h3><span class="meta">Electromagnetic Waves</span></span></a><a class="card c12" href="/sim/emwave.html"><span class="thumb"><img src="/thumbs/emwave.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Electromagnetic wave</h3><span class="meta">Electromagnetic Waves</span></span></a><a class="card c12" href="/sim/photon-energy.html"><span class="thumb"><img src="/thumbs/photon-energy.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Photon energy across the spectrum</h3><span class="meta">Electromagnetic Waves</span></span></a><a class="card c12" href="/sim/spectrum.html"><span class="thumb"><img src="/thumbs/spectrum.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Explore the EM spectrum</h3><span class="meta">Electromagnetic Waves</span></span></a></div>
 <p>More: <a href="/class-12-physics-simulations.html">Class 12 Physics simulations</a> · <a href="/jee-main-chapters.html">all JEE Main chapters</a>.</p>
-</main>
-<footer class="sf"><a href="/">Physica home</a><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></footer>
+</div>
+</div></main>
+<footer class="sf"><div class="cols"><div><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><p>See physics, chemistry and biology move. Free simulations for Class 8 to 12.</p></div><div><h3>Learn</h3><a href="/class-8-simulations.html">Class 8</a><a href="/class-9-simulations.html">Class 9</a><a href="/class-10-simulations.html">Class 10</a><a href="/class-11-simulations.html">Class 11</a><a href="/class-12-simulations.html">Class 12</a></div><div><h3>Explore</h3><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/schools.html">For schools</a><a href="/#">Rank mode</a></div><div><h3>About</h3><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></div></div><p class="fine">Free for every student. No ads, no analytics, no third-party requests.</p></footer>
 </body>
 </html>

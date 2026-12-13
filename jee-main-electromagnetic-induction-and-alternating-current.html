@@ -11,7 +11,8 @@
 <link rel="canonical" href="https://physica.in/jee-main-electromagnetic-induction-and-alternating-current.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/sim-page.css">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physica">
 <meta property="og:title" content="Electromagnetic Induction and Alternating Current | Physica">
@@ -30,27 +31,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="sh"><a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="28" height="28">PHYSICA</a></header>
-<main id="main">
-<p class="crumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> · Class 12 · Physics</p>
+<header class="sh"><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><nav class="nav" aria-label="Main"><a href="/simulations.html">Simulations</a><a class="x" href="/simulations.html#classes">Classes</a><a href="/jee-main-chapters.html" aria-current="page">JEE Main</a><a href="/schools.html">Schools</a><a class="x" href="/about.html">About</a><a class="open" href="/">Open the lab</a><button class="themebtn" id="themebtn" type="button" aria-label="Switch theme">☀</button></nav></header>
+<main id="main"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> › Class 12 › Physics</nav>
+<div class="jee">
+<p class="pill">JEE Main · Class 12 Physics</p>
 <h1>Electromagnetic Induction and Alternating Current: JEE Main Physics formulas and notes</h1>
 <p class="lead">Electromagnetic Induction and Alternating Current is one of the highest-scoring chapters in JEE Mains, usually giving 2 or 3 questions together. They are formula-based: the flux and the EMF, the force and power in a moving rod, an RL circuit at a given time, the rms and mean values, the impedance of an LCR circuit, resonance and Q, power factor and a transformer. Learn the formulas and practise the circuits; about 8 hours spread over 5 days is enough.</p>
-<p><a class="cta" href="/">Practise this chapter free in Competitive mode</a></p>
+<p><a class="btn" href="/">Practise this chapter free in Competitive mode</a></p>
 <p>Open Physica, choose Competitive mode, JEE Mains, then Physics and this chapter for the guide, formulas, most-asked questions, past-year questions and a mock test.</p>
-<h2>Quick revision</h2>
-<ul>
-<li>Φ = BA cosθ; ε = −N dΦ/dt; q = NΔΦ/R (independent of time); Lenz: opposes the change of flux</li>
-<li>Motional: ε = Blv; I = Blv/R; F = B²l²v/R; P = B²l²v²/R; rotating rod ε = ½Bωl²; coil ε = NBAω sin ωt</li>
-<li>ε = −L dI/dt; L = μ₀N²A/l; M = μ₀N₁N₂A/l; series L₁ + L₂ ± 2M; U = ½LI²; u = B²/2μ₀</li>
-<li>RL: τ = L/R; growth (E/R)(1 − e^−t/τ); decay I₀e^−t/τ; at t = 0 open, at t = ∞ a wire</li>
-<li>Eddy currents oppose the motion, heat the metal; laminate to cut them; motor back EMF Eb</li>
-<li>rms = peak/√2; half-cycle mean = 2·peak/π; full-cycle mean 0; rms of DC + sine = √(Id² + I₀²/2)</li>
-<li>XL = ωL (V leads I); XC = 1/ωC (I leads V); R in phase; Z = √(R² + (XL − XC)²); tanφ = (XL − XC)/R</li>
-<li>Resonance: ω₀ = 1/√LC, Z = R, cosφ = 1; Q = ω₀L/R = f₀/Δf; half-power at 0.707 of the peak</li>
-<li>P = VI cosφ = I²R; cosφ = R/Z; wattless I sinφ; LC: T = 2π√LC, UE = UB at q = Q₀/√2; transformer Vs/Vp = Ns/Np = Ip/Is</li>
-</ul>
+<section class="box learn"><h2>Quick revision</h2><ul><li>Φ = BA cosθ; ε = −N dΦ/dt; q = NΔΦ/R (independent of time); Lenz: opposes the change of flux</li><li>Motional: ε = Blv; I = Blv/R; F = B²l²v/R; P = B²l²v²/R; rotating rod ε = ½Bωl²; coil ε = NBAω sin ωt</li><li>ε = −L dI/dt; L = μ₀N²A/l; M = μ₀N₁N₂A/l; series L₁ + L₂ ± 2M; U = ½LI²; u = B²/2μ₀</li><li>RL: τ = L/R; growth (E/R)(1 − e^−t/τ); decay I₀e^−t/τ; at t = 0 open, at t = ∞ a wire</li><li>Eddy currents oppose the motion, heat the metal; laminate to cut them; motor back EMF Eb</li><li>rms = peak/√2; half-cycle mean = 2·peak/π; full-cycle mean 0; rms of DC + sine = √(Id² + I₀²/2)</li><li>XL = ωL (V leads I); XC = 1/ωC (I leads V); R in phase; Z = √(R² + (XL − XC)²); tanφ = (XL − XC)/R</li><li>Resonance: ω₀ = 1/√LC, Z = R, cosφ = 1; Q = ω₀L/R = f₀/Δf; half-power at 0.707 of the peak</li><li>P = VI cosφ = I²R; cosφ = R/Z; wattless I sinφ; LC: T = 2π√LC, UE = UB at q = Q₀/√2; transformer Vs/Vp = Ns/Np = Ip/Is</li></ul></section>
 <h2>Formulas with solved examples</h2>
 <h3>Magnetic flux and Faraday’s law</h3>
+<div class="box">
 <h4>Magnetic flux</h4>
 <ul>
 <li>Φ = ∫B·dA = BA cosθ for a uniform field</li>
@@ -61,6 +54,8 @@
 </ul>
 <p><b>How to apply.</b> Draw the normal to the loop first and then find the angle between it and B. Many mistakes come from taking the angle with the plane.</p>
 <p><b>Example.</b> B = 0.5 T, loop 10 cm × 20 cm, B at 60° to the normal: Φ = 0.5 × 0.02 × cos 60° = 5 × 10⁻³ Wb.</p>
+</div>
+<div class="box">
 <h4>Faraday’s law</h4>
 <ul>
 <li>ε = −N(dΦ)/(dt)</li>
@@ -71,6 +66,8 @@
 </ul>
 <p><b>How to apply.</b> Write Φ in terms of t, then differentiate. For an average value use the final minus the initial flux over the time taken.</p>
 <p><b>Example.</b> A coil of 100 turns: the flux through each turn falls from 0.02 Wb to 0.005 Wb in 0.1 s. ε = 100 × 0.015 ÷ 0.1 = 15 V.</p>
+</div>
+<div class="box">
 <h4>Three ways to change the flux</h4>
 <ul>
 <li>B changing: ε = −NA cosθ (dB)/(dt)</li>
@@ -81,6 +78,8 @@
 </ul>
 <p><b>How to apply.</b> Ask which of B, A and θ varies and keep the other two as constants.</p>
 <p><b>Example.</b> B = 0.2 T falls to zero in 0.5 s through a loop of area 0.01 m² (θ = 0): ε = 0.01 × 0.2 ÷ 0.5 = 4 mV.</p>
+</div>
+<div class="box">
 <h4>Induced electric field</h4>
 <ul>
 <li>a changing B makes a non-conservative E field: ∮E·dl = −(dΦ)/(dt)</li>
@@ -91,7 +90,9 @@
 </ul>
 <p><b>How to apply.</b> Take a circle of radius r through the point, equate E × 2πr to the rate of change of flux through it and solve. Remember that only the field region contributes outside.</p>
 <p><b>Example.</b> R = 10 cm, dB/dt = 0.02 T/s: at r = 5 cm inside, E = 0.05 ÷ 2 × 0.02 = 5 × 10⁻⁴ V/m. At r = 20 cm: E = 0.01 ÷ 0.4 × 0.02 = 5 × 10⁻⁴ V/m.</p>
+</div>
 <h3>Lenz’s law and induced charge</h3>
+<div class="box">
 <h4>Lenz’s law</h4>
 <ul>
 <li>the induced current flows so as to oppose the change of flux that produces it</li>
@@ -102,6 +103,8 @@
 </ul>
 <p><b>How to apply.</b> First decide whether the flux through the loop is increasing or decreasing; then the induced field is opposite (or the same); then use the right-hand rule for the direction of the current.</p>
 <p><b>Example.</b> B pointing into the page grows through a loop. The induced field must point out of the page, so the current is anticlockwise.</p>
+</div>
+<div class="box">
 <h4>Magnet moving towards a coil</h4>
 <ul>
 <li>the near face of the coil becomes the same pole as the approaching pole (repulsion)</li>
@@ -111,6 +114,8 @@
 </ul>
 <p><b>How to apply.</b> Name the pole that faces the magnet by saying that the coil resists: it pushes the incoming pole away and holds on to the departing one.</p>
 <p><b>Example.</b> A north pole is pushed towards a coil: the face near it becomes a north pole, so the current is anticlockwise when seen from the magnet.</p>
+</div>
+<div class="box">
 <h4>Induced charge</h4>
 <ul>
 <li>q = ∫I dt = (NΔΦ)/(R)</li>
@@ -121,6 +126,8 @@
 </ul>
 <p><b>How to apply.</b> Do not integrate the current: use q = NΔΦ/R straight away. Take R as the resistance of the whole circuit.</p>
 <p><b>Example.</b> A coil of 50 turns and area 0.01 m², with R = 5 Ω, is turned through 180° in B = 0.2 T (face perpendicular to B at the start). ΔΦ = 2 × 0.2 × 0.01 = 4 × 10⁻³ Wb and q = 50 × 4 × 10⁻³ ÷ 5 = 0.04 C.</p>
+</div>
+<div class="box">
 <h4>Heat produced and the time dependence</h4>
 <ul>
 <li>heat H = ∫(ε²)/(R)dt</li>
@@ -130,7 +137,9 @@
 </ul>
 <p><b>How to apply.</b> If Φ is given as a function of time, differentiate for ε, divide by R for I and integrate I² R for the heat.</p>
 <p><b>Example.</b> Φ = 3t² Wb in a loop of 2 Ω: ε = 6t volt, I = 3t ampere. The charge in the first 2 s is ∫3t dt = 6 C.</p>
+</div>
 <h3>Motional EMF</h3>
+<div class="box">
 <h4>Straight rod in a magnetic field</h4>
 <ul>
 <li>ε = ∫(v × B)·dl = Blv for v ⊥ B ⊥ l</li>
@@ -141,6 +150,8 @@
 </ul>
 <p><b>How to apply.</b> Use only the components that are at right angles to each other. For a rod that is not straight, use the straight line between its ends.</p>
 <p><b>Example.</b> A rod of length 0.5 m moves at 10 m/s at right angles to B = 0.2 T and to its length: ε = 0.2 × 0.5 × 10 = 1 V.</p>
+</div>
+<div class="box">
 <h4>Rod on rails: current, force and power</h4>
 <ul>
 <li>I = (Blv)/(R)</li>
@@ -151,6 +162,8 @@
 </ul>
 <p><b>How to apply.</b> Find ε first, then I, then F. The mechanical power supplied equals the electrical power lost as heat, which is a check of every answer.</p>
 <p><b>Example.</b> B = 0.2 T, l = 0.5 m, v = 10 m/s, R = 2 Ω: I = 1 ÷ 2 = 0.5 A, F = 0.2 × 0.5 × 0.5 = 0.05 N and P = 0.05 × 10 = 0.5 W = I²R.</p>
+</div>
+<div class="box">
 <h4>Rod released on rails (terminal speed)</h4>
 <ul>
 <li>a rod of mass m on rails with an external force F: m(dv)/(dt) = F − (B²l²v)/(R)</li>
@@ -160,6 +173,8 @@
 </ul>
 <p><b>How to apply.</b> At the terminal speed the force of the field equals the driving force; set them equal to find vT directly without solving the differential equation.</p>
 <p><b>Example.</b> m = 0.1 kg, l = 1 m, R = 1 Ω, B = 1 T, rod falling vertically on vertical rails (g = 10): vT = 0.1 × 10 × 1 ÷ 1 = 1 m/s.</p>
+</div>
+<div class="box">
 <h4>Rotating rod and disc</h4>
 <ul>
 <li>ε = (1)/(2)Bωl² = (1)/(2)Bl²(2πf) = BAf</li>
@@ -171,6 +186,8 @@
 </ul>
 <p><b>How to apply.</b> Use the average speed ωl/2 of the rod in ε = Bl(v average). For two parts of a rod about a pivot, subtract the two values.</p>
 <p><b>Example.</b> B = 0.1 T, l = 0.5 m, ω = 20 rad/s: ε = 0.5 × 0.1 × 20 × 0.25 = 0.25 V.</p>
+</div>
+<div class="box">
 <h4>Rectangular loop entering a field</h4>
 <ul>
 <li>while entering: ε = Bav (a the width cut by the field edge) and F = (B²a²v)/(R)</li>
@@ -181,6 +198,8 @@
 </ul>
 <p><b>How to apply.</b> Divide the motion into entering, inside and leaving, and write the flux change for each part.</p>
 <p><b>Example.</b> A square loop of side 0.1 m and R = 0.5 Ω enters a field of 0.5 T at 2 m/s: ε = 0.5 × 0.1 × 2 = 0.1 V, I = 0.2 A, F = 0.5 × 0.2 × 0.1 = 0.01 N, for t = 0.05 s.</p>
+</div>
+<div class="box">
 <h4>Wire loop or coil rotating in a field</h4>
 <ul>
 <li>Φ = NBA cos ωt</li>
@@ -192,7 +211,9 @@
 </ul>
 <p><b>How to apply.</b> Write the angle at t = 0 first. If the plane is perpendicular to B at t = 0, ε goes as sin ωt.</p>
 <p><b>Example.</b> N = 100, B = 0.05 T, A = 0.02 m², ω = 100 rad/s: ε₀ = 100 × 0.05 × 0.02 × 100 = 10 V.</p>
+</div>
 <h3>Self and mutual inductance</h3>
+<div class="box">
 <h4>Self-inductance</h4>
 <ul>
 <li>Φ (linked) = LI</li>
@@ -204,6 +225,8 @@
 </ul>
 <p><b>How to apply.</b> Write the flux linked as NΦ = LI to find L. In circuits use ε = L dI/dt as a drop across the inductor.</p>
 <p><b>Example.</b> L = 0.5 H and the current changes at 4 A/s: ε = 0.5 × 4 = 2 V.</p>
+</div>
+<div class="box">
 <h4>Inductance of a solenoid</h4>
 <ul>
 <li>L = μ₀n²Al = (μ₀N²A)/(l) (n turns per metre, N turns, area A, length l)</li>
@@ -214,6 +237,8 @@
 </ul>
 <p><b>How to apply.</b> Check the dependence first: L ∝ N² A / l for the same core. For a changed length at the same number of turns L ∝ 1/l.</p>
 <p><b>Example.</b> N = 1000, l = 0.5 m, A = 2 × 10⁻⁴ m²: L = 4π × 10⁻⁷ × 10⁶ × 2 × 10⁻⁴ ÷ 0.5 = 5.0 × 10⁻⁴ H = 0.5 mH.</p>
+</div>
+<div class="box">
 <h4>Mutual inductance</h4>
 <ul>
 <li>Φ₂ = MI₁</li>
@@ -225,6 +250,8 @@
 </ul>
 <p><b>How to apply.</b> Remember that the EMF in the second coil comes from the changing current in the first. M is the same both ways, so you may choose the easier coil to calculate it.</p>
 <p><b>Example.</b> M = 0.2 H and the current in the primary changes at 5 A/s: ε in the secondary = 0.2 × 5 = 1 V.</p>
+</div>
+<div class="box">
 <h4>Coils in series</h4>
 <ul>
 <li>L = L₁ + L₂ + 2M if the fluxes add (same sense of winding)</li>
@@ -235,7 +262,9 @@
 </ul>
 <p><b>How to apply.</b> Decide whether the currents go the same way round both coils; this fixes the sign of 2M.</p>
 <p><b>Example.</b> L₁ = 2 H, L₂ = 3 H and M = 1 H: aiding, L = 2 + 3 + 2 = 7 H; opposing, L = 2 + 3 − 2 = 3 H.</p>
+</div>
 <h3>Energy, RL circuits, eddy currents and generators</h3>
+<div class="box">
 <h4>Energy stored in an inductor</h4>
 <ul>
 <li>U = (1)/(2)LI²</li>
@@ -246,6 +275,8 @@
 </ul>
 <p><b>How to apply.</b> Use U = ½LI² for the total energy and u = B²/2μ₀ if the field is given. The two agree for a solenoid.</p>
 <p><b>Example.</b> L = 0.5 H and I = 2 A: U = 0.5 × 0.5 × 4 = 1 J.</p>
+</div>
+<div class="box">
 <h4>Growth of current in an RL circuit</h4>
 <ul>
 <li>I = (E)/(R)(1 − e^−t/τ) with τ = (L)/(R)</li>
@@ -258,6 +289,8 @@
 </ul>
 <p><b>How to apply.</b> Write the three numbers: I at t = 0, at t = ∞ and the time constant. Then use the exponential only if a value at a given time is asked.</p>
 <p><b>Example.</b> E = 12 V, R = 4 Ω, L = 2 H: τ = 0.5 s, final I = 3 A and at t = 0.5 s, I = 3 × 0.632 = 1.90 A.</p>
+</div>
+<div class="box">
 <h4>Decay of current in an RL circuit</h4>
 <ul>
 <li>I = I₀e^−t/τ with τ = (L)/(R)</li>
@@ -268,6 +301,8 @@
 </ul>
 <p><b>How to apply.</b> Use the value of the current at the start as I₀, not the value of E/R unless the current had reached it.</p>
 <p><b>Example.</b> I₀ = 3 A and τ = 0.5 s: at t = 1 s, I = 3 e⁻² = 3 × 0.135 = 0.406 A.</p>
+</div>
+<div class="box">
 <h4>Two-resistor RL circuits (switch just closed or long after)</h4>
 <ul>
 <li>just after closing: the inductor branch carries no current, so treat it as open</li>
@@ -277,6 +312,8 @@
 </ul>
 <p><b>How to apply.</b> Replace the inductor by an open circuit at t = 0 and by a wire at t = ∞, then solve the resistor circuit. The current in L cannot jump.</p>
 <p><b>Example.</b> E = 10 V, R₁ = 5 Ω in series with the parallel pair R₂ = 5 Ω and L: at t = 0, I = 10 ÷ 10 = 1 A; at t = ∞, I = 10 ÷ 5 = 2 A.</p>
+</div>
+<div class="box">
 <h4>Eddy currents</h4>
 <ul>
 <li>closed loops of current induced in a bulk conductor by a changing flux or by its motion in a field</li>
@@ -287,6 +324,8 @@
 </ul>
 <p><b>How to apply.</b> Say what they do in one line: they brake the motion and produce heat. For a falling magnet or plate through a tube, the speed reaches a terminal value.</p>
 <p><b>Example.</b> A solid copper plate and a plate with slits swing into a magnet: the solid one stops sooner, since larger loops carry larger eddy currents.</p>
+</div>
+<div class="box">
 <h4>AC generator and back EMF</h4>
 <ul>
 <li>coil of N turns, area A, rotating at ω in field B: ε = NBAω sin ωt</li>
@@ -297,7 +336,9 @@
 </ul>
 <p><b>How to apply.</b> Treat the motor as a source (E) and a resistor (R) with an opposing source Eb in series.</p>
 <p><b>Example.</b> E = 220 V, R = 4 Ω and Eb = 200 V: I = 20 ÷ 4 = 5 A. At rest the current would be 220 ÷ 4 = 55 A.</p>
+</div>
 <h3>AC values: peak, rms and average</h3>
+<div class="box">
 <h4>Alternating current and its values</h4>
 <ul>
 <li>i = I₀ sin ωt, v = V₀ sin ωt</li>
@@ -311,6 +352,8 @@
 </ul>
 <p><b>How to apply.</b> Use rms for any heating, power or meter reading, the half-cycle average for rectified charge, and the peak for insulation or breakdown.</p>
 <p><b>Example.</b> A mains voltage of 220 V (rms) has the peak 220 × 1.414 = 311 V. A current of peak 10 A has rms 7.07 A and half-cycle mean 6.37 A.</p>
+</div>
+<div class="box">
 <h4>Reading a time function</h4>
 <ul>
 <li>from v = V₀ sin(ωt + φ): V₀ is the peak, ω the angular frequency, φ the phase</li>
@@ -322,6 +365,8 @@
 </ul>
 <p><b>How to apply.</b> Compare the given expression with I₀ sin(ωt + φ) term by term. Do not multiply the peak by 0.707 twice.</p>
 <p><b>Example.</b> v = 311 sin(100πt): ω = 100π so f = 50 Hz and T = 20 ms; V rms = 311 ÷ 1.414 = 220 V.</p>
+</div>
+<div class="box">
 <h4>Rms of other waveforms</h4>
 <ul>
 <li>rms = √(mean of i²)</li>
@@ -334,7 +379,9 @@
 </ul>
 <p><b>How to apply.</b> Square the current, average over a whole period and take the root. Sine squared averages to 1/2.</p>
 <p><b>Example.</b> I = 3 + 4 sin ωt: Irms = √(9 + 8) = √17 = 4.12 A (the mean is 3 A).</p>
+</div>
 <h3>AC through R, L and C; phasors</h3>
+<div class="box">
 <h4>Phasors and phase</h4>
 <ul>
 <li>a phasor is a rotating vector of length equal to the peak value; its projection on the vertical axis is the instantaneous value</li>
@@ -346,6 +393,8 @@
 </ul>
 <p><b>How to apply.</b> Memory aid: for L the current lags (V leads I); for C the current leads. Draw I along the axis for a series circuit, V along the axis for a parallel one.</p>
 <p><b>Example.</b> For a pure inductor with i = I₀ sin ωt, v = V₀ sin(ωt + 90°) = V₀ cos ωt.</p>
+</div>
+<div class="box">
 <h4>Inductive reactance</h4>
 <ul>
 <li>XL = ωL = 2πfL</li>
@@ -358,6 +407,8 @@
 </ul>
 <p><b>How to apply.</b> Take XL straight from the frequency: if f doubles, XL doubles. Use rms values on both sides if you want rms current.</p>
 <p><b>Example.</b> L = 0.1 H at 50 Hz: XL = 2π × 50 × 0.1 = 31.4 Ω. On 220 V the rms current is 220 ÷ 31.4 = 7.0 A.</p>
+</div>
+<div class="box">
 <h4>Capacitive reactance</h4>
 <ul>
 <li>XC = (1)/(ωC) = (1)/(2πfC)</li>
@@ -369,6 +420,8 @@
 </ul>
 <p><b>How to apply.</b> The reactance goes the opposite way to that of the inductor: if f doubles, XC halves.</p>
 <p><b>Example.</b> C = 100 μF at 50 Hz: XC = 1 ÷ (2π × 50 × 10⁻⁴) = 31.8 Ω.</p>
+</div>
+<div class="box">
 <h4>Variation with frequency</h4>
 <ul>
 <li>R is independent of f</li>
@@ -380,7 +433,9 @@
 </ul>
 <p><b>How to apply.</b> Compare ωL and 1/ωC first to decide whether the net reactance is inductive or capacitive.</p>
 <p><b>Example.</b> L = 1 mH and C = 10 μF: f₀ = 1592 Hz. At 50 Hz XL = 0.31 Ω and XC = 318 Ω, so the circuit is capacitive.</p>
+</div>
 <h3>Series LCR circuit and resonance</h3>
+<div class="box">
 <h4>Impedance of series circuits</h4>
 <ul>
 <li>LR: Z = √(R² + XL²), tanφ = (XL)/(R), voltage leads</li>
@@ -392,6 +447,8 @@
 </ul>
 <p><b>How to apply.</b> Draw the phasor triangle: R along the axis, XL up, XC down. The hypotenuse is Z, and the angle is φ.</p>
 <p><b>Example.</b> R = 30 Ω, XL = 70 Ω, XC = 30 Ω: Z = √(900 + 1600) = 50 Ω and φ = tan⁻¹(40/30) = 53°. On 100 V rms, I = 2 A.</p>
+</div>
+<div class="box">
 <h4>Resonance</h4>
 <ul>
 <li>XL = XC at ω₀ = (1)/(√(LC)), f₀ = (1)/(2π√(LC))</li>
@@ -403,6 +460,8 @@
 </ul>
 <p><b>How to apply.</b> At resonance the circuit behaves as a pure resistor. Use this to find the current, the power and the voltage across each part.</p>
 <p><b>Example.</b> L = 1 mH and C = 10 μF: ω₀ = 1 ÷ √(10⁻⁸) = 10⁴ rad/s and f₀ = 1592 Hz. With R = 2 Ω and E = 10 V rms, I = 5 A.</p>
+</div>
+<div class="box">
 <h4>Quality factor and bandwidth</h4>
 <ul>
 <li>Q = (ω₀L)/(R) = (1)/(ω₀CR) = (1)/(R)√((L)/(C))</li>
@@ -414,6 +473,8 @@
 </ul>
 <p><b>How to apply.</b> Q describes the sharpness. To find the bandwidth, Δf = f₀/Q, and use it for the half-power points f₀ ± Δf/2 (for large Q).</p>
 <p><b>Example.</b> L = 1 mH, C = 10 μF, R = 2 Ω: Q = 10 ÷ 2 = 5 and the bandwidth = 1592 ÷ 5 = 318 Hz. At E = 10 V the voltage across the inductor is 50 V.</p>
+</div>
+<div class="box">
 <h4>Same current for two frequencies</h4>
 <ul>
 <li>a current I below the peak is found at two frequencies f₁ and f₂, with f₁f₂ = f₀²</li>
@@ -423,6 +484,8 @@
 </ul>
 <p><b>How to apply.</b> Use the symmetry in ω₁ω₂ = 1/LC to find L or C from the two frequencies.</p>
 <p><b>Example.</b> The same current flows at 400 Hz and at 900 Hz: f₀ = √(400 × 900) = 600 Hz.</p>
+</div>
+<div class="box">
 <h4>Tuning by changing C or L</h4>
 <ul>
 <li>f₀ ∝ (1)/(√(LC))</li>
@@ -433,7 +496,9 @@
 </ul>
 <p><b>How to apply.</b> Use f₀ ∝ 1/√(LC) to scale. Check which of XL and XC is larger before deciding which way to move.</p>
 <p><b>Example.</b> A radio tunes from 500 kHz to 1500 kHz by changing C: the ratio of the capacitances = (1500/500)² = 9.</p>
+</div>
 <h3>Power, LC oscillations and the transformer</h3>
+<div class="box">
 <h4>Power and power factor</h4>
 <ul>
 <li>P(avg) = VrmsIrms cosφ = Irms²R</li>
@@ -445,6 +510,8 @@
 </ul>
 <p><b>How to apply.</b> Find Z first, then cosφ = R/Z, and then use P = Vrms² R/Z² or Irms² R. Use rms values only.</p>
 <p><b>Example.</b> R = 30 Ω, XL = 40 Ω, V = 100 V rms: Z = 50 Ω, I = 2 A, cosφ = 0.6, P = 2 × 100 × 0.6 = I²R = 4 × 30 = 120 W.</p>
+</div>
+<div class="box">
 <h4>Wattless current</h4>
 <ul>
 <li>the current has a component Icosφ in phase with V (does the work) and a component Isinφ at 90° (wattless)</li>
@@ -454,6 +521,8 @@
 </ul>
 <p><b>How to apply.</b> Resolve the current along the voltage and at right angles to it. Only the first part carries power.</p>
 <p><b>Example.</b> I = 2 A and cosφ = 0.6: sinφ = 0.8, wattless current = 1.6 A and the useful component = 1.2 A.</p>
+</div>
+<div class="box">
 <h4>LC oscillations</h4>
 <ul>
 <li>ω = (1)/(√(LC)), T = 2π√(LC)</li>
@@ -467,6 +536,8 @@
 </ul>
 <p><b>How to apply.</b> Treat it like a spring and mass: q is the position, i the velocity, 1/C the spring constant and L the mass. Conserve the energy.</p>
 <p><b>Example.</b> L = 1 mH, C = 10 μF, Q₀ = 100 μC: ω = 10⁴ rad/s, I₀ = Q₀ω = 1 A and the energy = Q₀²/2C = 5 × 10⁻⁴ J = ½LI₀².</p>
+</div>
+<div class="box">
 <h4>Time and energy sharing in LC</h4>
 <ul>
 <li>the capacitor discharges fully in (T)/(4)</li>
@@ -477,6 +548,8 @@
 </ul>
 <p><b>How to apply.</b> Write q = Q₀cos ωt and set the fraction of energy; do not use the period as a rule of thumb for energy ratios other than 1 : 1.</p>
 <p><b>Example.</b> Q₀ = 100 μC, C = 10 μF: UE at q = 50 μC is (50 × 10⁻⁶)² ÷ 2 × 10⁻⁵ = 1.25 × 10⁻⁴ J, a quarter of the total, so UB = 3.75 × 10⁻⁴ J.</p>
+</div>
+<div class="box">
 <h4>Ideal transformer</h4>
 <ul>
 <li>(Vs)/(Vp) = (Ns)/(Np) = (Ip)/(Is)</li>
@@ -489,6 +562,8 @@
 </ul>
 <p><b>How to apply.</b> Take the turns ratio first, get Vs, then use the power equality to find the current.</p>
 <p><b>Example.</b> Np = 1000, Ns = 100, Vp = 220 V: Vs = 22 V. If the secondary delivers 100 W, then Is = 100/22 = 4.5 A.</p>
+</div>
+<div class="box">
 <h4>Efficiency and losses</h4>
 <ul>
 <li>η = (output power)/(input power) = (VsIs)/(VpIp)</li>
@@ -498,6 +573,8 @@
 </ul>
 <p><b>How to apply.</b> Input = output ÷ η. Then Ip = input power ÷ Vp.</p>
 <p><b>Example.</b> Output 100 W at η = 90 %: input = 111 W and Ip = 111 ÷ 220 = 0.505 A.</p>
+</div>
+<div class="box">
 <h4>Transmission of power</h4>
 <ul>
 <li>line current I = (P)/(V) (at unit power factor)</li>
@@ -508,6 +585,8 @@
 </ul>
 <p><b>How to apply.</b> Write the loss as P²R/V² and compare two voltages: ten times the voltage gives one hundredth of the loss.</p>
 <p><b>Example.</b> P = 100 kW, line R = 2 Ω: at 2 kV, I = 50 A and loss = 5 kW (5 %). At 20 kV, I = 5 A and loss = 50 W (0.05 %).</p>
+</div>
+<div class="box">
 <h4>Lamp, heater and choke on AC</h4>
 <ul>
 <li>bulb of rating (P, V): R = (V²)/(P), e.g. 100 W, 220 V: R = 484 Ω</li>
@@ -517,53 +596,32 @@
 </ul>
 <p><b>How to apply.</b> Find the resistance of the lamp from its rating and then treat it as R in the LCR formulas.</p>
 <p><b>Example.</b> A 100 W, 220 V lamp is in series with an ideal coil on a 220 V supply. For half the power (50 W) the current falls by √2, so Z = 484 × 1.414 = 684 Ω and XL = 484 Ω.</p>
+</div>
 <h2>Most asked question types</h2>
-<h3>How do I solve “Flux through a tilted loop” questions in JEE Main?</h3>
-<p>A loop of given area is in a uniform field at some angle. Find the flux, or the change of flux when the loop is turned. 1. Find θ between B and the normal. 2. Φ = BA cosθ. 3. Subtract final from initial flux for the change. Example: 0.5 T, 0.02 m², 60° to the normal: 5 × 10⁻³ Wb.</p>
-<h3>How do I solve “EMF from a changing B or a changing area” questions in JEE Main?</h3>
-<p>B changes with time, or a coil is pulled out of a field. Find the average or the instantaneous EMF. 1. Write Φ = NBA cosθ. 2. ε = −dΦ/dt (or ΔΦ/Δt). 3. Put the given numbers; keep units in SI. Example: 100 turns, flux falls by 0.015 Wb in 0.1 s: 15 V.</p>
-<h3>How do I solve “Direction of the induced current (Lenz’s law)” questions in JEE Main?</h3>
-<p>A magnet moves near a coil, or the field in a loop grows or falls. Find the direction of the current or the face that becomes a pole. 1. Is the flux growing or falling? 2. The induced field opposes the change. 3. Right-hand rule gives the current. Example: B into the page growing: anticlockwise current.</p>
-<h3>How do I solve “Charge that flows when the flux changes” questions in JEE Main?</h3>
-<p>A coil is flipped, removed from a field or the field switched off. Find the charge that passes through the circuit. 1. q = NΔΦ/R. 2. Find the change of flux (2BA for a flip). 3. The time does not matter. Example: 50 turns, flip in 0.2 T, 0.01 m², 5 Ω: 0.04 C.</p>
-<h3>How do I solve “EMF in a moving rod” questions in JEE Main?</h3>
-<p>A rod moves in a field at some speed and orientation. Find the EMF, which end is positive, or the potential at a point. 1. Find the parts of v, l and B that are at right angles. 2. ε = Blv. 3. The direction comes from v × B. Example: 0.5 m, 10 m/s, 0.2 T: 1 V.</p>
-<h3>How do I solve “Rod on rails: current, force and power” questions in JEE Main?</h3>
-<p>A rod is pulled on rails joined by a resistor. Find the current, the force needed at constant speed and the power. 1. ε = Blv, I = ε/R. 2. F = BIl = B²l²v/R. 3. P = Fv = I²R. Example: 1 V and 2 Ω: 0.5 A, 0.05 N, 0.5 W.</p>
-<h3>How do I solve “Terminal speed of a rod or a loop” questions in JEE Main?</h3>
-<p>A rod slides under gravity or under a constant force on rails. Find the final constant speed. 1. At the terminal speed the force of the field equals the driving force. 2. B²l²v/R = F. 3. vT = FR/(B²l²). Example: 0.1 kg, 1 m, 1 Ω, 1 T, falling: 1 m/s.</p>
-<h3>How do I solve “Rotating rod or disc” questions in JEE Main?</h3>
-<p>A rod or a metal disc rotates in a perpendicular field. Find the EMF between the axle and the rim. 1. Mean speed is ωl/2. 2. ε = ½Bωl². 3. Between r₁ and r₂ subtract the squares. Example: 0.1 T, 0.5 m, 20 rad/s: 0.25 V.</p>
-<h3>How do I solve “Loop entering or leaving a field” questions in JEE Main?</h3>
-<p>A rectangular loop moves into a region of field. Find the EMF, the current and the force in each stage, or choose the right graph. 1. EMF only while the flux changes. 2. ε = Bav while entering or leaving. 3. Zero when fully inside. Example: 0.1 m loop, 0.5 T, 2 m/s: 0.1 V for 0.05 s.</p>
-<h3>How do I solve “Self-inductance of a solenoid” questions in JEE Main?</h3>
-<p>The number of turns, area and length are given. Find L, or see how L changes when N, l or the core change. 1. L = μ₀N²A/l. 2. L ∝ N² and L ∝ 1/l. 3. An iron core multiplies L by μr. Example: 1000 turns, 0.5 m, 2 × 10⁻⁴ m²: 0.5 mH.</p>
-<h3>How do I solve “Mutual inductance and coupled coils” questions in JEE Main?</h3>
-<p>Two coils are coupled. Find M, the EMF in the secondary, or the inductance of two coils in series. 1. ε₂ = −M dI₁/dt. 2. M = k√(L₁L₂). 3. L = L₁ + L₂ ± 2M. Example: 2 H and 3 H with M = 1 H: 7 H or 3 H.</p>
-<h3>How do I solve “Energy stored in an inductor” questions in JEE Main?</h3>
-<p>L and I are given, or the field in a solenoid. Find the energy or the energy per unit volume. 1. U = ½LI². 2. u = B²/2μ₀. 3. Compare U with a capacitor’s ½CV². Example: 0.5 H, 2 A: 1 J.</p>
-<h3>How do I solve “RL circuit: current at a given time” questions in JEE Main?</h3>
-<p>A battery is connected to an RL circuit, or the battery is removed. Find the current at some time, the time constant or the time for a fraction. 1. τ = L/R. 2. Growth (E/R)(1 − e^−t/τ), decay I₀e^−t/τ. 3. Half value at 0.693τ. Example: 12 V, 4 Ω, 2 H, t = 0.5 s: 1.90 A.</p>
-<h3>How do I solve “Switch just closed, or long after (inductor in a circuit)” questions in JEE Main?</h3>
-<p>A circuit has resistors and an inductor. Find the current in some branch at t = 0 or at t = ∞. 1. At t = 0 treat L as open. 2. At t = ∞ treat L as a wire. 3. Solve as a resistor circuit. Example: 10 V, 5 Ω and (5 Ω ‖ L): 1 A at t = 0, 2 A at t = ∞.</p>
-<h3>How do I solve “Peak, rms and mean values” questions in JEE Main?</h3>
-<p>A current or voltage function is given. Find the rms, the mean over a half cycle, or the heat produced. 1. rms = peak/√2. 2. Half-cycle mean = 2·peak/π. 3. For other waves, average the square. Example: 3 + 4 sin ωt: rms = 4.12 A.</p>
-<h3>How do I solve “Reactance, phase and the current in L-only or C-only circuits” questions in JEE Main?</h3>
-<p>An AC source is connected to a pure inductor or a pure capacitor. Find the reactance, the current and the phase. 1. XL = ωL, XC = 1/ωC. 2. I = V/X. 3. L: V leads. C: I leads. Example: 0.1 H, 50 Hz: 31.4 Ω, 7.0 A at 220 V.</p>
-<h3>How do I solve “Impedance and phase angle of LR, CR and LCR circuits” questions in JEE Main?</h3>
-<p>R, L, C and f are given. Find Z, I, the phase angle and the voltage across each part. 1. Find XL and XC. 2. Z = √(R² + (XL − XC)²). 3. tanφ = (XL − XC)/R. Example: 30 Ω, 70 Ω, 30 Ω: Z = 50 Ω, φ = 53°.</p>
-<h3>How do I solve “Resonance, Q factor and bandwidth” questions in JEE Main?</h3>
-<p>An LCR circuit is tuned to resonance. Find f₀, the current at resonance, Q, the bandwidth or the voltage across L. 1. f₀ = 1/(2π√LC). 2. Q = ω₀L/R, Δf = f₀/Q. 3. VL = QE at resonance. Example: 1 mH, 10 μF, 2 Ω: f₀ = 1592 Hz, Q = 5, Δf = 318 Hz.</p>
-<h3>How do I solve “Power, power factor and wattless current” questions in JEE Main?</h3>
-<p>The voltage and the circuit are given. Find the average power, cosφ or the wattless current. 1. cosφ = R/Z. 2. P = VrmsIrms cosφ = I²R. 3. Wattless current = I sinφ. Example: 30 Ω, 40 Ω, 100 V: cosφ = 0.6, P = 120 W.</p>
-<h3>How do I solve “LC oscillations: frequency and energy” questions in JEE Main?</h3>
-<p>A charged capacitor is connected to an inductor. Find the frequency, the maximum current or the energy or charge at some moment. 1. ω = 1/√(LC). 2. I₀ = Q₀ω. 3. Total energy Q₀²/2C is constant. Example: 1 mH, 10 μF, 100 μC: ω = 10⁴ rad/s, I₀ = 1 A, 5 × 10⁻⁴ J.</p>
-<h3>How do I solve “Transformer: voltage, current and efficiency” questions in JEE Main?</h3>
-<p>The turns ratio, the input voltage and the load are given. Find the secondary voltage, the currents and the efficiency. 1. Vs/Vp = Ns/Np = Ip/Is. 2. Input = output ÷ η. 3. Ip = input power ÷ Vp. Example: 1000 : 100 turns, 220 V: 22 V. 100 W at 90 %: 0.505 A.</p>
-<h3>How do I solve “Power transmission and line losses” questions in JEE Main?</h3>
-<p>Power is sent through a line of resistance R at some voltage. Find the line current, the loss or the effect of the voltage. 1. I = P/V. 2. Loss = I²R = P²R/V². 3. Loss falls as 1/V². Example: 100 kW, 2 Ω: 5 kW at 2 kV, 50 W at 20 kV.</p>
+<div class="box"><h3>How do I solve “Flux through a tilted loop” questions in JEE Main?</h3><p>A loop of given area is in a uniform field at some angle. Find the flux, or the change of flux when the loop is turned. 1. Find θ between B and the normal. 2. Φ = BA cosθ. 3. Subtract final from initial flux for the change. Example: 0.5 T, 0.02 m², 60° to the normal: 5 × 10⁻³ Wb.</p></div>
+<div class="box"><h3>How do I solve “EMF from a changing B or a changing area” questions in JEE Main?</h3><p>B changes with time, or a coil is pulled out of a field. Find the average or the instantaneous EMF. 1. Write Φ = NBA cosθ. 2. ε = −dΦ/dt (or ΔΦ/Δt). 3. Put the given numbers; keep units in SI. Example: 100 turns, flux falls by 0.015 Wb in 0.1 s: 15 V.</p></div>
+<div class="box"><h3>How do I solve “Direction of the induced current (Lenz’s law)” questions in JEE Main?</h3><p>A magnet moves near a coil, or the field in a loop grows or falls. Find the direction of the current or the face that becomes a pole. 1. Is the flux growing or falling? 2. The induced field opposes the change. 3. Right-hand rule gives the current. Example: B into the page growing: anticlockwise current.</p></div>
+<div class="box"><h3>How do I solve “Charge that flows when the flux changes” questions in JEE Main?</h3><p>A coil is flipped, removed from a field or the field switched off. Find the charge that passes through the circuit. 1. q = NΔΦ/R. 2. Find the change of flux (2BA for a flip). 3. The time does not matter. Example: 50 turns, flip in 0.2 T, 0.01 m², 5 Ω: 0.04 C.</p></div>
+<div class="box"><h3>How do I solve “EMF in a moving rod” questions in JEE Main?</h3><p>A rod moves in a field at some speed and orientation. Find the EMF, which end is positive, or the potential at a point. 1. Find the parts of v, l and B that are at right angles. 2. ε = Blv. 3. The direction comes from v × B. Example: 0.5 m, 10 m/s, 0.2 T: 1 V.</p></div>
+<div class="box"><h3>How do I solve “Rod on rails: current, force and power” questions in JEE Main?</h3><p>A rod is pulled on rails joined by a resistor. Find the current, the force needed at constant speed and the power. 1. ε = Blv, I = ε/R. 2. F = BIl = B²l²v/R. 3. P = Fv = I²R. Example: 1 V and 2 Ω: 0.5 A, 0.05 N, 0.5 W.</p></div>
+<div class="box"><h3>How do I solve “Terminal speed of a rod or a loop” questions in JEE Main?</h3><p>A rod slides under gravity or under a constant force on rails. Find the final constant speed. 1. At the terminal speed the force of the field equals the driving force. 2. B²l²v/R = F. 3. vT = FR/(B²l²). Example: 0.1 kg, 1 m, 1 Ω, 1 T, falling: 1 m/s.</p></div>
+<div class="box"><h3>How do I solve “Rotating rod or disc” questions in JEE Main?</h3><p>A rod or a metal disc rotates in a perpendicular field. Find the EMF between the axle and the rim. 1. Mean speed is ωl/2. 2. ε = ½Bωl². 3. Between r₁ and r₂ subtract the squares. Example: 0.1 T, 0.5 m, 20 rad/s: 0.25 V.</p></div>
+<div class="box"><h3>How do I solve “Loop entering or leaving a field” questions in JEE Main?</h3><p>A rectangular loop moves into a region of field. Find the EMF, the current and the force in each stage, or choose the right graph. 1. EMF only while the flux changes. 2. ε = Bav while entering or leaving. 3. Zero when fully inside. Example: 0.1 m loop, 0.5 T, 2 m/s: 0.1 V for 0.05 s.</p></div>
+<div class="box"><h3>How do I solve “Self-inductance of a solenoid” questions in JEE Main?</h3><p>The number of turns, area and length are given. Find L, or see how L changes when N, l or the core change. 1. L = μ₀N²A/l. 2. L ∝ N² and L ∝ 1/l. 3. An iron core multiplies L by μr. Example: 1000 turns, 0.5 m, 2 × 10⁻⁴ m²: 0.5 mH.</p></div>
+<div class="box"><h3>How do I solve “Mutual inductance and coupled coils” questions in JEE Main?</h3><p>Two coils are coupled. Find M, the EMF in the secondary, or the inductance of two coils in series. 1. ε₂ = −M dI₁/dt. 2. M = k√(L₁L₂). 3. L = L₁ + L₂ ± 2M. Example: 2 H and 3 H with M = 1 H: 7 H or 3 H.</p></div>
+<div class="box"><h3>How do I solve “Energy stored in an inductor” questions in JEE Main?</h3><p>L and I are given, or the field in a solenoid. Find the energy or the energy per unit volume. 1. U = ½LI². 2. u = B²/2μ₀. 3. Compare U with a capacitor’s ½CV². Example: 0.5 H, 2 A: 1 J.</p></div>
+<div class="box"><h3>How do I solve “RL circuit: current at a given time” questions in JEE Main?</h3><p>A battery is connected to an RL circuit, or the battery is removed. Find the current at some time, the time constant or the time for a fraction. 1. τ = L/R. 2. Growth (E/R)(1 − e^−t/τ), decay I₀e^−t/τ. 3. Half value at 0.693τ. Example: 12 V, 4 Ω, 2 H, t = 0.5 s: 1.90 A.</p></div>
+<div class="box"><h3>How do I solve “Switch just closed, or long after (inductor in a circuit)” questions in JEE Main?</h3><p>A circuit has resistors and an inductor. Find the current in some branch at t = 0 or at t = ∞. 1. At t = 0 treat L as open. 2. At t = ∞ treat L as a wire. 3. Solve as a resistor circuit. Example: 10 V, 5 Ω and (5 Ω ‖ L): 1 A at t = 0, 2 A at t = ∞.</p></div>
+<div class="box"><h3>How do I solve “Peak, rms and mean values” questions in JEE Main?</h3><p>A current or voltage function is given. Find the rms, the mean over a half cycle, or the heat produced. 1. rms = peak/√2. 2. Half-cycle mean = 2·peak/π. 3. For other waves, average the square. Example: 3 + 4 sin ωt: rms = 4.12 A.</p></div>
+<div class="box"><h3>How do I solve “Reactance, phase and the current in L-only or C-only circuits” questions in JEE Main?</h3><p>An AC source is connected to a pure inductor or a pure capacitor. Find the reactance, the current and the phase. 1. XL = ωL, XC = 1/ωC. 2. I = V/X. 3. L: V leads. C: I leads. Example: 0.1 H, 50 Hz: 31.4 Ω, 7.0 A at 220 V.</p></div>
+<div class="box"><h3>How do I solve “Impedance and phase angle of LR, CR and LCR circuits” questions in JEE Main?</h3><p>R, L, C and f are given. Find Z, I, the phase angle and the voltage across each part. 1. Find XL and XC. 2. Z = √(R² + (XL − XC)²). 3. tanφ = (XL − XC)/R. Example: 30 Ω, 70 Ω, 30 Ω: Z = 50 Ω, φ = 53°.</p></div>
+<div class="box"><h3>How do I solve “Resonance, Q factor and bandwidth” questions in JEE Main?</h3><p>An LCR circuit is tuned to resonance. Find f₀, the current at resonance, Q, the bandwidth or the voltage across L. 1. f₀ = 1/(2π√LC). 2. Q = ω₀L/R, Δf = f₀/Q. 3. VL = QE at resonance. Example: 1 mH, 10 μF, 2 Ω: f₀ = 1592 Hz, Q = 5, Δf = 318 Hz.</p></div>
+<div class="box"><h3>How do I solve “Power, power factor and wattless current” questions in JEE Main?</h3><p>The voltage and the circuit are given. Find the average power, cosφ or the wattless current. 1. cosφ = R/Z. 2. P = VrmsIrms cosφ = I²R. 3. Wattless current = I sinφ. Example: 30 Ω, 40 Ω, 100 V: cosφ = 0.6, P = 120 W.</p></div>
+<div class="box"><h3>How do I solve “LC oscillations: frequency and energy” questions in JEE Main?</h3><p>A charged capacitor is connected to an inductor. Find the frequency, the maximum current or the energy or charge at some moment. 1. ω = 1/√(LC). 2. I₀ = Q₀ω. 3. Total energy Q₀²/2C is constant. Example: 1 mH, 10 μF, 100 μC: ω = 10⁴ rad/s, I₀ = 1 A, 5 × 10⁻⁴ J.</p></div>
+<div class="box"><h3>How do I solve “Transformer: voltage, current and efficiency” questions in JEE Main?</h3><p>The turns ratio, the input voltage and the load are given. Find the secondary voltage, the currents and the efficiency. 1. Vs/Vp = Ns/Np = Ip/Is. 2. Input = output ÷ η. 3. Ip = input power ÷ Vp. Example: 1000 : 100 turns, 220 V: 22 V. 100 W at 90 %: 0.505 A.</p></div>
+<div class="box"><h3>How do I solve “Power transmission and line losses” questions in JEE Main?</h3><p>Power is sent through a line of resistance R at some voltage. Find the line current, the loss or the effect of the voltage. 1. I = P/V. 2. Loss = I²R = P²R/V². 3. Loss falls as 1/V². Example: 100 kW, 2 Ω: 5 kW at 2 kV, 50 W at 20 kV.</p></div>
 <h2>Common myths and the truth</h2>
-<ul>
+<div class="box"><ul>
 <li>Myth: The induced EMF depends on the flux through the loop. Truth: It depends on the rate of change of flux. A large constant flux gives no EMF.</li>
 <li>Myth: Lenz’s law says the induced field is opposite to the applied field. Truth: It opposes the change of flux. When the flux falls, the induced field is in the same direction as B.</li>
 <li>Myth: A heavy magnet falls freely through a copper tube. Truth: Eddy currents in the tube oppose the fall, so the magnet reaches a small terminal speed.</li>
@@ -574,9 +632,9 @@
 <li>Myth: At resonance the voltage across L and C is zero. Truth: Each is Q times the supply, and they are 180° apart so they cancel in the sum.</li>
 <li>Myth: A pure inductor consumes power. Truth: The average power is zero. It stores and returns the energy each quarter cycle.</li>
 <li>Myth: A transformer can increase both the voltage and the power. Truth: A step-up transformer raises V and lowers I; the output power is never more than the input.</li>
-</ul>
+</ul></div>
 <h2>Mistakes to avoid</h2>
-<ul>
+<div class="box"><ul>
 <li>Mixing up f and ω: XL = 2πfL and XC = 1/(2πfC).</li>
 <li>The angle in Φ = BA cosθ is with the normal, not with the plane.</li>
 <li>Using the peak where the rms is needed in P = VI cosφ.</li>
@@ -585,28 +643,12 @@
 <li>Saying that L, C or R at resonance have zero voltage; VL = VC = QE, only the sum is zero.</li>
 <li>Taking the average of an AC over a full cycle as 0.637 of the peak (that is for a half cycle).</li>
 <li>The transformer needs AC; with DC the secondary shows no steady voltage.</li>
-</ul>
+</ul></div>
 <h2>Simulations for Electromagnetic Induction and Alternating Current</h2>
-<ul class="links">
-<li><a href="/sim/eddy-brake.html">Eddy-current braking</a> — Rotate a conducting disc through a magnetic brake and follow the loss of rotational energy.</li>
-<li><a href="/sim/flux-angle.html">Magnetic flux through a tilted coil</a> — Tilt a coil in a uniform magnetic field and see the flux follow cos θ.</li>
-<li><a href="/sim/induction.html">Magnet through a coil</a> — Move a magnet past a coil and watch the induced current reverse.</li>
-<li><a href="/sim/motional-emf.html">Sliding rod generator</a> — Move a conducting rod across a uniform magnetic field.</li>
-<li><a href="/sim/mutual-induction.html">Mutual induction between coils</a> — Drive a changing current in one coil and measure the emf induced in its neighbour.</li>
-<li><a href="/sim/rl-current.html">Current growth in an RL circuit</a> — Close a circuit and watch an inductor oppose the rise in current.</li>
-<li><a href="/sim/rotating-rod.html">EMF of a rotating rod</a> — Spin a metal rod about one end in a uniform magnetic field. The free electrons are pushed outward.</li>
-<li><a href="/sim/solenoid-inductance.html">Self-inductance of a solenoid</a> — Change the turns, size and core of a solenoid and find its inductance and stored energy.</li>
-<li><a href="/sim/ac.html">AC generator</a> — Rotate a coil and track the alternating voltage it produces.</li>
-<li><a href="/sim/ac-power.html">AC power and phase lag</a> — Compare voltage, current, and instantaneous power in a series resistor–inductor circuit.</li>
-<li><a href="/sim/lc-energy-cycle.html">Energy exchange in an LC circuit</a> — Watch a charged capacitor and an inductor exchange electric and magnetic energy.</li>
-<li><a href="/sim/lr-phasor.html">LR circuit: phasors and phase lag</a> — Drive a resistor and inductor with AC. The current lags the voltage by the phase angle φ.</li>
-<li><a href="/sim/reactance-frequency.html">Reactance versus frequency</a> — Sweep the frequency and compare inductive and capacitive reactance.</li>
-<li><a href="/sim/rlc-resonance.html">Series RLC resonance</a> — Sweep frequency and find the peak current.</li>
-<li><a href="/sim/rms-waveforms.html">RMS and average values of waveforms</a> — Compare sine, square and triangle waves of the same peak. The rms value sets the heating effect.</li>
-<li><a href="/sim/transformer.html">Ideal transformer</a> — Change the turn ratio and compare primary and secondary RMS voltages.</li>
-</ul>
+<div class="grid"><a class="card c12" href="/sim/eddy-brake.html"><span class="thumb"><img src="/thumbs/eddy-brake.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Eddy-current braking</h3><span class="meta">Electromagnetic Induction</span></span></a><a class="card c12" href="/sim/flux-angle.html"><span class="thumb"><img src="/thumbs/flux-angle.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Magnetic flux through a tilted coil</h3><span class="meta">Electromagnetic Induction</span></span></a><a class="card c12" href="/sim/induction.html"><span class="thumb"><img src="/thumbs/induction.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Magnet through a coil</h3><span class="meta">Electromagnetic Induction</span></span></a><a class="card c12" href="/sim/motional-emf.html"><span class="thumb"><img src="/thumbs/motional-emf.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Sliding rod generator</h3><span class="meta">Electromagnetic Induction</span></span></a><a class="card c12" href="/sim/mutual-induction.html"><span class="thumb"><img src="/thumbs/mutual-induction.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Mutual induction between coils</h3><span class="meta">Electromagnetic Induction</span></span></a><a class="card c12" href="/sim/rl-current.html"><span class="thumb"><img src="/thumbs/rl-current.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Current growth in an RL circuit</h3><span class="meta">Electromagnetic Induction</span></span></a><a class="card c12" href="/sim/rotating-rod.html"><span class="thumb"><img src="/thumbs/rotating-rod.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>EMF of a rotating rod</h3><span class="meta">Electromagnetic Induction</span></span></a><a class="card c12" href="/sim/solenoid-inductance.html"><span class="thumb"><img src="/thumbs/solenoid-inductance.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Self-inductance of a solenoid</h3><span class="meta">Electromagnetic Induction</span></span></a><a class="card c12" href="/sim/ac.html"><span class="thumb"><img src="/thumbs/ac.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>AC generator</h3><span class="meta">Alternating Current</span></span></a><a class="card c12" href="/sim/ac-power.html"><span class="thumb"><img src="/thumbs/ac-power.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>AC power and phase lag</h3><span class="meta">Alternating Current</span></span></a><a class="card c12" href="/sim/lc-energy-cycle.html"><span class="thumb"><img src="/thumbs/lc-energy-cycle.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Energy exchange in an LC circuit</h3><span class="meta">Alternating Current</span></span></a><a class="card c12" href="/sim/lr-phasor.html"><span class="thumb"><img src="/thumbs/lr-phasor.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>LR circuit: phasors and phase lag</h3><span class="meta">Alternating Current</span></span></a><a class="card c12" href="/sim/reactance-frequency.html"><span class="thumb"><img src="/thumbs/reactance-frequency.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Reactance versus frequency</h3><span class="meta">Alternating Current</span></span></a><a class="card c12" href="/sim/rlc-resonance.html"><span class="thumb"><img src="/thumbs/rlc-resonance.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Series RLC resonance</h3><span class="meta">Alternating Current</span></span></a><a class="card c12" href="/sim/rms-waveforms.html"><span class="thumb"><img src="/thumbs/rms-waveforms.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>RMS and average values of waveforms</h3><span class="meta">Alternating Current</span></span></a><a class="card c12" href="/sim/transformer.html"><span class="thumb"><img src="/thumbs/transformer.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 12</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Ideal transformer</h3><span class="meta">Alternating Current</span></span></a></div>
 <p>More: <a href="/class-12-physics-simulations.html">Class 12 Physics simulations</a> · <a href="/jee-main-chapters.html">all JEE Main chapters</a>.</p>
-</main>
-<footer class="sf"><a href="/">Physica home</a><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></footer>
+</div>
+</div></main>
+<footer class="sf"><div class="cols"><div><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><p>See physics, chemistry and biology move. Free simulations for Class 8 to 12.</p></div><div><h3>Learn</h3><a href="/class-8-simulations.html">Class 8</a><a href="/class-9-simulations.html">Class 9</a><a href="/class-10-simulations.html">Class 10</a><a href="/class-11-simulations.html">Class 11</a><a href="/class-12-simulations.html">Class 12</a></div><div><h3>Explore</h3><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/schools.html">For schools</a><a href="/#">Rank mode</a></div><div><h3>About</h3><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></div></div><p class="fine">Free for every student. No ads, no analytics, no third-party requests.</p></footer>
 </body>
 </html>

@@ -11,7 +11,8 @@
 <link rel="canonical" href="https://physica.in/class-9-chemistry-simulations.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/sim-page.css">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physica">
 <meta property="og:title" content="Class 9 Chemistry Simulations – Free, Interactive | Physica">
@@ -29,31 +30,23 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="sh"><a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="28" height="28">PHYSICA</a></header>
-<main id="main">
-<p class="crumb"><a href="/simulations.html">All simulations</a> · Class 9 · Chemistry</p>
-<h1>Class 9 Chemistry simulations</h1>
-<p class="lead">9 free interactive Class 9 Chemistry simulations covering 3 NCERT chapters, including Journey Inside the Atom, Exploring Mixtures and their Separation, Atomic Foundations of Matter. Change the variables, watch the result, and learn for school exams, JEE Main and NEET.</p>
-<p><a class="cta" href="/">Open the Physica lab</a></p>
-<h2>Journey Inside the Atom (5 simulations)</h2>
-<ul class="links">
-<li><a href="/sim/c9-atom-builder.html">Build an atom</a> — Add protons, neutrons and electrons. The number of protons decides the element; electrons fill the shells K…</li>
-<li><a href="/sim/c9-bohr.html">Bohr’s atomic model</a> — Choose an orbit and calculate the photon released in a transition to the ground state.</li>
-<li><a href="/sim/c9-chem-electron-configuration.html">Electronic configuration (Aufbau, Pauli, Hund)</a> — Fill electrons into orbitals for elements 1–36 and see unpaired electrons, including the exceptions Cr and Cu.</li>
-<li><a href="/sim/c9-chem-isoelectronic.html">Sizes of isoelectronic ions</a> — Compare ions that all have 10 electrons (the neon configuration) but different nuclear charges.</li>
-<li><a href="/sim/c9-rutherford.html">Rutherford alpha scattering</a> — Send an alpha particle past a nucleus and vary the impact parameter.</li>
-</ul>
-<h2>Exploring Mixtures and their Separation (2 simulations)</h2>
-<ul class="links">
-<li><a href="/sim/c9-chem-chromatography.html">Paper chromatography and Rf</a> — Run a spot of leaf pigment extract up a strip of paper and measure each component’s retardation factor.</li>
-<li><a href="/sim/c9-distillation.html">Separating liquids by distillation</a> — Heat a mixture of two liquids with different boiling points. The liquid with the lower boiling point boils…</li>
-</ul>
-<h2>Atomic Foundations of Matter (2 simulations)</h2>
-<ul class="links">
-<li><a href="/sim/c9-chem-empirical-formula.html">Empirical formula from percentage composition</a> — Enter the mass percentages of C, H, O and N and convert them to the simplest whole-number ratio.</li>
-<li><a href="/sim/c9-chem-mole-concept.html">Mole concept: mass, moles and particles</a> — Weigh out a substance and convert its mass into moles and into the number of molecules.</li>
-</ul>
-</main>
-<footer class="sf"><a href="/">Physica home</a><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></footer>
+<header class="sh"><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><nav class="nav" aria-label="Main"><a href="/simulations.html">Simulations</a><a class="x" href="/simulations.html#classes">Classes</a><a href="/jee-main-chapters.html">JEE Main</a><a href="/schools.html">Schools</a><a class="x" href="/about.html">About</a><a class="open" href="/">Open the lab</a><button class="themebtn" id="themebtn" type="button" aria-label="Switch theme">☀</button></nav></header>
+<main id="main"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/simulations.html">All simulations</a> › Class 9 › Chemistry</nav>
+<section class="hero"><div><p class="pill">Class 9 · Chemistry</p><h1>Class 9 Chemistry simulations</h1><p class="lead">9 free interactive Class 9 Chemistry simulations covering 3 NCERT chapters, including Journey Inside the Atom, Exploring Mixtures and their Separation, Atomic Foundations of Matter. Change the variables, watch the result, and learn for school exams, JEE Main and NEET.</p><p><a class="btn" href="/">Open the Physica lab</a></p></div><div class="art fanart" aria-hidden="true"><img class="fa f0" src="/thumbs/c9-atom-builder.webp" width="480" height="252" alt=""><img class="fa f1" src="/thumbs/c9-bohr.webp" width="480" height="252" alt=""><img class="fa f2" src="/thumbs/c9-chem-chromatography.webp" width="480" height="252" alt=""></div></section>
+
+<div class="bar" role="group" aria-label="Filter simulations">
+<button class="chip" type="button" data-f="lvl" data-v="basic" aria-pressed="false">Basic</button>
+<button class="chip" type="button" data-f="lvl" data-v="challenge" aria-pressed="false">Challenge</button>
+<input class="search" id="q" type="search" placeholder="Search simulations" aria-label="Search simulations" autocomplete="off">
+<span class="count" id="count" aria-live="polite">9 simulations</span>
+</div>
+<section class="chsec"><h2>Journey Inside the Atom <span class="n">5</span></h2><div class="grid"><a class="card c9" href="/sim/c9-atom-builder.html" data-class="9" data-subject="chemistry" data-level="challenge" data-text="build an atom journey inside the atom chemistry"><span class="thumb"><img src="/thumbs/c9-atom-builder.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Build an atom</h3><span class="meta">Journey Inside the Atom</span></span></a><a class="card c9" href="/sim/c9-bohr.html" data-class="9" data-subject="chemistry" data-level="basic" data-text="bohr’s atomic model journey inside the atom chemistry"><span class="thumb"><img src="/thumbs/c9-bohr.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag">Basic</span></span></span><span class="body"><h3>Bohr’s atomic model</h3><span class="meta">Journey Inside the Atom</span></span></a><a class="card c9" href="/sim/c9-chem-electron-configuration.html" data-class="9" data-subject="chemistry" data-level="basic" data-text="electronic configuration (aufbau, pauli, hund) journey inside the atom chemistry"><span class="thumb"><img src="/thumbs/c9-chem-electron-configuration.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag">Basic</span></span></span><span class="body"><h3>Electronic configuration (Aufbau, Pauli, Hund)</h3><span class="meta">Journey Inside the Atom</span></span></a><a class="card c9" href="/sim/c9-chem-isoelectronic.html" data-class="9" data-subject="chemistry" data-level="basic" data-text="sizes of isoelectronic ions journey inside the atom chemistry"><span class="thumb"><img src="/thumbs/c9-chem-isoelectronic.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag">Basic</span></span></span><span class="body"><h3>Sizes of isoelectronic ions</h3><span class="meta">Journey Inside the Atom</span></span></a><a class="card c9" href="/sim/c9-rutherford.html" data-class="9" data-subject="chemistry" data-level="basic" data-text="rutherford alpha scattering journey inside the atom chemistry"><span class="thumb"><img src="/thumbs/c9-rutherford.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag">Basic</span></span></span><span class="body"><h3>Rutherford alpha scattering</h3><span class="meta">Journey Inside the Atom</span></span></a></div></section>
+<section class="chsec"><h2>Exploring Mixtures and their Separation <span class="n">2</span></h2><div class="grid"><a class="card c9" href="/sim/c9-chem-chromatography.html" data-class="9" data-subject="chemistry" data-level="basic" data-text="paper chromatography and rf exploring mixtures and their separation chemistry"><span class="thumb"><img src="/thumbs/c9-chem-chromatography.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag">Basic</span></span></span><span class="body"><h3>Paper chromatography and Rf</h3><span class="meta">Exploring Mixtures and their Separation</span></span></a><a class="card c9" href="/sim/c9-distillation.html" data-class="9" data-subject="chemistry" data-level="challenge" data-text="separating liquids by distillation exploring mixtures and their separation chemistry"><span class="thumb"><img src="/thumbs/c9-distillation.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag ch">Challenge</span></span></span><span class="body"><h3>Separating liquids by distillation</h3><span class="meta">Exploring Mixtures and their Separation</span></span></a></div></section>
+<section class="chsec"><h2>Atomic Foundations of Matter <span class="n">2</span></h2><div class="grid"><a class="card c9" href="/sim/c9-chem-empirical-formula.html" data-class="9" data-subject="chemistry" data-level="basic" data-text="empirical formula from percentage composition atomic foundations of matter chemistry"><span class="thumb"><img src="/thumbs/c9-chem-empirical-formula.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag">Basic</span></span></span><span class="body"><h3>Empirical formula from percentage composition</h3><span class="meta">Atomic Foundations of Matter</span></span></a><a class="card c9" href="/sim/c9-chem-mole-concept.html" data-class="9" data-subject="chemistry" data-level="basic" data-text="mole concept: mass, moles and particles atomic foundations of matter chemistry"><span class="thumb"><img src="/thumbs/c9-chem-mole-concept.webp" width="480" height="252" alt="" loading="lazy" decoding="async"><span class="tags"><span class="tag">Class 9</span><span class="tag">Basic</span></span></span><span class="body"><h3>Mole concept: mass, moles and particles</h3><span class="meta">Atomic Foundations of Matter</span></span></a></div></section>
+<h2>Keep exploring</h2>
+<ul class="links"><li><a href="/class-9-simulations.html">All Class 9 simulations</a></li><li><a href="/chemistry-simulations.html">All Chemistry simulations</a></li></ul>
+</div></main>
+<footer class="sf"><div class="cols"><div><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><p>See physics, chemistry and biology move. Free simulations for Class 8 to 12.</p></div><div><h3>Learn</h3><a href="/class-8-simulations.html">Class 8</a><a href="/class-9-simulations.html">Class 9</a><a href="/class-10-simulations.html">Class 10</a><a href="/class-11-simulations.html">Class 11</a><a href="/class-12-simulations.html">Class 12</a></div><div><h3>Explore</h3><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/schools.html">For schools</a><a href="/#">Rank mode</a></div><div><h3>About</h3><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></div></div><p class="fine">Free for every student. No ads, no analytics, no third-party requests.</p></footer>
 </body>
 </html>

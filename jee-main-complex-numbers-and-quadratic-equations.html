@@ -11,7 +11,8 @@
 <link rel="canonical" href="https://physica.in/jee-main-complex-numbers-and-quadratic-equations.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/sim-page.css">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physica">
 <meta property="og:title" content="Complex Numbers and Quadratic Equations – JEE Main | Physica">
@@ -30,23 +31,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="sh"><a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="28" height="28">PHYSICA</a></header>
-<main id="main">
-<p class="crumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> · Class 11 · Maths</p>
+<header class="sh"><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><nav class="nav" aria-label="Main"><a href="/simulations.html">Simulations</a><a class="x" href="/simulations.html#classes">Classes</a><a href="/jee-main-chapters.html" aria-current="page">JEE Main</a><a href="/schools.html">Schools</a><a class="x" href="/about.html">About</a><a class="open" href="/">Open the lab</a><button class="themebtn" id="themebtn" type="button" aria-label="Switch theme">☀</button></nav></header>
+<main id="main"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/jee-main-chapters.html">JEE Main chapters</a> › Class 11 › Maths</nav>
+<div class="jee">
+<p class="pill">JEE Main · Class 11 Maths</p>
 <h1>Complex Numbers and Quadratic Equations: JEE Main Maths formulas and notes</h1>
 <p class="lead">Complex Numbers and Quadratic Equations give 2 to 3 questions in JEE Mains in most years: a simplification or a locus, a power of ω, and a quadratic with a condition on its roots. About 8 hours in 5 days is enough. The chapter is the base for sequences, conics and calculus, so the effort pays again.</p>
-<p><a class="cta" href="/">Practise this chapter free in Competitive mode</a></p>
+<p><a class="btn" href="/">Practise this chapter free in Competitive mode</a></p>
 <p>Open Physica, choose Competitive mode, JEE Mains, then Maths and this chapter for the guide, formulas, most-asked questions, past-year questions and a mock test.</p>
-<h2>Quick revision</h2>
-<ul>
-<li>i⁴ = 1; reduce iⁿ by n mod 4; z·z̄ = |z|²; |z₁z₂| = |z₁||z₂|</li>
-<li>1 + ω + ω² = 0, ω³ = 1; nth roots of unity sum to 0</li>
-<li>|z − z₀| = r circle; |z − z₁| = |z − z₂| perpendicular bisector</li>
-<li>x² − (sum)x + product = 0; D = b² − 4ac decides the nature of roots</li>
-<li>a &gt; 0 and D &lt; 0 ⇒ f(x) &gt; 0 for all x</li>
-</ul>
+<section class="box learn"><h2>Quick revision</h2><ul><li>i⁴ = 1; reduce iⁿ by n mod 4; z·z̄ = |z|²; |z₁z₂| = |z₁||z₂|</li><li>1 + ω + ω² = 0, ω³ = 1; nth roots of unity sum to 0</li><li>|z − z₀| = r circle; |z − z₁| = |z − z₂| perpendicular bisector</li><li>x² − (sum)x + product = 0; D = b² − 4ac decides the nature of roots</li><li>a &gt; 0 and D &lt; 0 ⇒ f(x) &gt; 0 for all x</li></ul></section>
 <h2>Formulas with solved examples</h2>
 <h3>Complex numbers: algebra</h3>
+<div class="box">
 <h4>Powers of i and the basic operations</h4>
 <ul>
 <li>i² = −1</li>
@@ -57,6 +54,8 @@
 </ul>
 <p><b>How to apply.</b> Divide n by 4 and keep the remainder. For a quotient multiply the top and bottom by the conjugate of the bottom.</p>
 <p><b>Example.</b> i²⁰²³: 2023 leaves remainder 3 on division by 4, so i²⁰²³ = i³ = −i. And (3 + 4i)/(1 − 2i) = −1 + 2i.</p>
+</div>
+<div class="box">
 <h4>Square root of a complex number</h4>
 <ul>
 <li>√(a + ib) = ±( √((|z| + a)/2) + i·sign(b)·√((|z| − a)/2) ) where |z| = √(a² + b²)</li>
@@ -64,7 +63,9 @@
 </ul>
 <p><b>How to apply.</b> Square x + iy, equate the real and imaginary parts, and use x² + y² = |z| as a helper.</p>
 <p><b>Example.</b> √(3 + 4i) = ±(2 + i), because (2 + i)² = 3 + 4i.</p>
+</div>
 <h3>Modulus, conjugate and argument</h3>
+<div class="box">
 <h4>Conjugate and modulus</h4>
 <ul>
 <li>z̄ = x − iy</li>
@@ -81,6 +82,8 @@
 </ul>
 <p><b>How to apply.</b> Use z·z̄ = |z|² to remove a modulus or to divide. Use z = z̄ to test whether a number is real.</p>
 <p><b>Example.</b> |3 − 4i| = 5 and (3 − 4i)(3 + 4i) = 25.</p>
+</div>
+<div class="box">
 <h4>Triangle inequalities</h4>
 <ul>
 <li>|z₁ + z₂| ≤ |z₁| + |z₂|</li>
@@ -90,6 +93,8 @@
 </ul>
 <p><b>How to apply.</b> Use them to find the greatest and least value of |z₁ + z₂| when |z₁| and |z₂| are given.</p>
 <p><b>Example.</b> If |z₁| = 3 and |z₂| = 4 then |z₁ + z₂| lies between 1 and 7.</p>
+</div>
+<div class="box">
 <h4>Argument</h4>
 <ul>
 <li>arg z = θ where tan θ = y/x, with the quadrant of (x, y)</li>
@@ -101,7 +106,9 @@
 </ul>
 <p><b>How to apply.</b> Draw the point in the plane first to pick the quadrant, then find the angle from tan⁻¹|y/x|.</p>
 <p><b>Example.</b> arg(−1 + i) = 3π/4, since the point is in the second quadrant with a 45° slope.</p>
+</div>
 <h3>Polar form, De Moivre and roots of unity</h3>
+<div class="box">
 <h4>Polar form and De Moivre</h4>
 <ul>
 <li>z = r(cos θ + i sin θ) = r e^{iθ}</li>
@@ -111,6 +118,8 @@
 </ul>
 <p><b>How to apply.</b> Convert to polar form for large powers: find r and θ first.</p>
 <p><b>Example.</b> (1 + i)⁸: modulus √2, argument π/4, so the result has modulus 16 and argument 2π, i.e. 16.</p>
+</div>
+<div class="box">
 <h4>Cube roots of unity</h4>
 <ul>
 <li>ω = (−1 + i√3)/2, ω² = (−1 − i√3)/2</li>
@@ -122,6 +131,8 @@
 </ul>
 <p><b>How to apply.</b> Reduce the power of ω with n mod 3. Replace 1 + ω + ω² by 0 whenever it appears.</p>
 <p><b>Example.</b> 1 + ω + ω² = 0, so (1 + ω)⁷ = (−ω²)⁷ = −ω¹⁴ = −ω².</p>
+</div>
+<div class="box">
 <h4>nth roots of unity</h4>
 <ul>
 <li>the roots of zⁿ = 1 are cos(2kπ/n) + i sin(2kπ/n), k = 0, 1, …, n − 1</li>
@@ -131,7 +142,9 @@
 </ul>
 <p><b>How to apply.</b> Use the sum rule for sums like 1 + ω + ω² + … and the polygon picture for geometry questions.</p>
 <p><b>Example.</b> The 4th roots of unity are 1, i, −1, −i and their sum is 0.</p>
+</div>
 <h3>Locus and geometry</h3>
+<div class="box">
 <h4>Distance and standard loci</h4>
 <ul>
 <li>|z − z₁| = distance between z and z₁</li>
@@ -143,7 +156,9 @@
 </ul>
 <p><b>How to apply.</b> Write z = x + iy and simplify, or read the geometric meaning of the modulus as a distance.</p>
 <p><b>Example.</b> |z − 1| = |z + 1| is the imaginary axis (the perpendicular bisector of 1 and −1).</p>
+</div>
 <h3>Quadratic equations: roots and nature</h3>
+<div class="box">
 <h4>Roots, sum and product</h4>
 <ul>
 <li>ax² + bx + c = 0</li>
@@ -157,6 +172,8 @@
 </ul>
 <p><b>How to apply.</b> Express the quantity asked in terms of α + β and αβ first, then substitute.</p>
 <p><b>Example.</b> For x² − 6x + 8 = 0: α + β = 6, αβ = 8, so α² + β² = 36 − 16 = 20 and the roots are 2 and 4.</p>
+</div>
+<div class="box">
 <h4>Nature of roots</h4>
 <ul>
 <li>D &gt; 0: two real distinct roots</li>
@@ -167,7 +184,9 @@
 </ul>
 <p><b>How to apply.</b> Find D first. For a parameter k, form D as an expression in k and solve the inequality.</p>
 <p><b>Example.</b> x² − 6x + 13 = 0 has D = 36 − 52 = −16 &lt; 0, so the roots are 3 ± 2i.</p>
+</div>
 <h3>Location of roots and common roots</h3>
+<div class="box">
 <h4>Common roots and conditions</h4>
 <ul>
 <li>one common root: eliminate x² between the two equations to get the common root, then substitute</li>
@@ -179,6 +198,8 @@
 </ul>
 <p><b>How to apply.</b> Write the condition in terms of α and β and then convert to a, b, c using the sum and product.</p>
 <p><b>Example.</b> Roots in ratio 1 : 2 give 2b² = 9ac, e.g. x² − 3x + 2 = 0 (roots 1 and 2): 2·9 = 18 = 9·1·2.</p>
+</div>
+<div class="box">
 <h4>Location of roots and sign of a quadratic</h4>
 <ul>
 <li>for f(x) = ax² + bx + c with a &gt; 0: both roots greater than k needs D ≥ 0, −b/2a &gt; k and f(k) &gt; 0</li>
@@ -188,31 +209,28 @@
 </ul>
 <p><b>How to apply.</b> Sketch the parabola. Pick out the three things to check: D, the position of the vertex −b/2a, and the sign of f at the given point.</p>
 <p><b>Example.</b> x² − 4x + 5 &gt; 0 for all x because a = 1 &gt; 0 and D = 16 − 20 = −4 &lt; 0.</p>
+</div>
 <h2>Most asked question types</h2>
-<h3>How do I solve “Simplify a complex expression or find its modulus and argument” questions in JEE Main?</h3>
-<p>A fraction or power of complex numbers is given. Write it as x + iy, or find |z| and arg z. 1. For a quotient multiply top and bottom by the conjugate of the bottom. 2. Use z·z̄ = |z|² and the rule |z₁z₂| = |z₁||z₂|. 3. For large powers convert to polar form and use De Moivre. Example: (1 + i)⁸ = 16.</p>
-<h3>How do I solve “Locus of a point z” questions in JEE Main?</h3>
-<p>A condition on |z − a| or arg is given. Identify the curve. 1. Read |z − a| as a distance from the point a. 2. Equal distances to two points give a line; a fixed distance gives a circle. 3. Check by writing z = x + iy when in doubt. Example: |z − 1| = |z + 1| is the imaginary axis.</p>
-<h3>How do I solve “Roots of unity and powers of ω” questions in JEE Main?</h3>
-<p>An expression in ω, ω² or in nth roots of unity is given. 1. Reduce each power of ω with n mod 3. 2. Replace 1 + ω + ω² by 0 wherever it appears. 3. For nth roots of unity use that their sum is 0. Example: (1 + ω)⁷ = −ω².</p>
-<h3>How do I solve “Nature, sum and product of roots” questions in JEE Main?</h3>
-<p>A quadratic with a parameter, or a relation between the roots, is given. 1. Write α + β = −b/a and αβ = c/a. 2. Express the asked quantity through them. 3. Use D = b² − 4ac for the nature of the roots or the range of a parameter. Example: x² − 6x + 8 = 0 gives α² + β² = 20.</p>
-<h3>How do I solve “Common roots and location of roots” questions in JEE Main?</h3>
-<p>Two equations share a root, or the roots must lie in a given interval. 1. Eliminate the squared term to get the common root and substitute it. 2. For location use D, the vertex −b/2a and the sign of f at the given point. 3. Sketch the parabola to avoid missing a case. Example: x² − 4x + 5 &gt; 0 for all x (D &lt; 0, a &gt; 0).</p>
+<div class="box"><h3>How do I solve “Simplify a complex expression or find its modulus and argument” questions in JEE Main?</h3><p>A fraction or power of complex numbers is given. Write it as x + iy, or find |z| and arg z. 1. For a quotient multiply top and bottom by the conjugate of the bottom. 2. Use z·z̄ = |z|² and the rule |z₁z₂| = |z₁||z₂|. 3. For large powers convert to polar form and use De Moivre. Example: (1 + i)⁸ = 16.</p></div>
+<div class="box"><h3>How do I solve “Locus of a point z” questions in JEE Main?</h3><p>A condition on |z − a| or arg is given. Identify the curve. 1. Read |z − a| as a distance from the point a. 2. Equal distances to two points give a line; a fixed distance gives a circle. 3. Check by writing z = x + iy when in doubt. Example: |z − 1| = |z + 1| is the imaginary axis.</p></div>
+<div class="box"><h3>How do I solve “Roots of unity and powers of ω” questions in JEE Main?</h3><p>An expression in ω, ω² or in nth roots of unity is given. 1. Reduce each power of ω with n mod 3. 2. Replace 1 + ω + ω² by 0 wherever it appears. 3. For nth roots of unity use that their sum is 0. Example: (1 + ω)⁷ = −ω².</p></div>
+<div class="box"><h3>How do I solve “Nature, sum and product of roots” questions in JEE Main?</h3><p>A quadratic with a parameter, or a relation between the roots, is given. 1. Write α + β = −b/a and αβ = c/a. 2. Express the asked quantity through them. 3. Use D = b² − 4ac for the nature of the roots or the range of a parameter. Example: x² − 6x + 8 = 0 gives α² + β² = 20.</p></div>
+<div class="box"><h3>How do I solve “Common roots and location of roots” questions in JEE Main?</h3><p>Two equations share a root, or the roots must lie in a given interval. 1. Eliminate the squared term to get the common root and substitute it. 2. For location use D, the vertex −b/2a and the sign of f at the given point. 3. Sketch the parabola to avoid missing a case. Example: x² − 4x + 5 &gt; 0 for all x (D &lt; 0, a &gt; 0).</p></div>
 <h2>Common myths and the truth</h2>
-<ul>
+<div class="box"><ul>
 <li>√(−a)√(−b) = √(ab). Not for negative numbers: √(−1)√(−1) = i·i = −1, not 1.</li>
 <li>Every quadratic has two real roots. Real roots need D ≥ 0. D &lt; 0 gives a conjugate pair of complex roots.</li>
-</ul>
+</ul></div>
 <h2>Mistakes to avoid</h2>
-<ul>
+<div class="box"><ul>
 <li>Forgetting the quadrant when finding arg z.</li>
 <li>Treating |z|² as z².</li>
 <li>Using D = b² − 4ac when the coefficients are not real.</li>
 <li>Missing the case D = 0 in a condition on the roots.</li>
-</ul>
+</ul></div>
 <p>More: <a href="/jee-main-chapters.html">all JEE Main chapters</a>.</p>
-</main>
-<footer class="sf"><a href="/">Physica home</a><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></footer>
+</div>
+</div></main>
+<footer class="sf"><div class="cols"><div><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><p>See physics, chemistry and biology move. Free simulations for Class 8 to 12.</p></div><div><h3>Learn</h3><a href="/class-8-simulations.html">Class 8</a><a href="/class-9-simulations.html">Class 9</a><a href="/class-10-simulations.html">Class 10</a><a href="/class-11-simulations.html">Class 11</a><a href="/class-12-simulations.html">Class 12</a></div><div><h3>Explore</h3><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/schools.html">For schools</a><a href="/#">Rank mode</a></div><div><h3>About</h3><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></div></div><p class="fine">Free for every student. No ads, no analytics, no third-party requests.</p></footer>
 </body>
 </html>

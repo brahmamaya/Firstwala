@@ -1499,3 +1499,35 @@ html.kid body .transport .play-button,html.kid body #play{background:var(--kid)!
 .more-controls{margin-top:10px}.more-controls summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:700;color:var(--u-ac)}
 .related-sims h2{font-size:16px;margin:24px 0 10px}.related-row{display:flex;flex-wrap:wrap;gap:8px}.related-row button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--u-line2);background:var(--u-s1);color:var(--u-tx);font:600 13px var(--u-font);cursor:pointer}.related-row i{font-style:normal;font-size:10px;margin-left:8px;color:var(--u-mu)}
 .simulation-tabs .selected .sim-tags i{background:rgba(255,255,255,.25);color:var(--u-on)}
+/* Home hero: flat plum page, one rounded panel fading plum > magenta > peach, a fan of real simulation cards (built by home.js). Everything below it is home.css. */
+html body #landing{--hp-bg:#28001e;--hp-s:#3a0a2e;--hp-text:#fff;--hp-soft:#f3dcec;--hp-muted:#d3a9c6;--hp-line:rgba(255,255,255,.18);--hp-ink:#28001e;--hp-orange:#f09018;--hp-teal:#00b4a8;--hp-pink:#f386b9;--hp-magenta:#b41884;--hp-indigo:#462f92;--hp-navy:#004286;background:var(--hp-bg);color:var(--hp-text);padding-left:0;padding-right:0}
+html:root[data-theme=light] body #landing{--hp-bg:#fff4f9;--hp-s:#ffe3f0;--hp-text:#28001e;--hp-soft:#4d1a3f;--hp-muted:#7a4b6b;--hp-line:rgba(40,0,30,.18)}
+html body #landing .landing-bg,html body #landing .landing-inner:before{display:none}
+html body #landing .landing-inner{max-width:none;padding:0;display:flex;flex-direction:column;align-items:center;margin:0 auto;width:100%}
+html body #landing .home-hero{color:#fff;position:relative;width:calc(100% - 24px);max-width:1280px;margin:12px auto 0;border-radius:32px;overflow:hidden;min-height:clamp(600px,88vh,760px);background:linear-gradient(180deg,#28001e 0%,#4a0640 38%,#b41884 74%,#f6a97a 100%);text-align:center;padding:clamp(26px,5vw,52px) 16px 0;--p:0}
+html body #landing .home-logo{position:relative;z-index:3;transform-origin:50% 0;transform:translateY(calc(var(--p)*-26px)) scale(calc(1 - var(--p)*.5));opacity:calc(1 - var(--p)*1.1)}
+html body #landing .home-mark{width:clamp(56px,9vw,84px);height:auto;display:block;margin:0 auto 8px}
+html body #landing #landing-title{font:900 clamp(40px,8vw,84px)/1 'Exo 2',system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;text-shadow:none!important;color:#fff!important;margin:0}
+html body #landing .home-tag{font:600 clamp(16px,2.3vw,22px)/1.4 'Exo 2',sans-serif;color:#fde7f3;margin:8px 0 14px}
+html body #landing .home-toggle{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(40,0,30,.55);margin-bottom:6px}
+html body #landing .home-toggle button{border:0;cursor:pointer;min-height:44px;min-width:56px;padding:0 16px;border-radius:999px;background:transparent;color:#fff;font:800 15px 'Exo 2',sans-serif}
+html body #landing .home-toggle button[aria-pressed=true]{background:#fff;color:#28001e}
+html body #landing .home-fan{position:absolute;left:0;right:0;bottom:0;height:min(66%,460px);z-index:2;transform:translateY(calc(var(--p)*-9%))}
+html body #landing .fc{position:absolute;left:50%;bottom:2%;width:var(--cw,150px);aspect-ratio:3/4;transform-origin:50% 190%;transform:translateX(-50%) rotate(var(--a,0deg));border:0;padding:0;cursor:pointer;border-radius:8px;overflow:hidden;background:#fff;color:#28001e;text-align:left;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(20,0,16,.45);transition:transform .35s cubic-bezier(.2,.8,.2,1);font:inherit}
+html body #landing .fc:hover,html body #landing .fc:focus-visible{transform:translateX(-50%) rotate(var(--a,0deg)) translateY(-14px);z-index:9}
+html body #landing .fc .ft{flex:2;display:grid;place-items:center;padding:8px;background:var(--cc)}html body #landing .fc .ft img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+html body #landing .fc .fb{flex:1;padding:7px 9px;display:flex;flex-direction:column;gap:2px;justify-content:center}html body #landing .fc small{font:800 9px/1 'Exo 2',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a3f78}html body #landing .fc b{font:800 clamp(11px,1.3vw,14px)/1.15 'Exo 2',sans-serif;color:#28001e}
+html body #landing .landing-inner>.landing-step3{margin-top:26px;width:100%;max-width:760px;padding:0 16px}
+html body #landing .landing-step h2,html body #landing h2.landing-step{color:var(--hp-muted);font:800 12px 'Exo 2',sans-serif;letter-spacing:.14em}
+html body #landing .land-mode{border-radius:14px!important;min-height:84px;font-family:'Exo 2',sans-serif;box-shadow:none}
+html body #landing .land-sim{background:var(--hp-orange)!important;border-color:transparent!important;color:#28001e!important}
+html body #landing .land-rank{background:var(--hp-teal)!important;border-color:transparent!important;color:#fff!important}
+html body #landing .land-mode b,html body #landing .land-mode strong,html body #landing .land-mode small{color:inherit}
+html body #landing .landing-sub,html body #landing .home-art{display:none}
+html body #landing:has(.home-sections) .landing-links{display:none}
+@media(prefers-reduced-motion:reduce){html body #landing .fc{transition:none}}
+html body #landing .k-teal{--cc:#00b4a8}html body #landing .k-orange{--cc:#f09018}html body #landing .k-indigo{--cc:#462f92}html body #landing .k-magenta{--cc:#b41884}html body #landing .k-navy{--cc:#004286}html body #landing .k-pink{--cc:#f386b9}html body #landing .k-green{--cc:#009c48}html body #landing .k-red{--cc:#e41824}
+html body #landing .home-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+html body #landing .hcta{border:0;cursor:pointer;min-height:50px;padding:0 26px;border-radius:999px;font:800 16px 'Exo 2',sans-serif;transition:filter .2s}html body #landing .hcta:hover{filter:brightness(1.1)}
+html body #landing .hcta.a{background:#f09018;color:#28001e}html body #landing .hcta.b{background:#00b4a8;color:#fff}
+html:root[data-theme=light] body #landing #landing-title,html:root[data-theme=light] body #landing .home-tag{color:#fff!important}

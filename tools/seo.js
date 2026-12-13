@@ -3,9 +3,9 @@
    Reads the app's own window.PhysicaSims in headless Chromium, so the pages can never drift from the real data.
    Idempotent: same sims + same SEO_DATE (default today) -> byte-identical output. Run after adding a sim, commit sim/ and sitemap.xml. */
 const fs = require('fs'), path = require('path'), http = require('http');
-const root = path.join(__dirname, '..'), SITE = 'https://physica.in';
+const ui = require('./seo-ui.js'), root = path.join(__dirname, '..'), SITE = 'https://physica.in';
 const SUBJECT = { physics: 'Physics', chemistry: 'Chemistry', botany: 'Botany', zoology: 'Zoology' };
-const STATIC = ['', 'about.html', 'help.html', 'terms.html', 'privacy.html', 'teachly-privacy.html', 'teachly-terms.html'];
+const STATIC = ['', 'schools.html', 'about.html', 'help.html', 'terms.html', 'privacy.html', 'teachly-privacy.html', 'teachly-terms.html'];
 const CSP = "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clip = (s, n) => { s = s.replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const c = s.slice(0, n - 1), i = c.lastIndexOf(' '); return c.slice(0, i > n * .6 ? i : n - 1).replace(/[,;:.\s]+$/, '') + '…'; };
@@ -25,7 +25,7 @@ async function loadSims() {
     // lazy packs (bio/chem) fill in observe/formula after load: wait until every sim is complete, otherwise the output would vary run to run
     await p.waitForFunction(() => window.PhysicaSims.length > 300 && window.PhysicaSims.every(s => s.observe && s.formula && s.controls && s.controls.length), null, { timeout: 90000 });
     await p.waitForTimeout(1500);
-    return await p.evaluate(() => window.PhysicaSims.map(s => ({ id: s.id, title: s.title, subject: s.subject, grade: s.grade, chapter: s.chapter, description: s.description, formula: s.formula, observe: s.observe, tryText: s.tryText || s.try,
+    return await p.evaluate(() => window.PhysicaSims.map(s => ({ id: s.id, title: s.title, subject: s.subject, grade: s.grade, chapter: s.chapter, description: s.description, formula: s.formula, observe: s.observe, tryText: s.tryText || s.try, group: s.group, kidGoal: !!s.kidGoal,
       controls: (s.controls || []).map(c => ({ label: c.label, min: c.min, max: c.max, unit: c.unit, options: c.options ? c.options.map(o => o[1]) : undefined })) })));
   } finally { await b.close(); srv.close(); }
 }
@@ -41,43 +41,50 @@ function controlText(c) {
 }
 
 /* one page = shared head (title, description, canonical, Open Graph, Twitter, JSON-LD) + header + <main> + footer */
-function shell({ title, desc, url, ld, body }) {
+function shell({ title, desc, url, ld, body, current }) {
   const ldTags = [].concat(ld).map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`);
   return ['<!doctype html>', '<html lang="en">', '<head>', '<meta charset="utf-8">', '<meta name="referrer" content="strict-origin-when-cross-origin">', '<script src="/framebust.js"></script>',
     `<meta http-equiv="Content-Security-Policy" content="${CSP}">`, '<meta name="viewport" content="width=device-width, initial-scale=1">', `<title>${esc(title)}</title>`,
-    `<meta name="description" content="${esc(desc)}">`, `<link rel="canonical" href="${url}">`, '<meta name="color-scheme" content="light dark">', '<link rel="icon" href="/icons/icon-192.png">', '<link rel="stylesheet" href="/sim-page.css">',
+    `<meta name="description" content="${esc(desc)}">`, `<link rel="canonical" href="${url}">`, '<meta name="color-scheme" content="light dark">', '<link rel="icon" href="/icons/icon-192.png">', '<link rel="stylesheet" href="/site.css">', '<script src="/site.js" defer></script>',
     '<meta property="og:type" content="website">', '<meta property="og:site_name" content="Physica">', `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${url}">`, `<meta property="og:image" content="${SITE}/og.png">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
     '<meta name="twitter:card" content="summary_large_image">', `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${SITE}/og.png">`,
     ...ldTags, '</head>', '<body>', '<a class="skip" href="#main">Skip to content</a>',
-    '<header class="sh"><a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="28" height="28">PHYSICA</a></header>', '<main id="main">', ...body, '</main>',
-    '<footer class="sf"><a href="/">Physica home</a><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></footer>', '</body>', '</html>', ''].join('\n');
+    ui.header(current), '<main id="main"><div class="wrap">', ...body, '</div></main>', ui.footer(GRADES), '</body>', '</html>', ''].join('\n');
 }
 const crumbLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })) });
+let GRADES = [8, 9, 10, 11, 12];
 const hubFile = (g, sub) => `class-${g}-${sub}-simulations.html`;
 
-function renderPage(s, siblings, jee) {
+/* a titled box (What to notice, Try this, ...): body is already-escaped HTML */
+const box = (cls, h, inner) => `<section class="box ${cls}"><h2>${h}</h2>${inner}</section>`;
+function renderPage(s, siblings, jee, all) {
   const url = `${SITE}/sim/${s.id}.html`, subj = SUBJECT[s.subject] || s.subject, desc = metaDesc(s), title = pageTitle(s), others = siblings.filter(x => x.id !== s.id);
   const ld = { '@context': 'https://schema.org', '@type': 'LearningResource', name: s.title, description: desc, educationalLevel: `Class ${s.grade}`, about: s.chapter, teaches: s.chapter, inLanguage: 'en',
     learningResourceType: 'Interactive simulation', isAccessibleForFree: true, url };
-  const ctrls = (s.controls || []).filter(c => c.label), hub = `/${hubFile(s.grade, s.subject)}`;
-  const body = [`<p class="crumb"><a href="${hub}">Class ${s.grade} ${esc(subj)} simulations</a> · ${esc(s.chapter)}</p>`, `<h1>${esc(s.title)}</h1>`, `<p class="lead">${esc(s.description || '')}</p>`,
-    `<p><a class="cta" href="/#${encodeURIComponent(s.id)}">Open the simulation</a></p>`];
-  if (s.observe) body.push('<h2>What to notice</h2>', `<p>${esc(s.observe)}</p>`);
-  if (s.formula) body.push('<h2>Key relation</h2>', `<p class="formula">${esc(s.formula)}</p>`);
-  if (s.tryText) body.push('<h2>Try this</h2>', `<p>${esc(s.tryText)}</p>`);
-  if (ctrls.length) body.push('<h2>What you can change</h2>', '<ul>', ...ctrls.map(c => `<li>${esc(controlText(c))}</li>`), '</ul>');
+  const ctrls = (s.controls || []).filter(c => c.label), hub = `/${hubFile(s.grade, s.subject)}`, learn = ui.LEARN[s.id], rel = ui.related(s, all);
+  const shot = ui.hasThumb(s.id) ? `<img src="/thumbs/${s.id}.webp" width="480" height="252" alt="Preview of the ${esc(s.title)} simulation" loading="eager" fetchpriority="high">` : '<img class="mas" src="/icons/phy.svg" width="160" height="160" alt="">';
+  const body = [`<nav class="crumb" aria-label="Breadcrumb"><a href="/">Physica</a> › <a href="${hub}">Class ${s.grade} ${esc(subj)} simulations</a> › ${esc(s.chapter)}</nav>`, `<div class="sim c${s.grade}">`,
+    `<div class="simhero"><div><div class="ptags">${ui.tags(s)}</div><h1>${esc(s.title)}</h1><p class="lead">${esc(s.description || '')}</p>`
+    + `<p class="actions"><a class="btn" href="/#${encodeURIComponent(s.id)}">Open the simulation</a><a class="btn alt" href="/class-${s.grade}-simulations.html">All Class ${s.grade} simulations</a></p></div><div class="shot">${shot}</div></div>`, '<div class="boxes">'];
+  if (learn) body.push(box('learn', 'What you’ll learn', `<ul>${learn.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`));
+  if (s.observe) body.push(box('', 'What to notice', `<p>${esc(s.observe)}</p>`));
+  if (s.tryText) body.push(box('', 'Try this', `<p>${esc(s.tryText)}</p>`));
+  if (ctrls.length) body.push(box('', 'What you can change', `<ul>${ctrls.map(c => `<li>${esc(controlText(c))}</li>`).join('')}</ul>`));
+  if (s.formula) body.push(box('key', 'Key relation', `<p class="formula">${esc(s.formula)}</p>`));
+  body.push('</div>');
+  if (rel.length) body.push('<h2>To go further</h2>', `<div class="grid">${rel.map(x => ui.card(x)).join('')}</div>`);
   if (others.length) body.push(`<h2>More in ${esc(s.chapter)}</h2>`, '<ul class="links">', ...others.map(x => `<li><a href="/sim/${x.id}.html">${esc(x.title)}</a></li>`), '</ul>');
   if (jee) body.push(`<p>Preparing for JEE Main? Read the <a href="/${jee.file}">${esc(jee.name)} formulas, notes and most-asked questions</a>.</p>`);
-  body.push(`<p>See all <a href="${hub}">Class ${s.grade} ${esc(subj)} simulations</a> or <a href="/simulations.html">every Physica simulation</a>.</p>`);
+  body.push(`<p>See all <a href="${hub}">Class ${s.grade} ${esc(subj)} simulations</a> or <a href="/simulations.html">every Physica simulation</a>.</p>`, '</div>');
   return shell({ title, desc, url, ld: [ld, crumbLd([['Physica', SITE + '/'], [`Class ${s.grade} ${subj} simulations`, `${SITE}${hub}`], [s.title, url]])], body });
 }
 
 function render(sims, date) {
-  const files = {}, byCh = new Map();
+  const files = {}, byCh = new Map(); GRADES = [...new Set(sims.map(s => s.grade))].sort((a, b) => a - b);
   for (const s of sims) { const k = [s.grade, s.subject, s.chapter].join('|'); (byCh.get(k) || byCh.set(k, []).get(k)).push(s); }
-  const ex = require('./seo-pages.js').pages({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root });
-  for (const s of sims) files[`sim/${s.id}.html`] = renderPage(s, byCh.get([s.grade, s.subject, s.chapter].join('|')), ex.jeeFor(s));
+  const ex = require('./seo-pages.js').pages({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root, ui });
+  for (const s of sims) files[`sim/${s.id}.html`] = renderPage(s, byCh.get([s.grade, s.subject, s.chapter].join('|')), ex.jeeFor(s), sims);
   Object.assign(files, ex.files);
   const urls = [...STATIC.map(p => `${SITE}/${p}`), ...ex.urls, ...sims.map(s => `${SITE}/sim/${s.id}.html`)];
   files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => `<url><loc>${u}</loc><lastmod>${date}</lastmod></url>`).join('\n') + '\n</urlset>\n';
