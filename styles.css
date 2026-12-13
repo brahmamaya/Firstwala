@@ -1400,3 +1400,5 @@ html body .topbar,html body .rk-head{-webkit-backdrop-filter:none;backdrop-filte
 html body .sidebar{background:var(--u-s1)!important}
 html body .card,html body .panel,html body .controls-card,html body .rk-card{border-radius:8px!important;box-shadow:none!important;background-image:none!important}
 html body #landing .hbar{transform:none!important;margin-bottom:0!important;pointer-events:auto!important}
+html body #landing{padding-top:0!important}
+html body #landing .hbar{padding-top:max(10px,env(safe-area-inset-top))}
