@@ -5,7 +5,7 @@
 'use strict';
 const $ = id => document.getElementById(id), mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
 // rebuilt in the realistic kid style: shown with a "New" tag
-const NEW = new Set(('c8-hooke c8-pendulum c8-forces c8-pressure-depth c8-hydraulic-lift c8-error-propagation c8-spherical-mirrors c9-forces c9-kinematics c9-circular-motion c9-wave c9-work-angle c9-average-instant c9-connected-blocks '
+const NEW = new Set(('c8-circuit c8-magnet c8-solenoid c8-force-on-wire c8-heating-effect c8-hooke c8-pendulum c8-forces c8-pressure-depth c8-hydraulic-lift c8-error-propagation c8-spherical-mirrors c9-forces c9-kinematics c9-circular-motion c9-wave c9-work-angle c9-average-instant c9-connected-blocks '
   + 'c9-dimensional-analysis c9-doppler c9-elevator-weight c9-energy c9-gun-recoil c9-standing-wave c9-vt-area c9-resonance-tube inclined-plane atwood pendulum '
   + 'spring-shm collision circular-motion rolling forces buoyancy banked-turn conical-pendulum vertical-circle torricelli '
   + 'projectile kinematics energy rotation gravity first-law calorimetry newton-cooling carnot venturimeter').split(' '));
