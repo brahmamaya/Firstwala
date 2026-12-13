@@ -1301,12 +1301,11 @@ html body .intro.theory-off .formula-card{display:none!important}
 @media(min-width:761px){html body .sidebar{position:relative;top:auto;height:auto!important;max-height:none!important;overflow:visible!important;min-height:calc(100vh - 76px)!important}html body .chapter-list{overflow:visible;max-height:none;min-height:0}}
 /* ===== Professional UI layer (owner, 2026-11-29): one calm design system for Rank mode and the simulation page. Content unchanged.
    Plain system font (no neon display font), flat surfaces, hairline borders, one blue accent, clear hover/focus states. ===== */
-:root{--u-bg:#0b1220;--u-s1:#111a2d;--u-s2:#17223a;--u-line:rgba(148,163,184,.18);--u-line2:rgba(148,163,184,.3);--u-tx:#e8edf6;--u-mu:#9aa9c2;--u-ac:#5b8cff;--u-ac2:#7aa2ff;--u-acs:rgba(91,140,255,.16);--u-ok:#34d399;--u-bad:#f87171;--u-on:#fff;--u-font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--u-r:12px}
-:root[data-theme="light"]{--u-bg:#f4f6fb;--u-s1:#fff;--u-s2:#eef2f9;--u-line:rgba(15,23,42,.1);--u-line2:rgba(15,23,42,.2);--u-tx:#0f1b33;--u-mu:#56657f;--u-ac:#2a5bd7;--u-ac2:#1f49b3;--u-acs:rgba(42,91,215,.1);--u-ok:#0f9b6c;--u-bad:#d1344a}
+:root{--u-font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
 /* Rank mode */
 html body .rk-ov{background:var(--u-bg)!important}
 html body .rk-wrap,html body .rk-ov button,html body .rk-ov select,html body .rk-ov input{font-family:var(--u-font)!important;letter-spacing:0!important;text-transform:none!important}
-html body .rk-head{background:color-mix(in srgb,var(--u-bg) 88%,transparent)!important;-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--u-line)!important;padding:10px clamp(14px,3vw,32px)!important;gap:8px 16px!important}
+html body .rk-head{border-bottom:1px solid var(--u-line)!important;padding:10px clamp(14px,3vw,32px)!important;gap:8px 16px!important}
 html body .rk-title b{font:700 17px/1.2 var(--u-font)!important;letter-spacing:0!important;text-transform:none!important;color:var(--u-tx)}
 html body .rk-title span{font:500 12.5px/1.3 var(--u-font)!important;text-transform:none!important;color:var(--u-mu)}
 html body .rk-back,html body .rk-mini,html body .rk-theme{background:transparent!important;border:1px solid var(--u-line2)!important;color:var(--u-tx)!important;border-radius:10px!important;min-height:38px;padding:6px 14px!important;font:600 14px var(--u-font)!important;transition:background .15s,border-color .15s}
@@ -1353,12 +1352,12 @@ html body .rk-htabs .rk-pill.act:not([aria-selected=true]){background:var(--u-ac
 /* Simulation page */
 html body,html body .topbar,html body .sidebar,html body .main,html body .controls-card,html body .observe-card,html body .physics-panel,html body .stage,html body select,html body input,html body textarea{font-family:var(--u-font)!important}
 html body{background:var(--u-bg)!important;color:var(--u-tx)}
-html body .topbar{background:color-mix(in srgb,var(--u-bg) 90%,transparent)!important;-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--u-line)!important;box-shadow:none!important}
+html body .topbar{border-bottom:1px solid var(--u-line)!important;box-shadow:none!important}
 html body .subject-tabs,html body .grade-tabs,html body .mode-switch{background:var(--u-s1)!important;border:1px solid var(--u-line)!important;border-radius:12px!important;box-shadow:none!important;padding:3px!important;gap:3px}
 html body .subject-tab,html body .grade-tab,html body .mode-switch button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--u-mu)!important;border-radius:9px!important;font:600 14px var(--u-font)!important;letter-spacing:0!important;text-transform:none!important;transition:background .15s,color .15s}
 html body .subject-tab:hover,html body .grade-tab:hover,html body .mode-switch button:hover{background:var(--u-acs)!important;color:var(--u-tx)!important}
 html body .subject-tab.active,html body .grade-tab.active,html body .mode-switch button.active,html body .mode-switch button[aria-pressed=true]{background:var(--u-ac)!important;color:var(--u-on)!important}
-html body .sidebar{background:var(--u-bg)!important;border-right:1px solid var(--u-line)!important;box-shadow:none!important}
+html body .sidebar{border-right:1px solid var(--u-line)!important;box-shadow:none!important}
 html body .search,html body #search,html body .search-box{background:var(--u-s1)!important;border:1px solid var(--u-line)!important;border-radius:10px!important;box-shadow:none!important;color:var(--u-tx)!important}
 html body .chapter-link{border:0!important;border-radius:10px!important;box-shadow:none!important;background:transparent!important;color:var(--u-tx)!important;font:500 14.5px var(--u-font)!important;letter-spacing:0!important;transition:background .15s}
 html body .chapter-link:hover{background:var(--u-s2)!important}
@@ -1531,3 +1530,9 @@ html body #landing .home-cta{display:flex;gap:10px;justify-content:center;flex-w
 html body #landing .hcta{border:0;cursor:pointer;min-height:50px;padding:0 26px;border-radius:999px;font:800 16px 'Exo 2',sans-serif;transition:filter .2s}html body #landing .hcta:hover{filter:brightness(1.1)}
 html body #landing .hcta.a{background:#f09018;color:#28001e}html body #landing .hcta.b{background:#00b4a8;color:#fff}
 html:root[data-theme=light] body #landing #landing-title,html:root[data-theme=light] body #landing .home-tag{color:#fff!important}
+/* v2 flat palette for the lab chrome (same plum/orange system as the home page) */
+:root{--u-bg:#28001e;--u-s1:#3a0a2d;--u-s2:#4a1239;--u-line:rgba(255,255,255,.14);--u-line2:rgba(255,255,255,.26);--u-tx:#fff;--u-mu:#d9b3cb;--u-ac:#f09018;--u-ac2:#ffa93a;--u-acs:rgba(240,144,24,.18);--u-ok:#00b4a8;--u-bad:#ff6f7d;--u-on:#28001e;--u-r:8px}
+:root[data-theme="light"]{--u-bg:#fff4f9;--u-s1:#fff;--u-s2:#fde6f1;--u-line:rgba(40,0,30,.12);--u-line2:rgba(40,0,30,.24);--u-tx:#28001e;--u-mu:#7a4f6c;--u-ac:#b41884;--u-ac2:#8f1068;--u-acs:rgba(180,24,132,.1);--u-ok:#00877e;--u-bad:#c4162f;--u-on:#fff}
+html body .topbar,html body .rk-head{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--u-bg)!important}
+html body .sidebar{background:var(--u-s1)!important}
+html body .card,html body .panel,html body .controls-card,html body .rk-card{border-radius:8px!important;box-shadow:none!important;background-image:none!important}
