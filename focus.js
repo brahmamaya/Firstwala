@@ -35,8 +35,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&body.classList.cont
 paint();
 // Less-used tools go into one "More" menu so the main row stays short and clear.
 const row=$('.lab-tool-buttons');if(row){const d=document.createElement('details');d.className='more-menu';const sm=document.createElement('summary');sm.textContent='More ▾';sm.dataset.testid='more-menu';const pop=document.createElement('div');pop.className='more-pop';
-  for(const id of['sound-toggle','volume-wrap','randomise-btn','realism-toggle','surprise-button','help-open']){const el=document.getElementById(id);if(el)pop.append(el)}
-  d.append(sm,pop);row.append(d);document.addEventListener('click',e=>{if(d.open&&!d.contains(e.target))d.open=false});pop.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{d.open=false},150)})}
+  for(const id of['sound-toggle','volume-wrap','randomise-btn','realism-toggle','surprise-button','help-open','snapshot-btn']){const el=document.getElementById(id);if(el)pop.append(el)}
+  {const pb=document.querySelector('.simulation-playback');if(pb)pop.append(pb)}d.append(sm,pop);document.addEventListener('click',e=>{const sb=document.getElementById('sidebar');if(sb&&sb.classList.contains('open')&&!sb.contains(e.target)&&!e.target.closest('#mobile-topics')){sb.classList.remove('open');document.getElementById('mobile-topics')?.setAttribute('aria-expanded','false')}});row.append(d);document.addEventListener('click',e=>{if(d.open&&!d.contains(e.target))d.open=false});pop.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{d.open=false},150)})}
 // Fill the column under the stage with "What to notice" instead of leaving it empty beside a tall controls panel.
 {const main=$('.lab-main'),below=$('.below-stage');if(main&&below)main.append(below)}
 // A short fade/slide whenever another experiment opens, so changes feel smooth rather than jumpy.
@@ -50,7 +50,7 @@ const row=$('.lab-tool-buttons');if(row){const d=document.createElement('details
     c.translate(V.ox,V.oy);c.scale(V.s,V.s);c.beginPath();c.rect(28,76,640,345);c.clip();renderer(c,p,t);c.restore()};
   const ib=document.createElement('button');ib.type='button';ib.className='focus-btn info-btn';ib.dataset.testid='info-btn';ib.title='Show or hide the text and values drawn inside the simulation';
   const set=v=>{clean=v;window.PhysicaClean=v;ib.textContent=v?'◨ Show info':'◧ Hide info';ib.setAttribute('aria-pressed',String(v));try{localStorage.setItem('physica-clean',v?'1':'0')}catch{}window.dispatchEvent(new Event('physica-theme-change'))};
-  ib.addEventListener('click',()=>set(!clean));const tr=$('.transport');(tr||$('.stage-top'))?.append(ib);set(clean)}
+  ib.addEventListener('click',()=>set(!clean));const tr=$('.transport');(document.querySelector('.more-pop')||tr||$('.stage-top'))?.append(ib);set(clean)}
 // Liquid-glass segmented controls: one glass pill sits behind the selected option and flows to the new one.
 function glass(host){if(!host||host.querySelector('.glass-thumb'))return;host.classList.add('glass-host');const th=document.createElement('span');th.className='glass-thumb';th.setAttribute('aria-hidden','true');host.prepend(th);
   // Spring-driven liquid glass: the pill glides with real momentum, stretches along its motion and settles (like iPadOS).
