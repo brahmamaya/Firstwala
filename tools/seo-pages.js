@@ -30,6 +30,9 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
   const chaptersFor = (grade, subject) => subject === 'physics' && (grade === 11 || grade === 12) ? chapters.filter(c => c.subject === 'Physics' && c.cls === `Class ${grade}`) : [];
 
   // ---- hub pages ----
+  /* hero picture: three tilted real simulation pictures on one flat colour (the Phy mascot when no thumbnails exist yet) */
+  const heroArt = arr => { const t = arr.filter(x => fs.existsSync(path.join(root, 'thumbs', x.id + '.webp'))).slice(0, 3);
+    return t.length ? `<div class="art fanart" aria-hidden="true">${t.map((x, i) => `<img class="fa f${i}" src="/thumbs/${x.id}.webp" width="480" height="252" alt="">`).join('')}</div>` : '<div class="art" aria-hidden="true"><img src="/icons/phy.svg" width="240" height="240" alt=""></div>' };
   const SUBJ_LABEL = { physics: 'Physics', chemistry: 'Chemistry', botany: 'Botany', zoology: 'Zoology', biology: 'Biology (Botany and Zoology)' };
   const chip = (f, v, t) => `<button class="chip" type="button" data-f="${f}" data-v="${v}" aria-pressed="false">${esc(t)}</button>`;
   const links = arr => `<ul class="links">${arr.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul>`;
@@ -40,7 +43,7 @@ exports.pages = ({ sims, shell, esc, clip, crumbLd, hubFile, SITE, SUBJECT, root
     const bar = ['<div class="bar" role="group" aria-label="Filter simulations">', ...(gs.length > 1 ? gs.map(g => chip('cls', g, `Class ${g}`)) : []), ...(ss.length > 1 ? ss.map(x => chip('sub', x, SUBJECT[x] || x)) : []),
       chip('lvl', 'basic', 'Basic'), chip('lvl', 'challenge', 'Challenge'), '<input class="search" id="q" type="search" placeholder="Search simulations" aria-label="Search simulations" autocomplete="off">', `<span class="count" id="count" aria-live="polite">${arr.length} simulations</span>`, '</div>'];
     const body = [`<nav class="crumb" aria-label="Breadcrumb">${crumbs}</nav>`, `<section class="hero"><div><p class="pill">${esc(pill)}</p><h1>${esc(h1)}</h1><p class="lead">${esc(intro)}</p><p><a class="btn" href="/">Open the Physica lab</a></p></div>`
-      + '<div class="art" aria-hidden="true"><img src="/icons/phy.svg" width="240" height="240" alt=""></div></section>', top, ...bar];
+      + heroArt(arr) + '</section>', top, ...bar];
     const m = new Map(); for (const x of arr) { const k = [x.grade, x.subject, x.chapter].join('|'); (m.get(k) || m.set(k, []).get(k)).push(x); }
     for (const items of m.values()) { const x = items[0], head = [gs.length > 1 ? `Class ${x.grade}` : '', ss.length > 1 ? SUBJECT[x.subject] : '', x.chapter].filter(Boolean).join(' · ');
       body.push(`<section class="chsec"><h2>${esc(head)} <span class="n">${items.length}</span></h2><div class="grid">${items.map(y => ui.card(y, true)).join('')}</div></section>`); }

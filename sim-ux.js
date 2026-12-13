@@ -69,10 +69,16 @@ function related() {
 // ---- the home sections under the Welcome hero (class cards, featured wall, bands, footer): a separate file fetched when the browser is idle
 function loadHome() {
   if (!$('landing') || $('landing').hidden) return;
-  const go = () => (window.requestIdleCallback || setTimeout)(() => { const s = mk('script'); s.src = '__HOME_URL__'; s.async = true; document.head.append(s) }, { timeout: 1500 });
-  document.readyState === 'complete' ? go() : window.addEventListener('load', go, { once: true });
+  const s = mk('script'); s.src = '__HOME_URL__'; s.async = true; document.head.append(s);
 }
 
+// ---- the two hero buttons stand in for the mode buttons further down (Simulations / Rank mode)
+function heroButtons() {
+  for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => {
+    if (b.dataset.go === 'sim') document.querySelector('[data-testid=sim-open]')?.click();
+    else { document.querySelector('[data-testid=mode-rank]')?.click(); document.querySelector('.landing-step3')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+  };
+}
 // ---- ?perf: a small local read-out of this device's load timings (nothing is sent anywhere); lets the owner see WHERE a slow first visit spends its time
 function perf() {
   if (!/[?&]perf\b/.test(location.search)) return;
@@ -99,7 +105,7 @@ function viewSwitch() {
 
 function onSim() { learn(); related(); viewSwitch() }
 function init() {
-  perf(); loadHome(); theory(); tagTabs(); limitControls(); onSim();
+  perf(); loadHome(); heroButtons(); theory(); tagTabs(); limitControls(); onSim();
   new MutationObserver(tagTabs).observe($('simulation-tabs'), { childList: true });
   new MutationObserver(limitControls).observe($('controls'), { childList: true });
   new MutationObserver(onSim).observe($('title'), { childList: true });
