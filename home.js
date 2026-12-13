@@ -26,7 +26,7 @@ let grade = 11; try { const g = JSON.parse(localStorage.getItem('physica-start')
 function paintFan() {
   if (!fan) return; fan.replaceChildren(); for (const b of tog) b.setAttribute('aria-pressed', String(Number(b.dataset.g) === grade));
   const narrow = innerWidth < 700, n = narrow ? 7 : 11, list = spread(sims.filter(s => s.grade === grade && s.subject === 'physics').concat(sims.filter(s => s.grade === grade && s.subject !== 'physics')).slice(0, 60), n), span = narrow ? 64 : 72;
-  list.forEach((s, i) => { const c = card(s, 'fc'); c.style.setProperty('--a', (list.length < 2 ? 0 : -span / 2 + i * span / (list.length - 1)).toFixed(1) + 'deg'); c.style.setProperty('--cw', narrow ? '112px' : 'clamp(130px,13.5vw,176px)'); c.style.zIndex = String(10 - Math.abs(i - (list.length - 1) / 2) | 0); c.style.animationDelay = (i * 45) + 'ms'; fan.append(c) });
+  list.forEach((s, i) => { const c = card(s, 'fc'); c.style.setProperty('--a', (list.length < 2 ? 0 : -span / 2 + i * span / (list.length - 1)).toFixed(1) + 'deg'); c.style.setProperty('--s', list.length < 2 ? '0' : ((i - (list.length - 1) / 2) / ((list.length - 1) / 2)).toFixed(2)); c.style.setProperty('--cw', narrow ? '112px' : 'clamp(130px,13.5vw,176px)'); c.style.zIndex = String(10 - Math.abs(i - (list.length - 1) / 2) | 0); c.style.animationDelay = (i * 45) + 'ms'; fan.append(c) });
 }
 for (const b of tog) b.onclick = () => { grade = Number(b.dataset.g); try { localStorage.setItem('physica-start', JSON.stringify({ subject: 'physics', grade })) } catch {} paintFan() };
 paintFan(); addEventListener('resize', (() => { let w = innerWidth; return () => { if ((w < 700) !== (innerWidth < 700)) { w = innerWidth; paintFan() } } })());
@@ -87,5 +87,5 @@ function frameUpdate() { tick = 0; const y = L.scrollTop, h = hero ? hero.offset
 if (!calm) L.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(frameUpdate) }, { passive: true }); frameUpdate();
 const io = 'IntersectionObserver' in window && new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const t = e.target; t.classList.add('in'); if (t.dataset.t && !t.textContent) type(t); io.unobserve(t) } }, { root: L, rootMargin: '0px 0px -8% 0px' });
 function type(p) { const s = p.dataset.t; let i = 0; (function step() { p.textContent = s.slice(0, ++i); if (i < s.length) setTimeout(step, 28) })() }
-for (const e of root.querySelectorAll('.rv,.hpill,.hs-wall .pc,.hrow')) { if (io && !calm) { e.classList.add('rvh'); io.observe(e) } else { e.classList.add('in'); if (e.dataset.t) e.textContent = e.dataset.t } }
+let ri = 0; for (const e of [...L.querySelectorAll('.land-mode')].concat([...root.querySelectorAll('.rv,.hpill,.hs-wall .pc,.hrow')])) { if (io && !calm) { e.classList.add('rvh'); e.style.transitionDelay = (ri++ % 4) * 70 + 'ms'; io.observe(e) } else { e.classList.add('in'); if (e.dataset.t) e.textContent = e.dataset.t } }
 })();
