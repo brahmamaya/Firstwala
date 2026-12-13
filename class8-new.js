@@ -44,7 +44,9 @@ function plate(c,x,y,w,heat){c.save();c.shadowColor='#0006';c.shadowBlur=10;c.sh
   const gl=c.createLinearGradient(0,y,0,y+8);gl.addColorStop(0,mix('#7a8791','#ff6a2b',heat));gl.addColorStop(1,'#59646d');c.fillStyle=gl;c.fillRect(x+6,y+2,w-12,7);dot(c,x+w-16,y+22,4,mix('#445','#ff3b30',heat));c.restore()}
 // a yellow drag dot on an object with a short label card under it (one place for every sim; the sliders live only in the Play panel)
 const knob=(c,key,x,y,label,vert=false)=>{grip(c,x,y,vert);window.PhysicaHandle(c,key,x,y,18);if(label)LB(c,label,x,y+31,'center',13)};
-window.PhysicaGradeKit={ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer,plate,ch,trk,grip,knob};
+// a goal progress bar: pale track, amber fill (green when the goal is met), dark text on top; fr 0..1
+const prog=(c,x,y,w,fr,ok,txt)=>{box(c,x,y,w,20,'#d9d2bb','#8a6d3b',10);if(fr>0){c.save();c.beginPath();c.roundRect(x+1.5,y+1.5,Math.max(14,(w-3)*fr),17,8.5);c.fillStyle=ok?'#69db7c':'#ffa94d';c.fill();c.restore()}PT(c,txt,x+w/2,y+10.5,'#1f3b57',12.5,'center','800')};
+window.PhysicaGradeKit={ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer,plate,ch,trk,grip,knob,prog};
 
 // ---- kid-style helpers (Class 8): handle buttons, a drag grip and the winning stars
 // a round yellow tap button (+ or -) that is also a handle: one tap changes control `key` by d x its step
@@ -289,9 +291,9 @@ add({...E11,id:'c8-moon-phases',title:'Phases of the Moon',
  tryText:'Move to day 7, day 15 and day 22. At what time does the Moon rise on each of these days?',
  controls:[R('d','Days since new moon',0,29.5,.5,7,'days',1)],
  metrics:p=>{const th=TAU*p.d/SYN,lit=(1-Math.cos(th))/2,rise=(6+24*p.d/SYN)%24,hh=Math.floor(rise),mm=Math.round((rise-hh)*60)%60;return[N('Phase',phaseName(p.d)),N('Part of the disc lit',100*lit,'%',0),N('Angle Sun–Earth–Moon',(th<PI?th:TAU-th)*180/PI,'°',0),N('Moonrise (about)',`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`),N('Next full moon in',(p.d<SYN/2?SYN/2-p.d:SYN*1.5-p.d),'days',1)]},
- handles:[{key:'d',axis:'ang',cx:330,cy:255,dir:-1,per:TAU/SYN}],
+ handles:[{key:'d',axis:'ang',cx:330,cy:240,dir:-1,per:TAU/SYN}],
  kidGoal:{ask:'Make a FULL MOON! Drag the Moon around the Earth until the whole lit face looks at us.',win:'Full Moon! The Moon is on the far side of Earth from the Sun, so the lit half faces us.',test:p=>p.d>=14&&p.d<=15.5},
- draw:(c,p,t)=>{const th=TAU*p.d/SYN,ex=330,ey=255,R0=108,mx=ex-R0*Math.cos(th),my=ey+R0*Math.sin(th),win=p.d>=14&&p.d<=15.5;bg(c,'space');
+ draw:(c,p,t)=>{const th=TAU*p.d/SYN,ex=330,ey=240,R0=96,mx=ex-R0*Math.cos(th),my=ey+R0*Math.sin(th),win=p.d>=14&&p.d<=15.5;bg(c,'space');
   const sg=c.createRadialGradient(20,ey,10,20,ey,110);sg.addColorStop(0,'#fff4b0');sg.addColorStop(.45,'#ffcf4a');sg.addColorStop(1,'#ffcf4a00');c.fillStyle=sg;c.fillRect(20,ey-110,120,220);
   for(const dy of[-70,-35,0,35,70])arrow(c,110,ey+dy,170,ey+dy,'#ffd36677',2.5,8);PT(c,'Sunlight',70,ey-100,'#ffe28a',13,'center');
   c.save();c.setLineDash([4,6]);c.strokeStyle='#5d7aa6';c.lineWidth=1.5;c.beginPath();c.arc(ex,ey,R0,0,TAU);c.stroke();c.restore();
@@ -302,9 +304,9 @@ add({...E11,id:'c8-moon-phases',title:'Phases of the Moon',
   window.PhysicaHandle(c,'d',mx,my,22);
   PT(c,'Earth',ex,ey+38,'#cfe3ff',12.5,'center');PT(c,"Moon's orbit (not to scale)",ex,ey-R0-18,'#8ea8cc',12,'center');
   box(c,490,92,170,225,'#0b1426','#2b4a66',12);PT(c,'As seen from Earth',575,112,'#cfe3ff',12.5,'center');moonDisc(c,575,185,58,th);PT(c,phaseName(p.d),575,270,'#ffe28a',14,'center');PT(c,'Day '+p.d.toFixed(1),575,292,'#8ea8cc',12.5,'center');
-  tapBtn(c,'d',530,338,-1);tapBtn(c,'d',620,338,1);PT(c,'Tap: half a day',575,362,'#8ea8cc',12,'center');
+  PT(c,'Tap a small moon to jump',575,342,'#8ea8cc',12,'center');
   // the eight phases along the month: the one you are at is ringed
-  const cur=Math.round(th/(TAU/8))%8;for(let i=0;i<8;i++){const x=70+i*60;moonDisc(c,x,388,12,i*TAU/8);if(i===cur){c.strokeStyle='#ffd43b';c.lineWidth=2.5;c.beginPath();c.arc(x,388,16,0,TAU);c.stroke()}}
+  const cur=Math.round(th/(TAU/8))%8;for(let i=0;i<8;i++){const x=70+i*60;moonDisc(c,x,388,12,i*TAU/8);window.PhysicaHandle(c,'d',x,388,17,i*SYN/8-p.d);if(i===cur){c.strokeStyle='#ffd43b';c.lineWidth=2.5;c.beginPath();c.arc(x,388,16,0,TAU);c.stroke()}}
   if(win)cheer(c,t,ex,ey,110)},
  assumption:'Circular Moon orbit, synodic month 29.53 days, northern-hemisphere view; moonrise is about 6:00 at new moon and 50 minutes later each day on average.'});
 
@@ -400,8 +402,8 @@ add({...ch(5,'Exploring Forces','physics','MOTION, FORCE AND ENERGY'),id:'c8-hoo
   if(ex>14){arrow(c,180+3,247+Y,bx-3,247+Y,'#2e7d32',3,8);arrow(c,bx-3,247+Y,180+3,247+Y,'#2e7d32',3,8)}LB(c,'Stretch x = '+ext.toFixed(1)+' cm',Math.max(150,180+ex/2),226+Y,'center');
   LB(c,'Energy stored = '+en.toFixed(2)+' J',470,396+Y+4,'left');
   // spring picker: drag the knob along the track (soft to stiff)
-  LB(c,'Spring k = '+k+' N/m',100,356,'left');ln(c,100,382,340,382,'#2a1a0c',7);ln(c,100,382,100+(k-100)*.6,382,'#ffb74d',4);PT(c,'soft',92,382,'#fbf6e6',12,'right');PT(c,'stiff',350,382,'#fbf6e6',12,'left');
-  grip(c,100+(k-100)*.6,382,false);window.PhysicaHandle(c,'stiffness',100+(k-100)*.6,382,16);
+  knob(c,'stiffness',170,350,'Spring k = '+k+' N/m (drag)');
+  prog(c,34,86,300,clamp(ext/20,0,1),win,'Stretch: '+ext.toFixed(1)+' of 20 cm goal')
   if(win)cheer(c,t,300,150,70)},
  assumption:'Ideal spring inside its elastic limit (extension proportional to force); the trolley rolls without friction. The ruler is drawn about 5 px per cm.'});
 
@@ -410,7 +412,7 @@ add({...ch(5,'Exploring Forces','physics','MOTION, FORCE AND ENERGY'),id:'c8-for
  observe:'The block stays still until the applied force exceeds the maximum friction shown.',tryText:'Increase the mass without changing the applied force. Does it still move?',
  controls:[R('mass','Block mass',2,15,1,6,'kg'),R('force','Applied force',0,100,1,55,'N'),R('friction','Friction coefficient',0,.8,.05,.35,'',2)],
  metrics:p=>{let limit=p.friction*p.mass*9.8,actual=Math.min(p.force,limit),net=Math.max(0,p.force-limit);return[N('Friction force',`${actual.toFixed(1)} N`),N('Net force',`${net.toFixed(1)} N`),N('Acceleration',`${(net/p.mass).toFixed(2)} m/s²`)]},
- handles:[{key:'force',axis:'x',dir:1,per:1.7}],
+ handles:[{key:'force',axis:'x',dir:1,per:1.7},{key:'friction',axis:'x',dir:1,per:200},{key:'mass',axis:'x',dir:1,per:11.5}],
  kidGoal:{ask:'Make the crate speed up faster than 8 m/s²! Pull harder, lighten the crate or use a slippery floor.',win:'a = (F − friction) / m: more pull, less friction or less mass gives more acceleration.',test:p=>Math.max(0,p.force-p.friction*p.mass*9.8)/p.mass>=8},
  draw:(c,p,t)=>{const m=p.mass,F=p.force,mu=p.friction,lim=mu*m*9.8,fr=Math.min(F,lim),net=Math.max(0,F-lim),a=net/m,win=a>=8,cx=330,fy=300,w=60+m*3,h=50+m*2.2,x0=cx-w/2,y0=fy-h;
   // room: wall and a floor whose roughness follows the friction coefficient (ice = smooth and blue, sandpaper = grainy)
@@ -428,8 +430,8 @@ add({...ch(5,'Exploring Forces','physics','MOTION, FORCE AND ENERGY'),id:'c8-for
   const tx=x0+w+14+1.7*F;if(F>0)arrow(c,x0+w+2,ay,tx,ay,'#ff9800',7,14);grip(c,tx+10,ay,false);window.PhysicaHandle(c,'force',tx+10,ay,18);LB(c,'Pull '+F+' N',x0+w+8,ay+26,'left');
   LB(c,net>0?'Moving: a = '+a.toFixed(2)+' m/s²':F>0?'Not moving: friction holds the crate':'No pull, no motion',40,100,'left');
   // floor and crate pickers: tap − / + (surface name follows the coefficient)
-  tapBtn(c,'friction',50,372,-1);LB(c,'Floor: '+surf(mu)+'  μ = '+mu.toFixed(2),160,372,'center');tapBtn(c,'friction',272,372,1);
-  tapBtn(c,'mass',480,372,-1);LB(c,'Crate '+m+' kg',555,372,'center');tapBtn(c,'mass',630,372,1);
+  knob(c,'friction',150,340,'Floor: '+surf(mu)+' · drag ↔');knob(c,'mass',520,340,'Crate: '+m+' kg · drag ↔');
+  prog(c,40,126,300,clamp(a/8,0,1),win,'Speeding up: '+a.toFixed(1)+' of 8 m/s² goal')
   if(win)cheer(c,t,200,170,60)},
  assumption:'Friction is kinetic = static = μN; no air resistance. g = 9.8 m/s². Arrow lengths for the pull and friction use the same scale. The crate restarts from rest every 4 s.'});
 
@@ -438,7 +440,7 @@ add({...E11,id:'c8-pendulum',title:'Simple pendulum',
  observe:'For small angles, the period depends mostly on length, not on the bob’s mass.',tryText:'Double the length and see whether the period doubles.',
  controls:[R('length','String length',.5,2.5,.1,1.5,'m',1),R('amplitude','Release angle',5,35,1,22,'°')],
  metrics:p=>[N('Period (small angle)',`${(2*Math.PI*Math.sqrt(p.length/9.8)).toFixed(2)} s`),N('Frequency',`${(1/(2*Math.PI*Math.sqrt(p.length/9.8))).toFixed(2)} Hz`)],
- handles:[{key:'amplitude',axis:'ang',cx:420,cy:92,dir:-1,per:PI/180}],
+ handles:[{key:'amplitude',axis:'ang',cx:420,cy:92,dir:-1,per:PI/180},{key:'length',axis:'y',dir:1,per:108}],
  kidGoal:{ask:'Build a “seconds pendulum”: one full swing (to and fro) should take 2 seconds. Change the string length!',win:'T = 2π√(L/g): a string of about 1 m gives T = 2 s. The bob’s mass and the angle do not matter.',test:p=>Math.abs(2*PI*Math.sqrt(p.length/9.8)-2)<.1},
  draw:(c,p,t)=>{const L=p.length,A=p.amplitude,T=2*PI*Math.sqrt(L/9.8),w=Math.sqrt(9.8/L),th=rad(A)*Math.cos(w*t),cx=420,cy=92,S=108,Lp=L*S,win=Math.abs(T-2)<.1,
    bxp=cx+Lp*Math.sin(th),byp=cy+Lp*Math.cos(th),gx=cx+112*Math.sin(rad(A)),gy=cy+112*Math.cos(rad(A));
@@ -458,9 +460,9 @@ add({...E11,id:'c8-pendulum',title:'Simple pendulum',
   c.save();c.globalAlpha=.25;c.fillStyle='#000';c.beginPath();c.ellipse(bxp,396,18,4,0,0,TAU);c.fill();c.restore();
   grip(c,gx,gy,false);window.PhysicaHandle(c,'amplitude',gx,gy,16);
   // read-outs and string-length buttons (left of the swing)
-  PT(c,'String length',124,135,'#1f3b57',12,'left');LB(c,'L = '+L.toFixed(1)+' m',124,160,'left');tapBtn(c,'length',140,202,-1);tapBtn(c,'length',198,202,1);
-  PT(c,'One full swing',124,255,'#1f3b57',12,'left');LB(c,'T = '+T.toFixed(2)+' s',124,280,'left');
-  PT(c,'Swings counted',124,330,'#1f3b57',12,'left');LB(c,String(Math.floor(t/T)),124,355,'left');
+  knob(c,'length',110,230,'',true);PT(c,'Drag the dot ↕',130,230,'#1f3b57',12,'left');PT(c,'to change the string',130,246,'#1f3b57',12,'left');LB(c,'String length L = '+L.toFixed(1)+' m',130,172,'left');
+  PT(c,'One full swing',130,270,'#1f3b57',12,'left');LB(c,'T = '+T.toFixed(2)+' s  (goal 2 s)',130,295,'left');prog(c,130,308,200,clamp(1-Math.abs(T-2)/2,0,1),win,'Closer to 2 s is better')
+  PT(c,'Swings counted',130,350,'#1f3b57',12,'left');LB(c,String(Math.floor(t/T)),130,374,'left');
   if(win)cheer(c,t,300,230,70)},
  assumption:'Point bob on a light, inextensible thread, no air drag; the swing is drawn as a sine in time (exact for small angles), and g = 9.8 m/s².'});
 
@@ -495,7 +497,7 @@ add({...E6,id:'c8-pressure-depth',title:'Pressure at depth in a tank',
   grip(c,X1+dx+16,sy+dy,true);window.PhysicaHandle(c,'H',X1+dx+16,sy+dy,16);PT(c,'Tank depth',X1+dx+32,sy+dy,'#fbf6e6',11.5,'left');
   // wall width buttons
   knob(c,'W',572,330,'Wall width: '+p.W.toFixed(1)+' m');
-  {const fr=clamp(gauge/25,0,1);box(c,34,76,216,20,'#2a1a0c','#fbf6e6',10);if(fr>0){c.save();c.beginPath();c.roundRect(35,77,214*fr,18,9);c.fillStyle=win?'#2f9e44':'#ffa94d';c.fill();c.restore()}PT(c,'Gauge: '+gauge.toFixed(1)+' of 25 kPa goal',142,86.5,'#fff',12.5,'center','800')}
+  prog(c,34,76,216,clamp(gauge/25,0,1),win,'Gauge: '+gauge.toFixed(1)+' of 25 kPa goal')
   if(win)cheer(c,t,300,140,80)},
  assumption:'Liquid at rest, incompressible; atmospheric pressure P₀ = 101.3 kPa at the surface.'});
 
@@ -523,7 +525,7 @@ add({...E6,id:'c8-hydraulic-lift',title:'Hydraulic lift (Pascal)',
   // platform, car and the lifting force
   const platY=187-s2;box(c,xo-85,platY-8,170,10,'#78909c','#37474f',3);car(c,xo,platY-8);
   const ah=clamp(10+F2*.007,10,80);arrow(c,572,platY-8,572,platY-8-ah,lift?'#2e7d32':'#8a6d00',6,13);LB(c,'F₂ = '+Math.round(F2)+' N',620,platY-8-ah-16,'center');
-  {const fr=clamp(F2/9810,0,1);box(c,230,96,300,20,'#2a1a0c','#fbf6e6',10);if(fr>0){c.save();c.beginPath();c.roundRect(231,97,298*fr,18,9);c.fillStyle=lift?'#2f9e44':'#ffa94d';c.fill();c.restore()}PT(c,lift?'Car lifted!':'Lifting force '+Math.round(F2)+' of 9810 N needed',380,106.5,'#fff',12.5,'center','800')}
+  prog(c,230,96,300,clamp(F2/9810,0,1),lift,lift?'Car lifted!':'Lifting force '+Math.round(F2)+' of 9810 N needed')
   LB(c,(p.a2/p.a1).toFixed(0)+'× the area = '+(p.a2/p.a1).toFixed(0)+'× the push',305,232,'center',13);
   // pressure label, pipe flow dots, and area pickers
   LB(c,'Same pressure everywhere: '+P.toFixed(0)+' kPa',310,268,'center');
@@ -570,7 +572,8 @@ add({...ch(1,'Exploring the Investigative World of Science','physics','EXPLORING
   box(c,492,88,164,204,'#fff8e6ee','#d8cfae',10);PT(c,'ρ = '+rho.toFixed(2)+' ± '+(rho*rel/100).toFixed(2)+' g/cm³',574,106,'#1f3b57',13,'center','800');PT(c,'Share of the error',574,130,'#1f3b57',13,'center');
   for(const [x,v,col,name] of[[536,rm,'#3b82f6','mass'],[612,ra,'#f59f00','3 × side']]){const sh=v/rel,hh=Math.max(3,sh*96);c.fillStyle=col;c.fillRect(x-22,262-hh,44,hh);c.strokeStyle='#1f3b57';c.lineWidth=1.5;c.strokeRect(x-22,262-hh,44,hh);PT(c,Math.round(sh*100)+' %',x,262-hh-12,'#1f3b57',13,'center','800');PT(c,name,x,278,'#1f3b57',13,'center')}
   // sliders for the mass and its uncertainty
-  LB(c,'Mass m = '+p.m+' g',34,354,'left',13);trk(c,'m',240,440,p.m,10,500,354,'#7baaff');LB(c,'Mass error Δm = '+p.dm.toFixed(1)+' g',34,382,'left',13);trk(c,'dm',240,440,p.dm,.1,5,382,'#7baaff');
+  knob(c,'m',130,352,'Mass m = '+p.m+' g (drag)');knob(c,'dm',320,352,'Mass error Δm = '+p.dm.toFixed(1)+' g');
+  prog(c,340,318,316,clamp(1/rel,0,1),win,'Total error '+rel.toFixed(2)+' % · goal: under 1 %')
   if(win)cheer(c,t,250,170,60)},
  assumption:'Maximum (linear) error propagation for small independent errors. The ruler reading is drawn magnified 18 times so you can see the ± Δa band; the density is ρ = m / a³.'});
 
@@ -584,6 +587,7 @@ function lay(c,obst=[]){const used=obst.slice(),hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<
 window.PhysicaGradeKit.lay=lay;
 {
 const INF=46,TH=Math.tan(6*PI/180),fx=window.PhysicaLab.f,SC=8,XL=34,XR=656,TOP=86,BOT=392,X=500,AX=240,HM=150;
+const MH=[{key:'h',axis:'y',dir:-1,per:SC},{key:'u',axis:'x',dir:-1,per:SC},{key:'f',axis:'x',dir:-1,per:SC}];
 const COL={obj:'#0c8599',real:'#e03131',virt:'#ae3ec9',r1:'#1c7ed6',r2:'#2f9e44',r3:'#e8590c',ink:'#24364a',mute:'#566879'};
 const fmt=(x,d=1)=>(x>0?'+':'')+fx(x,d);
 // the mirror formula 1/v + 1/u = 1/f with the Cartesian sign convention (light travels left to right, distances left of the pole P are negative)
@@ -614,7 +618,7 @@ add({...ch(10,'Light: Mirrors and Lenses','physics','NATURAL PHENOMENA'),id:'c8-
  observe:'A concave mirror gives a real, inverted image until the object comes inside F; then the image is virtual, erect and magnified. A convex mirror always gives a virtual, erect, diminished image between P and F.',
  tryText:'Concave: drag the object from infinity towards the mirror and watch the image travel from F past C to infinity, then appear behind the mirror.',
  controls:[S('type','Mirror','concave',[['concave','Concave'],['convex','Convex']]),S('obj','Object','arrow',[['arrow','Arrow'],['candle','Candle'],['tree','Tree']]),uCtl,R('f','Focal length |f|',5,20,1,12,'cm'),R('h','Object height',1,10,.5,5,'cm',1)],
- handles:[{key:'h',axis:'y',dir:-1,per:SC},{key:'u',axis:'x',dir:-1,per:SC}],
+ handles:MH,
  kidGoal:{ask:'Make a BIG, upright image like a shaving mirror! Use the concave mirror and bring the object closer than F.',win:'Inside F (u < f) a concave mirror gives a virtual, erect, magnified image: 1/v = 1/f − 1/u gives a v behind the mirror with |v| > |u|.',test:p=>p.type!=='convex'&&p.u<p.f},
  metrics:p=>{const s=solveM(p);return[N('Image position',s.img),N('Image distance v',s.iInf?'∞':`${fmt(s.v,2)} cm`),N('Magnification m',s.iInf?'∞':s.oInf?'≈ 0':fx(s.m,2)),N('Nature',s.real?'Real':'Virtual'),N('Orientation',s.erect?'Erect':'Inverted'),N('Size',s.size+(s.oInf||s.iInf||s.size.startsWith('Same')?'':` (${fx(Math.abs(s.m),2)}× the object)`))]},
  presets:[['Concave · object at infinity',{type:'concave',u:INF,f:12}],['Concave · object beyond C',{type:'concave',u:34,f:12}],['Concave · object at C',{type:'concave',u:24,f:12}],['Concave · object between C and F',{type:'concave',u:18,f:12}],['Concave · object at F (image at infinity)',{type:'concave',u:12,f:12}],['Concave · object between P and F',{type:'concave',u:7,f:12}],['Convex · object at infinity',{type:'convex',u:INF,f:12}],['Convex · object in front',{type:'convex',u:24,f:12}]],
@@ -665,8 +669,7 @@ add({...ch(10,'Light: Mirrors and Lenses','physics','NATURAL PHENOMENA'),id:'c8-
   const L=lay(c,[[56,96,260,38]]),fy=s.oInf?gy:oy-14,fxh=s.oInf?hx:ox;
   L.block(hx-15,gy-15,30,30);if(!s.oInf)L.block(ox-15,oy-29,30,30);L.block(fxh-45,fy-15-12-11,90,22);
   // focal-length buttons
-  pm(c,84,378,'f',-1);pm(c,216,378,'f',1);L.block(66,362,168,32);
-  c.save();c.font='700 13.5px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=COL.ink;c.fillText('f = '+F+' cm',150,378);c.restore();
+  MH[2].dir=cc?-1:1;if(Fx>XL+20&&Fx<XR-20){grip(c,Fx,AX+58,false);window.PhysicaHandle(c,'f',Fx,AX+58,15);L.block(Fx-15,AX+43,30,30);c.save();c.font='700 12.5px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=COL.ink;c.fillText('drag F',Fx,AX+78,80);c.restore();L.block(Fx-30,AX+70,60,16)}
   // heading
   c.save();c.font='800 15px system-ui,sans-serif';c.textBaseline='middle';c.fillStyle=cc?'#c92a2a':'#1864ab';c.fillText(cc?'CONCAVE MIRROR':'CONVEX MIRROR',62,106);c.fillStyle=COL.mute;c.font='700 13.5px system-ui,sans-serif';c.fillText(`f = ${fmt(s.fs,0)} cm · R = ${fmt(2*s.fs,0)} cm`,62,124);c.restore();
   // labels (never overlapping)
