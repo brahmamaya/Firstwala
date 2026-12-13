@@ -2,6 +2,7 @@
 
 ## What is generated (no model, rerun after adding a simulation or a Rank chapter)
 `NODE_PATH=/tmp/nm CHROMIUM=/opt/pw-browsers/chromium node tools/seo.js` then `node tools/seo.test.js`, commit the generated `*.html` pages and `sitemap.xml`.
+- All generated pages share `site.css` + `site.js` and the parts in `tools/seo-ui.js` (header, footer, cards, level/New tags, related). Simulation cards use `thumbs/<id>.webp` when it exists, else the mascot.
 - `sim/<id>.html`: one page per simulation (title, description, key relation, what to notice, controls, links to the chapter's other simulations and to the class/subject hub, JSON-LD LearningResource + BreadcrumbList).
 - Hub pages: `simulations.html`, `class-N-simulations.html`, `class-N-<subject>-simulations.html`, `<subject>-simulations.html`, `biology-simulations.html` (keyword titles such as "Class 12 Physics Simulations – Free Interactive NCERT, JEE & NEET").
 - `jee-main-<chapter>.html` for every Rank chapter that has content (formulas with examples, quick revision, most-asked types, myths, mistakes, related simulations; JSON-LD LearningResource + FAQPage + BreadcrumbList) and `jee-main-chapters.html` (the list). A new chapter file `rank-*-jee.js` gets its page automatically.
