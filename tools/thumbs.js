@@ -12,6 +12,7 @@ async function openApp(b, port) {
   const p = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: LG ? 2 : 1 });
   await p.route(/^https?:\/\/(?!localhost)/, r => r.abort());
   await p.goto(`http://localhost:${port}/`, { waitUntil: 'load' });
+  await p.waitForFunction(() => window.PhysicaLoadSubject);await p.evaluate(() => Promise.all(['bio', 'chem', 'junior'].map(k => window.PhysicaLoadSubject(k)))); // packs load on demand now
   await p.waitForFunction(() => window.PhysicaSims && window.PhysicaSims.length > 300 && window.PhysicaSims.every(s => s.controls && s.controls.length), null, { timeout: 120000 });
   await p.waitForTimeout(2500);
   await p.evaluate(() => { const l = document.getElementById('landing'); if (l) l.hidden = true; const e = document.getElementById('mode-2d'); if (e) e.click(); });
