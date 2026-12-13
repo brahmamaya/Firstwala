@@ -27,8 +27,8 @@ const thumbImg = (s, eager) => hasThumb(s.id) ? `<img src="/thumbs/${s.id}.webp"
 const card = (s, filter) => `<a class="card c${s.grade}" href="/sim/${s.id}.html"${filter ? ` data-class="${s.grade}" data-subject="${s.subject}" data-level="${level(s).toLowerCase()}" data-text="${esc((s.title + ' ' + s.chapter + ' ' + (SUBJECT[s.subject] || '')).toLowerCase())}"` : ''}><span class="thumb">${thumbImg(s)}<span class="tags">${tags(s)}</span></span><span class="body"><h3>${esc(s.title)}</h3><span class="meta">${esc(s.chapter)}</span></span></a>`;
 
 const NAV = [['/simulations.html', 'Simulations'], ['/simulations.html#classes', 'Classes', 'x'], ['/jee-main-chapters.html', 'JEE Main'], ['/schools.html', 'Schools'], ['/about.html', 'About', 'x']];
-/* sticky header: brand, nav, "Open the lab" and the theme button (site.js wires #themebtn) */
-const header = current => `<header class="sh"><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><nav class="nav" aria-label="Main">${NAV.map(([h, t, x]) => `<a${x ? ' class="x"' : ''} href="${h}"${h === current ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="open" href="/">Open the lab</a><button class="themebtn" id="themebtn" type="button" aria-label="Switch theme">☀</button></nav></header>`;
+/* sticky header: brand, nav, "Open the lab" */
+const header = current => `<header class="sh"><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><nav class="nav" aria-label="Main">${NAV.map(([h, t, x]) => `<a${x ? ' class="x"' : ''} href="${h}"${h === current ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="open" href="/">Open the lab</a></nav></header>`;
 /* footer with four columns: promise, classes, explore, about */
 const footer = grades => `<footer class="sf"><div class="cols"><div><a class="brand" href="/"><img src="/icons/phy.svg" alt="" width="36" height="36">PHYSICA</a><p>See physics, chemistry and biology move. Free simulations for Class 8 to 12.</p></div>`
   + `<div><h3>Learn</h3>${grades.map(g => `<a href="/class-${g}-simulations.html">Class ${g}</a>`).join('')}</div>`

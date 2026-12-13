@@ -185,9 +185,9 @@ const attempts = page => page.evaluate(() => JSON.parse(localStorage.getItem('ph
     ok(await p.evaluate(() => document.body.classList.contains('app-reveal') || document.getElementById('landing').hidden), 'Open simulations enters the lab');
     await X.ctx.close(); }
 
-  console.log('\n=== 7. accessibility (axe, WCAG 2.1 AA, both themes) ===');
+  console.log('\n=== 7. accessibility (axe, WCAG 2.1 AA) ===');
   { const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); const X = await newPage(browser, { bypassCSP: true });
-    const axe = async (label, scope = '.ps-ov:not([hidden])') => { for (const theme of ['dark', 'light']) {
+    const axe = async (label, scope = '.ps-ov:not([hidden])') => { for (const theme of ['dark']) {
       await X.page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme); await sleep(1500);
       const res = await X.page.evaluate(async sc => { const r = await axe.run(document.querySelector(sc) || document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }); return r.violations.map(v => ({ id: v.id, impact: v.impact, sample: v.nodes[0].html.slice(0, 120) })); }, scope);
       ok(res.length === 0, `axe ${label} [${theme}]` + (res.length ? ' -> ' + res.map(v => `${v.id} ${v.sample}`).join(' | ') : '')); } };
