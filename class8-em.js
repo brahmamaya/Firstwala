@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 const {R,N,clamp,cycle,pack,PI,TAU}=window.PhysicaLab;
-const {ln,arrow,dot,box,mix,PT,LB,bg,ch,grip,knob}=window.PhysicaGradeKit;
+const {ln,arrow,dot,box,mix,PT,LB,bg,ch,grip,knob,prog}=window.PhysicaGradeKit;
 const {add,done}=pack();
 const E4=ch(4,'Electricity: Magnetic and Heating Effects','physics','EFFECTS OF CURRENT');
 // a yellow round -/+ tap button that changes control `key` by d steps (registered as a handle); one place for every sim here
@@ -124,8 +124,7 @@ add({...E4,id:'c8-force-on-wire',title:'Force on a current-carrying wire',
   knob(c,'field',250,348,'Magnet strength B = '+B.toFixed(1)+' T');knob(c,'current',563,346,'Electricity: '+Math.abs(I)+' A '+(I>0?'(up)':I<0?'(down)':'(off)'));
   LB(c,'Wire length L = '+L.toFixed(1)+' m · drag the dot on the top rail',40,330,'left',13);
   // progress to the goal: how much push to the RIGHT, out of 1.5 N
-  {const pr=I<0?F:0,fr=clamp(pr/1.5,0,1);box(c,34,122,406,18,'#2a1a0c','#fbf6e6',9);if(fr>0){c.save();c.beginPath();c.roundRect(35,123,404*fr,16,8);c.fillStyle=ok?'#2f9e44':'#ffa94d';c.fill();c.restore()}
-   PT(c,I<0?'Push to the right: '+pr.toFixed(2)+' of 1.5 N':I>0?'Wrong way! Press Reverse so the push goes right':'Current is off: raise it in the Play panel',237,131.5,'#fff',12.5,'center','800')}
+  {const pr=I<0?F:0;prog(c,34,122,406,clamp(pr/1.5,0,1),ok,I<0?'Push to the right: '+pr.toFixed(2)+' of 1.5 N':I>0?'Wrong way! Press Reverse so the push goes right':'Current is off: raise it in the Play panel')}
   if(ok)win(c,t,'Pushed to the RIGHT! Reverse the current, reverse the push.',412,176)}
  ,assumption:'Straight wire at right angles to a uniform field: F = B I L. With the field into the page, upward current gives a push to the left (Fleming\'s left-hand rule); reversing the current reverses the push. The wire\'s sideways shift on the picture only shows the direction and size of the push.'});
 
