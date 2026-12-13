@@ -33,10 +33,10 @@ function beaker(c,x,y,w,h,liquid,level=.7){c.save();const ly=y+h*(1-level);
   c.strokeStyle='#d5efe6';c.lineWidth=2.5;c.beginPath();c.moveTo(x-7,y-1);c.lineTo(x,y+6);c.lineTo(x,y+h-8);c.quadraticCurveTo(x,y+h,x+8,y+h);c.lineTo(x+w-8,y+h);c.quadraticCurveTo(x+w,y+h,x+w,y+h-8);c.lineTo(x+w,y+6);c.lineTo(x+w+7,y-1);c.stroke();
   c.globalAlpha=.3;c.fillStyle='#fff';c.fillRect(x+7,y+14,5,h-34);c.restore()}
 // a thermometer: glass tube, red liquid up to value v between lo and hi, tick labels every `step`
-function thermometer(c,x,y,h,v,lo,hi,step,unit='°C'){c.save();const bulb=y+h+14,top=y,k=(v-lo)/(hi-lo);
+function thermometer(c,x,y,h,v,lo,hi,step,unit='°C',fs=11){c.save();const bulb=y+h+14,top=y,k=(v-lo)/(hi-lo);
   box(c,x-7,top-6,14,h+10,'#f4f8fa','#9fb4c2',7);dot(c,x,bulb,13,'#f4f8fa','#9fb4c2');
   c.fillStyle='#d62828';c.fillRect(x-3,y+h*(1-clamp(k,0,1)),6,h*clamp(k,0,1)+8);dot(c,x,bulb,9,'#d62828');
-  c.font='600 11px system-ui,sans-serif';c.textAlign='right';c.textBaseline='middle';c.fillStyle='#fbf6e6';
+  c.font='600 '+fs+'px system-ui,sans-serif';c.textAlign='right';c.textBaseline='middle';c.fillStyle='#fbf6e6';
   for(let u=lo;u<=hi;u+=step){const yy=y+h*(1-(u-lo)/(hi-lo));ln(c,x-9,yy,x-15,yy,'#fbf6e6',1.5);c.fillText(u,x-19,yy)}
   c.restore()}
 // a hot plate / heater block whose glow follows `heat` (0..1)
@@ -46,9 +46,9 @@ window.PhysicaGradeKit={ln,arrow,dot,box,mix,PT,LB,bg,beaker,thermometer,plate,c
 
 // ---- kid-style helpers (Class 8): handle buttons, a drag grip and the winning stars
 // a round yellow tap button (+ or -) that is also a handle: one tap changes control `key` by d x its step
-function tapBtn(c,key,x,y,d){c.save();c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;c.fillStyle='#ffd43b';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,15,0,TAU);c.fill();c.stroke();c.restore();c.fillStyle='#3a2200';c.fillRect(x-7,y-1.5,14,3);if(d>0)c.fillRect(x-1.5,y-7,3,14);window.PhysicaHandle(c,key,x,y,15,d)}
+function tapBtn(c,key,x,y,d){spr(c,'tb'+d,x-22,y-22,44,44,g=>{g.save();g.shadowColor='#0004';g.shadowBlur=5;g.shadowOffsetY=2;g.fillStyle='#ffd43b';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(x,y,15,0,TAU);g.fill();g.stroke();g.restore();g.fillStyle='#3a2200';g.fillRect(x-7,y-1.5,14,3);if(d>0)g.fillRect(x-1.5,y-7,3,14)});window.PhysicaHandle(c,key,x,y,15,d)}
 // a yellow round grip with two small arrows (up-down when vert, else left-right): shows what can be dragged
-function grip(c,x,y,vert){c.save();c.shadowColor='#0005';c.shadowBlur=5;c.shadowOffsetY=2;dot(c,x,y,10,'#ffd43b','#fff',2.5);c.restore();c.fillStyle='#3a2200';c.beginPath();for(const s of[-1,1]){if(vert){c.moveTo(x,y+s*7);c.lineTo(x-4,y+s*2);c.lineTo(x+4,y+s*2)}else{c.moveTo(x+s*7,y);c.lineTo(x+s*2,y-4);c.lineTo(x+s*2,y+4)}}c.fill()}
+function grip(c,x,y,vert){spr(c,'gr'+vert,x-18,y-18,36,36,g=>{g.save();g.shadowColor='#0005';g.shadowBlur=5;g.shadowOffsetY=2;dot(g,x,y,10,'#ffd43b','#fff',2.5);g.restore();g.fillStyle='#3a2200';g.beginPath();for(const s of[-1,1]){if(vert){g.moveTo(x,y+s*7);g.lineTo(x-4,y+s*2);g.lineTo(x+4,y+s*2)}else{g.moveTo(x+s*7,y);g.lineTo(x+s*2,y-4);g.lineTo(x+s*2,y+4)}}g.fill()})}
 // stars that circle a spot while the challenge is won
 function cheer(c,t,x,y,r){for(let i=0;i<6;i++){const a=t*1.4+i*1.05;PT(c,'★',x+Math.cos(a)*(r+i*8),y+Math.sin(a*1.3)*(r*.5+i*4),'#ffc107',22+(i%3)*4,'center')}}
 // a slider drawn on the scene: a dark groove from x0 to x1 at height y, coloured up to the knob; the knob is a drag handle for control `key` (value v between lo and hi); returns the knob x. One place for every on-stage slider.
@@ -56,6 +56,35 @@ function trk(c,key,x0,x1,v,lo,hi,y,col='#ffb74d'){const kx=x0+(x1-x0)*(v-lo)/(hi
 // water temperature after the heater has run (shared by the drawing and the challenge)
 const hT=p=>Math.min(100,25+p.i*p.i*p.r*p.t/418.6);
 const HAB=p=>Math.pow(1361/(p.d*p.d)*(1-p.a)/(4*5.670374e-8),.25)-273.15+p.g;
+// ---- helpers of the kid sims below (one place for the top strip, the moving current arrows and the compass spring)
+// the top strip of a kid sim: one friendly plain-words caption, or, when the challenge is done, a green banner with a big tick and the physics fact (text shrinks to fit, never below 13 px)
+function capBar(c,t,win,cap,msg){const x=34,y=78,w=626,h=30,txt=win?msg:cap;c.save();c.shadowColor='#0005';c.shadowBlur=8;c.shadowOffsetY=3;
+  if(win){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#46d676');g.addColorStop(1,'#1f9d4f');box(c,x,y,w,h,g,'#eaffea',9);c.shadowColor='transparent';dot(c,x+21,y+h/2,12,'#fff');c.strokeStyle='#1f9d4f';c.lineWidth=3.5;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(x+14,y+15);c.lineTo(x+19,y+20);c.lineTo(x+28,y+9);c.stroke();
+    c.strokeStyle='#46d676';c.lineWidth=4;c.globalAlpha=.55+.25*Math.sin(t*5);c.strokeRect(24,16,642,474)}
+  else{box(c,x,y,w,h,'#fff8e1','#e0c97a',9);c.shadowColor='transparent'}
+  c.globalAlpha=1;let sz=14.5;const tx=x+(win?44:14),room=w-(win?54:28);c.font='700 '+sz+'px system-ui,sans-serif';while(sz>13&&c.measureText(txt).width>room){sz-=.5;c.font='700 '+sz+'px system-ui,sans-serif'}
+  c.textAlign='left';c.textBaseline='middle';c.fillStyle=win?'#fff':'#1f3b57';c.fillText(txt,tx,y+h/2+.5);c.restore()}
+// a polyline with its cached lengths (for things that travel along wires)
+function mkPath(pts){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,L,tot:L[L.length-1]}}
+// distance travelled so far at `speed` px/s; adding up small steps (not t x speed) means a slider change never makes the arrows jump
+function advance(st,t,speed){const dt=clamp(t-st.t,0,.1);st.t=t;st.d=(st.d+speed*dt)%1e6;return st.d}
+// n small yellow arrows spread along path P, pointing the way the current flows, shifted by distance d0
+function flow(c,P,d0,n,sz=6.5){c.save();c.fillStyle='#ffe066';c.strokeStyle='#5a3a00';c.lineWidth=1.3;c.lineJoin='round';
+  for(let k=0;k<n;k++){const d=((d0+k*P.tot/n)%P.tot+P.tot)%P.tot;let i=1;while(i<P.L.length-1&&P.L[i]<d)i++;const [x1,y1]=P.pts[i-1],[x2,y2]=P.pts[i],f=(d-P.L[i-1])/((P.L[i]-P.L[i-1])||1),a=Math.atan2(y2-y1,x2-x1);
+    c.save();c.translate(x1+(x2-x1)*f,y1+(y2-y1)*f);c.rotate(a);c.beginPath();c.moveTo(sz,0);c.lineTo(-sz*.7,-sz*.8);c.lineTo(-sz*.7,sz*.8);c.closePath();c.fill();c.stroke();c.restore()}c.restore()}
+// a round meter (A or V): white face, ticks and a needle at v of max; the number is shown on a card beside it
+function meter(c,x,y,letter,v,max,col){const A0=PI*.8,A1=PI*2.2;spr(c,'mf'+letter,x-40,y-40,80,80,g=>{g.save();g.shadowColor='#0006';g.shadowBlur=8;g.shadowOffsetY=3;dot(g,x,y,29,'#f7fafb',col,4);g.restore();
+  for(let i=0;i<=8;i++){const a=A0+(A1-A0)*i/8;ln(g,x+Math.cos(a)*21,y+Math.sin(a)*21,x+Math.cos(a)*26,y+Math.sin(a)*26,'#607d8b',i%2?1.3:2)}PT(g,letter,x,y+13,col,17,'center','800')});
+  const a=A0+(A1-A0)*clamp(v/max,0,1);ln(c,x,y,x+Math.cos(a)*22,y+Math.sin(a)*22,'#d62828',3);dot(c,x,y,4,'#37474f')}
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// a small picture drawn once into its own 2x canvas (fn draws at the coordinates it was first called with) and then only blitted; the cache is emptied when it grows past 300 pictures
+const SPC=new Map(),LYR={};
+function spr(c,key,rx,ry,w,h,fn){let s=SPC.get(key);if(!s){if(SPC.size>300)SPC.clear();s=document.createElement('canvas');s.width=w*2;s.height=h*2;const g=s.getContext('2d');g.scale(2,2);g.translate(-rx,-ry);fn(g);SPC.set(key,s)}c.drawImage(s,rx,ry,w,h)}
+// the whole stage (x 20-670, y 12-492) drawn once into a 2x canvas and blitted each frame; redrawn only when `key` changes (everything that follows a slider goes on top, live)
+function layer(c,id,key,fn){let l=LYR[id];if(!l||l.key!==key){const cv=l?.cv||document.createElement('canvas');cv.width=1300;cv.height=960;const g=cv.getContext('2d');g.scale(2,2);g.translate(-20,-12);fn(g);l=LYR[id]={key,cv}}c.drawImage(l.cv,20,12,650,480)}
+// a cream label card like LB, but cached as a picture per text (live numbers change rarely), so no shadow is blurred each frame
+function card(c,s,x,y,align='left',size=13){s=String(s);const m=card.m||(card.m=document.createElement('canvas').getContext('2d'));m.font='700 '+size+'px system-ui,sans-serif';const w=Math.ceil(m.measureText(s).width)+14,x0=align==='center'?x-w/2:align==='right'?x-w:x,W=w+20,k='c'+size+'|'+s;
+  spr(c,k,Math.round(x0)-10,y-19,W,38,g=>{g.font='700 '+size+'px system-ui,sans-serif';g.save();g.shadowColor='#0004';g.shadowBlur=5;g.shadowOffsetY=2;box(g,Math.round(x0),y-11,w,22,'#fbf6e6','#d8cfae',6);g.restore();g.textAlign='left';g.textBaseline='middle';g.fillStyle='#1f3b57';g.fillText(s,Math.round(x0)+7,y+.5)})}
 // the bobbing rubber duck: smiles in cool water, blushes and sweats when it is hot
 function duck(c,x,y,T,t){const hot=clamp((T-30)/60,0,1);c.save();c.translate(x,y+Math.sin(t*2)*2-(T>=100?Math.abs(Math.sin(t*6))*5:0));c.shadowColor='#0004';c.shadowBlur=5;c.shadowOffsetY=2;
   c.fillStyle='#ffd23f';c.beginPath();c.ellipse(0,0,22,13,0,0,TAU);c.fill();c.beginPath();c.moveTo(-18,-4);c.lineTo(-31,-13);c.lineTo(-13,-9);c.closePath();c.fill();c.shadowColor='transparent';
@@ -69,40 +98,51 @@ const ELO=p=>p.kind==='mixture'&&p.o2>=50;
 const SLS={m:null,t0:0,q:0,ang:0,ts:0,gr:[],rp:[]};
 
 /* ======================= Chapter 4: heating effect of current ======================= */
+const HF={st:{t:0,d:0},paths:new Map()};
+// the way the current goes: + terminal, red wire, coil (right to left), black wire, - terminal; the coil zig-zags through nt turns
+function heatPath(nt){let P=HF.paths.get(nt);if(!P){const co=[];for(let k=0;k<nt;k++)co.push([455-k*70/(nt-1),k%2?268:302]);P=mkPath([[62,314],[62,146],[465,146],[465,285],...co,[375,285],[375,170],[140,170],[140,314]]);HF.paths.set(nt,P)}return P}
 add({...E4,id:'c8-heating-effect',title:'Heating effect of electric current',
  description:'Pass a current through a resistance coil dipped in 100 g of water and see how the heat produced warms the water.',
  formula:'H = I² R t  (joule heating)',
  observe:'Doubling the current makes four times as much heat; doubling the resistance or the time only doubles it.',
- tryText:'Keep the coil the same and double the current. How many times hotter does the water get?',
- controls:[R('i','Current I',.5,5,.1,2,'A',1),R('r','Resistance of the coil R',1,10,.5,5,'Ω',1),R('t','Time the current flows',10,300,10,120,'s')],
+ tryText:'Try this: 1) Set the current to 2 A and the time to 120 s, then read the water temperature. 2) Turn the current up to 4 A: the heat made is 4 times bigger. 3) Now go back to 2 A and make the coil resist twice as much: the heat only doubles.',
+ controls:[R('i','Strength of the current (current I)',.5,5,.1,2,'A',1),R('r','How hard the coil resists the current (resistance R)',1,10,.5,5,'Ω',1),R('t','How long the current flows (time t)',10,300,10,120,'s')],
  metrics:p=>{const P=p.i*p.i*p.r,H=P*p.t,dT=H/(.1*4186),T=Math.min(100,25+dT);return[N('Power P = I²R',P,'W',1),N('Heat produced H',H,'J',0),N('Rise in water temperature',Math.min(dT,75),'°C',1),N('Water temperature',T,'°C',1),N('Supply voltage V = IR',p.i*p.r,'V',1),N('Water is',T>=100?'Boiling':T>60?'Hot':'Warm')]},
- handles:[{key:'i',axis:'x',dir:1,per:19.5},{key:'t',axis:'x',dir:1,per:1.2},{key:'r',axis:'y',dir:1,per:9}],
+ handles:[{key:'i',axis:'x',dir:1,per:84/4.5},{key:'t',axis:'x',dir:1,per:1.2},{key:'r',axis:'y',dir:1,per:9}],
  kidGoal:{ask:'Make the water BOIL (100 °C)! Turn the current knob, add coil wire, or let the clock run longer.',win:'Boiling! H = I²Rt: the current counts most, because it is squared.',test:p=>hT(p)>=99.99},
- draw:(c,p,t)=>{const P=p.i*p.i*p.r,T=hT(p),heat=clamp(P/250,0,1),win=T>=99.99;bg(c,'bench');
-  // supply box: two terminals, the voltage read-out and a sliding current knob
-  c.save();c.shadowColor='#0006';c.shadowBlur=12;c.shadowOffsetY=5;const sg=c.createLinearGradient(0,322,0,398);sg.addColorStop(0,'#3d4a56');sg.addColorStop(1,'#222b33');box(c,40,322,120,76,sg,'#171d22',8);c.restore();
-  dot(c,70,337,7,'#c0392b','#600');dot(c,120,337,7,'#222','#000');PT(c,'+',70,350,'#ffb4ac',16,'center');PT(c,'−',120,350,'#bbb',16,'center');PT(c,(p.i*p.r).toFixed(1)+' V',100,366,'#e9f6ff',14,'center');
-  const kx=56+(p.i-.5)*19.5;ln(c,56,383,144,383,'#0b0f12',6);ln(c,56,383,kx,383,'#ffb74d',3);grip(c,kx,383,false);window.PhysicaHandle(c,'i',kx,383,18);
-  c.save();c.lineJoin='round';for(const [col,pts] of [['#c0392b',[[70,337],[70,115],[425,115],[425,275]]],['#2b2b2b',[[120,337],[120,140],[345,140],[345,275]]]]){c.strokeStyle=col;c.lineWidth=5;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.strokeStyle='#ffffff30';c.lineWidth=1.5;c.stroke()}c.restore();
-  const tint=mix('#8fd0f0','#ff9a6a',(T-25)/75),wy=185+185*.28;plate(c,285,368,200,heat);beaker(c,300,185,170,185,tint+'cc',.72);
-  // the coil: more turns and a thinner wire = more resistance (drag the grip under it)
-  const nt=Math.round(3+p.r),lw=clamp(6.5-p.r*.5,1.8,6);c.save();c.beginPath();c.rect(302,wy,166,185*.72-4);c.clip();
-  c.strokeStyle=mix('#b87333','#ff6a2b',heat);c.lineWidth=lw;c.lineJoin='round';c.beginPath();c.moveTo(345,275);c.lineTo(345,285);for(let k=0;k<nt;k++)c.lineTo(354+k*62/(nt-1),k%2?303:330);c.lineTo(425,290);c.lineTo(425,275);c.stroke();
+ draw:(c,p,t)=>{const P=p.i*p.i*p.r,T=hT(p),heat=clamp(P/250,0,1),win=T>=99.99,V=p.i*p.r,H=P*p.t,wy=205,nt=Math.round(3+p.r),lw=clamp(6.5-p.r*.5,1.8,6);
+  // still parts (bench, battery box, wires) are drawn once; the knob and all numbers are live
+  layer(c,'c8h','x',g=>{bg(g,'bench');g.save();g.shadowColor='#0006';g.shadowBlur=12;g.shadowOffsetY=5;const sg=g.createLinearGradient(0,300,0,396);sg.addColorStop(0,'#3d4a56');sg.addColorStop(1,'#222b33');box(g,36,300,130,96,sg,'#171d22',8);g.restore();
+    g.save();g.lineJoin='round';for(const [col,pts] of [['#c0392b',[[62,314],[62,146],[465,146],[465,285]]],['#2b2b2b',[[140,314],[140,170],[375,170],[375,285]]]]){g.strokeStyle=col;g.lineWidth=5;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.strokeStyle='#ffffff30';g.lineWidth=1.5;g.stroke()}g.restore();
+    dot(g,62,314,9,'#c0392b','#ffb4ac',2);dot(g,140,314,9,'#222','#999',2);PT(g,'+',62,314.5,'#fff',16,'center');PT(g,'−',140,314.5,'#fff',16,'center');PT(g,'Battery',101,314,'#e9f6ff',13,'center');PT(g,'less',56,388,'#cfd8dc',13,'left');PT(g,'more',146,388,'#cfd8dc',13,'right')});
+  const kx=64+(p.i-.5)*84/4.5;ln(c,64,368,148,368,'#0b0f12',7);ln(c,64,368,kx,368,'#ffb74d',4);grip(c,kx,368,false);window.PhysicaHandle(c,'i',kx,368,18);
+  const tint=mix('#8fd0f0','#ff9a6a',(T-25)/75);const hq=Math.round(heat*20)/20;spr(c,'c8pl'+hq,310,310,220,70,g=>plate(g,325,322,190,hq));spr(c,'c8bk'+tint,326,146,188,196,g=>beaker(g,340,160,160,160,tint+'cc',.72));
+  // the coil: more turns and a thinner wire = more resistance
+  c.save();c.beginPath();c.rect(342,wy,156,160*.72-4);c.clip();
+  c.strokeStyle=mix('#b87333','#ff6a2b',heat);c.lineWidth=lw;c.lineJoin='round';c.beginPath();c.moveTo(465,285);for(let k=0;k<nt;k++)c.lineTo(455-k*70/(nt-1),k%2?268:302);c.lineTo(375,285);c.stroke();
   if(heat>.05){c.shadowColor='#ff6a2b';c.shadowBlur=14*heat;c.stroke()}c.shadowColor='transparent';
-  const nb=Math.round(2+heat*8+(T>=100?8:0));for(let k=0;k<nb;k++){const ph=cycle(t*(.5+heat)+k*.37,1);dot(c,350+(k*47)%68+Math.sin(t*3+k)*3,345-ph*85,2+k%3,'#ffffffaa')}c.restore();
-  duck(c,385,wy-8,T,t);c.fillStyle=tint+'66';c.fillRect(352,wy+2,66,9);
-  beaker(c,300,185,170,185,null);
-  if(T>=100)for(let k=0;k<5;k++){const ph=cycle(t*.6+k*.2,1);c.globalAlpha=.5*(1-ph);dot(c,330+k*28,wy-ph*40,6+ph*8,'#fff');c.globalAlpha=1}
-  PT(c,'Water 100 g',385,wy+24,'#0d3b66',12,'center');grip(c,385,352,true);window.PhysicaHandle(c,'r',385,352,18);
-  LB(c,'Coil  R = '+p.r.toFixed(1)+' Ω',478,300,'left');LB(c,'I = '+p.i.toFixed(1)+' A',250,92,'left');
+  const nb=Math.round(2+heat*8+(T>=100?8:0));for(let k=0;k<nb;k++){const ph=cycle(t*(.5+heat)+k*.37,1);dot(c,385+(k*47)%72+Math.sin(t*3+k)*3,300-ph*80,2+k%3,'#ffffffaa')}c.restore();
+  duck(c,420,wy-8,T,t);c.fillStyle=tint+'66';c.fillRect(392,wy+2,56,9);
+  spr(c,'c8bg',326,146,188,196,g=>beaker(g,340,160,160,160,null));
+  if(T>=100)for(let k=0;k<5;k++){const ph=cycle(t*.6+k*.2,1);c.globalAlpha=.5*(1-ph);dot(c,370+k*25,wy-ph*40,6+ph*8,'#fff');c.globalAlpha=1}
+  PT(c,'Water 100 g',420,wy+24,'#0d3b66',13,'center');
+  // current arrows: the speed follows I (arrows travel along the wires and through the coil)
+  flow(c,heatPath(nt),advance(HF.st,t,p.i*38),12);
+  // coil grip (drag up/down) and readouts in plain words
+  PT(c,'Coil',322,228,'#fbf6e6',13,'center');grip(c,322,252,true);window.PhysicaHandle(c,'r',322,252,18);
+  card(c,'Current I = '+p.i.toFixed(1)+' A',176,124,'left',13);card(c,'Voltage V = '+V.toFixed(1)+' V',176,196,'left',13);
+  tapBtn(c,'r',328,376,-1);card(c,'Resists R = '+p.r.toFixed(1)+' Ω',420,376,'center',13);tapBtn(c,'r',512,376,1);
+  PT(c,'Heat made',562,226,'#fbf6e6',13,'center');card(c,H.toFixed(0)+' J',562,250,'center',13);PT(c,'Power',562,290,'#fbf6e6',13,'center');card(c,P.toFixed(1)+' W',562,314,'center',13);
   // stopwatch: drag it sideways or tap − / + to change how long the current flows
-  const sx=232,sy=262;c.save();c.shadowColor='#0006';c.shadowBlur=9;c.shadowOffsetY=4;box(c,sx-6,sy-48,12,10,'#90a4ae');dot(c,sx,sy,36,'#eef3f6','#78909c',4);c.restore();
-  for(let k=0;k<12;k++){const a=k*TAU/12;ln(c,sx+Math.cos(a)*29,sy+Math.sin(a)*29,sx+Math.cos(a)*33,sy+Math.sin(a)*33,'#78909c',1.5)}
-  const ha=-PI/2+TAU*p.t/300;ln(c,sx,sy,sx+Math.cos(ha)*26,sy+Math.sin(ha)*26,'#d62828',3);dot(c,sx,sy,3,'#d62828');PT(c,p.t+' s',sx,sy+17,'#1f3b57',13,'center');PT(c,'Time',sx,sy-60,'#fbf6e6',13,'center');
-  window.PhysicaHandle(c,'t',sx,sy,36);tapBtn(c,'t',sx-30,330,-1);tapBtn(c,'t',sx+30,330,1);
-  thermometer(c,640,110,215,T,20,100,20);LB(c,T.toFixed(1)+' °C',640,94,'center');
-  const L=[220,355,160];for(let k=0;k<6;k++){let d=cycle(t*p.i*.25+k/6,1)*(L[0]+L[1]+L[2]),x,y;if(d<L[0]){x=70;y=337-d}else if(d<L[0]+L[1]){x=70+d-L[0];y=115}else{x=425;y=115+d-L[0]-L[1]}dot(c,x,y,3.5,'#ffd166')}
-  if(win)cheer(c,t,200,190,60)},
+  const sx=245,sy=280;spr(c,'c8sw'+p.t,196,208,98,118,g=>{g.save();g.shadowColor='#0006';g.shadowBlur=9;g.shadowOffsetY=4;box(g,sx-6,sy-48,12,10,'#90a4ae');dot(g,sx,sy,36,'#eef3f6','#78909c',4);g.restore();
+  for(let k=0;k<12;k++){const a=k*TAU/12;ln(g,sx+Math.cos(a)*29,sy+Math.sin(a)*29,sx+Math.cos(a)*33,sy+Math.sin(a)*33,'#78909c',1.5)}
+  const ha=-PI/2+TAU*p.t/300;ln(g,sx,sy,sx+Math.cos(ha)*26,sy+Math.sin(ha)*26,'#d62828',3);dot(g,sx,sy,3,'#d62828');PT(g,p.t+' s',sx,sy+17,'#1f3b57',13,'center');PT(g,'Time',sx,sy-62,'#fbf6e6',13,'center');
+});
+  window.PhysicaHandle(c,'t',sx,sy,36);tapBtn(c,'t',sx-30,344,-1);tapBtn(c,'t',sx+30,344,1);
+  spr(c,'c8th'+T.toFixed(1),596,128,76,240,g=>thermometer(g,650,142,180,T,20,100,20,'°C',13));card(c,T.toFixed(1)+' °C',668,120,'right',13);
+  const cw=p.i<1.5?'Small current: only a little electricity flows':p.i<3.5?'Medium current: some electricity flows':'Big current: a lot of electricity flows';
+  capBar(c,t,win,cw+(P<25?', so the water warms slowly.':P<100?', so the water warms steadily.':', so the water heats up fast.'),'Boiling! H = I²Rt: the current counts most, because it is squared.');
+  if(win)cheer(c,t,200,215,60)},
  assumption:'All the electrical energy becomes heat in the water (no loss to the beaker or air); 100 g of water at 25 °C, specific heat 4186 J/kg·°C; the rise is shown up to 100 °C.'});
 
 /* ======================= Chapter 6: winds ======================= */
@@ -640,6 +680,89 @@ add({...ch(10,'Light: Mirrors and Lenses','physics','NATURAL PHENOMENA'),id:'c8-
   },
  assumption:'Paraxial rays: the reflected rays are drawn through the image given by the mirror formula, as in textbook ray diagrams. Cartesian sign convention, distances from the pole P. One paper square is 5 cm.'});
 }
+
+/* ======================= Chapter 4: Ohm's law circuit (kid version) ======================= */
+const CF={st:{t:0,d:0},path:mkPath([[70,152],[540,152],[540,292],[70,292]])};
+add({...E4,id:'c8-circuit',title:'Ohm’s law circuit',
+ description:'Change battery voltage and resistance to control the current in a closed circuit.',
+ formula:'V = IR',
+ observe:'At fixed resistance, twice the voltage gives twice the current.',
+ tryText:'Try this: 1) Set the battery push to 12 V and the resistor to 10 Ω, then read the current. 2) Double the push to 24 V: the current doubles. 3) Now go back to 12 V and double the resistor to 20 Ω: the current halves.',
+ controls:[R('voltage','Push of the battery (voltage V)',1,24,1,12,'V'),R('resistance','How hard the resistor resists the current (resistance R)',2,40,1,10,'Ω')],
+ metrics:p=>[N('Current',`${(p.voltage/p.resistance).toFixed(2)} A`),N('Power',`${(p.voltage**2/p.resistance).toFixed(1)} W`)],
+ handles:[{key:'voltage',axis:'x',dir:1,per:5.65},{key:'resistance',axis:'x',dir:1,per:3.42}],
+ kidGoal:{ask:'Make a BIG current of 2 A or more! Push harder with the battery, or let the resistor resist less.',win:'Ohm’s law, I = V ÷ R: more push or less resistance gives more current.',test:p=>p.voltage/p.resistance>=2},
+ draw:(c,p,t)=>{const V=p.voltage,Rr=p.resistance,I=V/Rr,Pw=V*I,win=I>=2,heat=clamp(Pw/150,0,1);
+  layer(c,'c8c','x',g=>{bg(g,'bench');
+  // wires (red from the + of the battery to the ammeter, black back to the - of the battery)
+  g.save();g.lineJoin='round';g.lineCap='round';for(const [col,pts] of [['#c0392b',[[70,190],[70,152],[540,152],[540,194]]],['#2b2b2b',[[540,250],[540,292],[70,292],[70,254]]]]){g.strokeStyle=col;g.lineWidth=6;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.strokeStyle='#ffffff30';g.lineWidth=1.5;g.stroke()}g.restore();
+  // the voltmeter is joined across the resistor with two thin leads
+  for(const [x1,x2] of [[268,292],[342,318]]){ln(g,x1,152,x2,200,'#7e57c2',2.5,[6,4]);dot(g,x1,152,4,'#7e57c2')}
+  // the battery: a green cell with + at the top
+  g.save();g.shadowColor='#0006';g.shadowBlur=8;g.shadowOffsetY=3;const bg2=g.createLinearGradient(50,0,92,0);bg2.addColorStop(0,'#46b35a');bg2.addColorStop(.5,'#2f9e44');bg2.addColorStop(1,'#1f7a32');box(g,50,190,40,64,bg2,'#14532a',6);box(g,60,183,20,9,'#d4af37','#8a6d12',2);g.restore();
+  PT(g,'+',70,205,'#fff',20,'center','800');PT(g,'−',70,239,'#fff',20,'center','800');
+  });
+  // the resistor: a ceramic body with colour bands; it glows when it gets hot (cached per heat step)
+  const hq=Math.round(heat*16)/16;spr(c,'c8r'+hq,220,105,170,95,g=>{g.save();g.shadowColor=hq>.05?'#ff6a2b':'#0006';g.shadowBlur=hq>.05?6+18*hq:8;g.shadowOffsetY=hq>.05?0:3;const rg=g.createLinearGradient(0,139,0,165);rg.addColorStop(0,mix('#f3e3bd','#ff8a3d',hq));rg.addColorStop(1,mix('#c9a76a','#c0391b',hq));box(g,255,139,100,26,rg,'#7a5c2e',12);g.restore();
+    for(const [x,col] of [[278,'#8d4b1c'],[294,'#222'],[310,'#d62828'],[336,'#d4af37']])g.fillStyle=col,g.fillRect(x,140,8,24)});
+  // meters and the moving arrows (drawn over the wires, under the meters)
+  flow(c,CF.path,advance(CF.st,t,I*40),16);
+  meter(c,540,222,'A',I,12,'#2f7de1');meter(c,305,222,'V',V,24,'#7e57c2');
+  // live numbers in plain words
+  card(c,'Battery '+V.toFixed(1)+' V',104,222,'left',13);card(c,'Resistor R = '+Rr.toFixed(0)+' Ω',305,122,'center',13);
+  card(c,'Voltage V = '+V.toFixed(1)+' V',305,266,'center',13);card(c,'Current I = '+I.toFixed(2)+' A',540,266,'center',13);card(c,'Power '+Pw.toFixed(1)+' W',425,222,'center',13);
+  // the two sliders on the table: the battery push (first handle) and the resistor
+  card(c,'Battery push: V = '+V.toFixed(0)+' V',150,316,'center',13);tapBtn(c,'voltage',50,368,-1);const kv=trk(c,'voltage',84,214,V,1,24,368);tapBtn(c,'voltage',248,368,1);
+  card(c,'Resistor: R = '+Rr.toFixed(0)+' Ω',450,316,'center',13);tapBtn(c,'resistance',352,368,-1);trk(c,'resistance',384,514,Rr,2,40,368,'#b39ddb');tapBtn(c,'resistance',548,368,1);
+  const cw=I<.5?'Tiny current: only a trickle of electricity flows':I<2?'Small current: a little electricity flows':I<5?'Medium current: some electricity flows':'Big current: a lot of electricity flows';
+  capBar(c,t,win,cw+'. Push '+(V<8?'small':V<16?'medium':'big')+', resistor '+(Rr<12?'easy':Rr<26?'medium':'hard')+'.','Ohm’s law, I = V ÷ R: more push or less resistance gives more current.');
+  if(win)cheer(c,t,425,190,50)},
+ assumption:'An ideal battery (no internal resistance), wires with no resistance and one resistor; the voltmeter reads the battery voltage because it is joined across the resistor. Meter needles go up to 12 A and 24 V.'});
+
+/* ======================= Chapter 4: bar magnet and compass (kid version) ======================= */
+const MG={lines:new Map(),a:[],v:[],t:0},MPOLE=78,MREF=(()=>{const f=(x,y)=>{const a=Math.hypot(x+MPOLE,y)**3,b=Math.hypot(x-MPOLE,y)**3;return Math.hypot((x+MPOLE)/a-(x-MPOLE)/b,y/a-y/b)};return f(170,0)})();
+// field of the bar magnet at a point (x,y) measured from its centre in stage px: two poles (N on the left, S on the right), in units of the field 170 px from the centre on its axis (strength 1)
+function magB(x,y){const ax=x+MPOLE,bx=x-MPOLE,a=Math.hypot(ax,y)**3,b=Math.hypot(bx,y)**3;return[(ax/a-bx/b)/MREF,(y/a-y/b)/MREF]}
+// field lines of one half-plane count h: start around the N pole, follow the field in small steps and keep only lines that come back to S inside the picture; returned as plain point lists plus arrow spots
+function magLines(h){let L=MG.lines.get(h);if(L)return L;const ok=[];
+  for(let k=0;k<64;k++){const ph=PI*(.04+.92*k/63);let x=-MPOLE+10*Math.cos(ph),y=-10*Math.sin(ph),done=false,vis=false;const pts=[[x,y]];
+    for(let i=0;i<500;i++){const [bx,by]=magB(x,y),m=Math.hypot(bx,by)||1;x+=5*bx/m;y+=5*by/m;pts.push([x,y]);if(Math.abs(x)>94||Math.abs(y)>22)vis=true;if(Math.hypot(x-MPOLE,y)<8){done=true;break}if(Math.abs(x)>300||Math.abs(y)>118)break}
+    if(done&&vis)ok.push(pts)}
+  L=[];for(let k=0;k<h&&ok.length;k++){const pts=ok[Math.round((k+.5)*ok.length/h-.5)];L.push(pts,pts.map(([x,y])=>[x,-y]))}MG.lines.set(h,L);return L}
+add({...E4,id:'c8-magnet',title:'Bar magnet and compass',
+ description:'Explore the field around a bar magnet and the direction a compass points.',
+ formula:'B ∝ magnetic moment / r³',
+ observe:'Outside the magnet, magnetic field lines leave the north pole and enter the south pole.',
+ tryText:'Try this: 1) Look at the five compasses: the red end of each needle follows the field line next to it. 2) Turn the magnet strength up to 3 ×: the field lines crowd closer and the “Field” numbers grow. 3) Turn it down to 0.5 ×: the needles far away start to lean towards Earth’s north (up).',
+ controls:[R('strength','How strong the magnet is (field strength B)',.5,3,.1,1.4,'×',1)],
+ metrics:p=>[N('Field strength',`${p.strength.toFixed(1)}× reference`),N('Outside field','N → S')],
+ handles:[{key:'strength',axis:'x',dir:1,per:64}],
+ kidGoal:{ask:'Make a STRONG magnet: 2.5 × or more! Watch the field lines crowd together.',win:'A stronger magnet crowds the field lines and pulls every needle harder.',test:p=>p.strength>=2.5},
+ draw:(c,p,t)=>{const s=p.strength,cx=345,cy=235,win=s>=2.5,h=Math.round(2+s*2.2);
+  // the still picture (bench, field lines for this strength, the magnet) is drawn once per strength; the needles and numbers are live
+  layer(c,'c8m',s.toFixed(1),g=>{bg(g,'bench');
+  // field lines (cached per count): pale yellow with white arrowheads that point from N to S
+  g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle='#fff1b8';g.lineWidth=1.6+s*.3;g.globalAlpha=.9;
+  for(const pts of magLines(h)){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(cx+x,cy+y):g.moveTo(cx+x,cy+y));g.stroke()}
+  g.fillStyle='#fff';for(const pts of magLines(h)){for(const f of[.3,.65]){const i=Math.floor(pts.length*f),[x1,y1]=pts[i-1],[x2,y2]=pts[i];if(Math.abs(x2)<96&&Math.abs(y2)<24)continue;const a=Math.atan2(y2-y1,x2-x1);g.save();g.translate(cx+x2,cy+y2);g.rotate(a);g.beginPath();g.moveTo(7,0);g.lineTo(-5,-5.5);g.lineTo(-5,5.5);g.closePath();g.fill();g.restore()}}
+  g.restore();
+  // the magnet: red N, blue S, steel edge and a highlight
+  g.save();g.shadowColor='#0007';g.shadowBlur=12;g.shadowOffsetY=5;let lg=g.createLinearGradient(0,cy-21,0,cy+21);lg.addColorStop(0,'#f0605a');lg.addColorStop(1,'#b3261e');box(g,cx-94,cy-21,94,42,lg,'#5a1410',6);lg=g.createLinearGradient(0,cy-21,0,cy+21);lg.addColorStop(0,'#5b8ff0');lg.addColorStop(1,'#2447a8');box(g,cx,cy-21,94,42,lg,'#14275e',6);g.restore();
+  g.fillStyle='#ffffff55';g.fillRect(cx-90,cy-18,86,5);g.fillRect(cx+4,cy-18,86,5);PT(g,'N',cx-47,cy+3,'#fff',22,'center','800');PT(g,'S',cx+47,cy+3,'#fff',22,'center','800');
+  });
+  // five compasses: each needle turns (with a little wobble) to the total field = the magnet + Earth's weak field (up)
+  const dt=clamp(t-MG.t,0,.05);MG.t=t;const spots=[[0,-100,'r'],[168,0,'r'],[0,100,'r'],[-168,0,'l'],[135,-68,'r']];
+  spots.forEach(([dx,dy,side],i)=>{const [mx,my]=magB(dx,dy),bx=s*mx,by=s*my-.1,bm=Math.hypot(bx,by),tar=Math.atan2(by,bx);if(MG.a[i]===undefined){MG.a[i]=tar;MG.v[i]=0}
+    for(let k=0;k<2;k++){MG.v[i]+=(wrapA(tar-MG.a[i])*(30+28*Math.min(bm,4))-6*MG.v[i])*dt/2;MG.a[i]+=MG.v[i]*dt/2}
+    const x=cx+dx,y=cy+dy,a=MG.a[i];spr(c,'c8cf',x-30,y-30,60,60,g=>{g.save();g.shadowColor='#0006';g.shadowBlur=6;g.shadowOffsetY=2;dot(g,x,y,23,'#fffdf5','#5c6b78',3.5);g.restore();for(let q=0;q<4;q++){const b=q*PI/2;ln(g,x+Math.cos(b)*17,y+Math.sin(b)*17,x+Math.cos(b)*21,y+Math.sin(b)*21,'#8a97a2',1.5)}});
+    c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#d62828';c.beginPath();c.moveTo(18,0);c.lineTo(0,-5);c.lineTo(0,5);c.closePath();c.fill();c.fillStyle='#cfd8dc';c.beginPath();c.moveTo(-18,0);c.lineTo(0,-5);c.lineTo(0,5);c.closePath();c.fill();c.restore();dot(c,x,y,2.6,'#37474f');
+    const deg=Math.round(((-a*180/PI)%360+360)%360)%360,lx=side==='r'?x+32:x-32,al=side==='r'?'left':'right';card(c,'Points '+deg+'°',lx,y-13,al,13);card(c,'Field '+bm.toFixed(1)+' ×',lx,y+13,al,13)});
+  // the strength slider (the first handle: nothing above its knob but the hint)
+  card(c,'Magnet strength: '+s.toFixed(1)+' ×',170,316,'center',13);tapBtn(c,'strength',48,368,-1);trk(c,'strength',100,260,s,.5,3,368);tapBtn(c,'strength',294,368,1);
+  PT(c,'Field lines run from N to S',505,376,'#fbf6e6',13,'center');
+  capBar(c,t,win,s<1?'Weak magnet: few field lines and a small pull on the needles.':s<2.2?'Medium magnet: the needles follow the field lines around it.':'Strong magnet: crowded field lines and a big pull on the needles.','A stronger magnet crowds the field lines and pulls every needle harder.');
+  if(win)cheer(c,t,190,200,60)},
+ assumption:'The magnet is drawn as two poles at its ends (N and S); the field is the sum of the two pole fields and is shown in units of the field on its axis 170 px (about 20 cm) from its centre at strength 1 ×. Each compass also feels Earth’s weak field (0.1 of that unit, pointing up the page), so needles far from a weak magnet lean towards Earth’s north.'});
 
 done();
 })();
