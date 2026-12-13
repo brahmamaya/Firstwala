@@ -323,30 +323,36 @@ add({...E13,id:'c8-habitable-planet',title:'Why Earth supports life',
  handles:[{key:'d',axis:'x',dir:1,per:337.5},{key:'g',axis:'y',dir:-1,per:.5},{key:'a',axis:'x',dir:1,per:200}],
  kidGoal:{ask:'Mars (1.5 AU or farther) is freezing. Move the planet out there and make it warm enough for liquid water: more greenhouse, fewer clouds!',win:'Liquid water, even far from the Sun! A thick atmosphere traps heat. (Real Mars has too thin an air for this.)',test:p=>p.d>=1.5&&HAB(p)>=0&&HAB(p)<=100},
  draw:(c,p,t)=>{const Ts=HAB(p),X=d=>110+(d-.4)/1.6*540,k=Math.sqrt(S0*(1-p.a)/(4*SIGMA)),lo=k/Math.pow(373.15-p.g,2),hi=k/Math.pow(273.15-p.g,2),win=p.d>=1.5&&Ts>=0&&Ts<=100;bg(c,'space');
-  const zx0=X(clamp(lo,.4,2)),zx1=X(clamp(hi,.4,2));if(zx1>zx0){const zg=c.createLinearGradient(zx0,0,zx1,0);zg.addColorStop(0,'#3ddc9722');zg.addColorStop(.5,'#3ddc9744');zg.addColorStop(1,'#3ddc9722');c.fillStyle=zg;c.fillRect(zx0,100,zx1-zx0,250)}
+  const zx0=X(clamp(lo,.4,2)),zx1=X(clamp(hi,.4,2));if(zx1>zx0){const zg=c.createLinearGradient(zx0,0,zx1,0);zg.addColorStop(0,'#3ddc9722');zg.addColorStop(.5,'#3ddc9744');zg.addColorStop(1,'#3ddc9722');c.fillStyle=zg;c.fillRect(zx0,134,zx1-zx0,206)}
   const sg=c.createRadialGradient(20,225,20,20,225,120);sg.addColorStop(0,'#fff4b0');sg.addColorStop(.5,'#ffbf3a');sg.addColorStop(1,'#ffbf3a00');c.fillStyle=sg;c.fillRect(20,105,130,240);
-  const px=X(p.d),py=225,pc=Ts<0?'#cfe6f5':Ts>100?'#c98a4a':'#2b78c8',Ra=40+p.g*.5,mood=Ts<0?0:Ts>100?2:1;
+  const px=X(p.d),py=224,PR=38,Ra=PR+9+p.g*.35,state=Ts<0?0:Ts>100?2:1;
   // sunlight in (yellow) and the part reflected by clouds (white, goes back)
-  if(px>190)for(const dy of[-30,0,30]){arrow(c,110,py+dy,px-44,py+dy*.6,'#ffd36655',2,8);if(p.a>.12)arrow(c,px-46,py+dy*.6+9,px-46-p.a*190,py+dy*.6+9,'#ffffffaa',2,7)}
-  if(p.g>1){const ag=c.createRadialGradient(px,py,34,px,py,Ra);ag.addColorStop(0,Ts>100?'#ffb36a99':'#8cc8ff66');ag.addColorStop(1,'#00000000');c.fillStyle=ag;c.beginPath();c.arc(px,py,Ra,0,TAU);c.fill()}
-  const pg=c.createRadialGradient(px-12,py-12,4,px,py,38);pg.addColorStop(0,mix(pc,'#ffffff',.35));pg.addColorStop(1,mix(pc,'#000000',.45));dot(c,px,py,34,pg);
-  c.save();c.beginPath();c.arc(px,py,34,0,TAU);c.clip();
-  if(Ts>=0&&Ts<=100)for(const [dx,dy,r] of[[-17,-12,9],[17,14,11],[4,-24,6],[-20,18,6]])dot(c,px+dx,py+dy,r,'#3fa35a');
-  if(Ts<0){c.fillStyle='#f4fbff';c.beginPath();c.ellipse(px,py-34,26,12,0,0,TAU);c.fill();c.beginPath();c.ellipse(px,py+34,26,12,0,0,TAU);c.fill()}
-  c.fillStyle='#ffffffcc';for(let i=0,n=1+Math.round((p.a-.1)*10);i<n;i++){const a=t*.25+i*2.4,cx=px+Math.cos(a)*22,cy=py+Math.sin(a*1.7)*24;dot(c,cx,cy,7,'#ffffffcc');dot(c,cx+7,cy+2,5,'#ffffffcc')}
-  c.fillStyle='#02081666';c.fillRect(px+8,py-40,40,80);c.restore();
-  // the planet's face shows how it feels
-  const sh=mood===0?Math.sin(t*40)*1:0;for(const s of[-1,1]){dot(c,px+s*10+sh,py-3,5,'#fff','#1f3b57',1);dot(c,px+s*10-1.2+sh,py-3,2.2,'#222')}
-  c.save();c.strokeStyle='#1f3b57';c.lineWidth=2.5;c.lineCap='round';c.beginPath();if(mood===1)c.arc(px,py+5,9,.2,PI-.2);else if(mood===0){c.moveTo(px-9+sh,py+13);for(let i=1;i<=4;i++)c.lineTo(px-9+i*4.5+sh,py+13+(i%2?-3:0))}else{c.fillStyle='#7a1f22';c.ellipse(px,py+13,6,5,0,0,TAU);c.fill()}c.stroke();
-  if(mood===2){dot(c,px-19,py+4,5,'#ff6b6b88');dot(c,px+19,py+4,5,'#ff6b6b88');const ph=cycle(t*1.5,1);c.globalAlpha=1-ph;dot(c,px+27,py-16+ph*14,3,'#bfe9ff');c.globalAlpha=1}c.restore();
-  window.PhysicaHandle(c,'d',px,py,26);
-  // atmosphere grip (drag up for a thicker greenhouse blanket) and cloud slider (drag right for more clouds)
-  const al=px>500?'right':'left';grip(c,px,py-Ra,true);window.PhysicaHandle(c,'g',px,py-Ra,16);PT(c,'Air',px+(px>500?-14:14),py-Ra,'#cfe3ff',11,al);
-  const cb=Math.min(px,600)-50,cgx=cb+(p.a-.1)*200;ln(c,cb,py+68,cb+100,py+68,'#5d7aa6',4);dot(c,cgx-6,py+66,6,'#fff');dot(c,cgx+3,py+64,8,'#fff');dot(c,cgx+11,py+67,5,'#fff');grip(c,cgx,py+68,false);window.PhysicaHandle(c,'a',cgx,py+68,16);PT(c,'Clouds',cb+50,py+88,'#cfe3ff',11,'center');
-  LB(c,Ts.toFixed(0)+' °C at the surface',clamp(px,110,590),138,'center');
+  if(px>190)for(const dy of[-30,0,30]){arrow(c,110,py+dy,px-PR-10,py+dy*.6,'#ffd36655',2,8);if(p.a>.12)arrow(c,px-PR-12,py+dy*.6+9,px-PR-12-p.a*190,py+dy*.6+9,'#ffffffaa',2,7)}
+  // atmosphere: a glow that gets thicker with the greenhouse warming (blue = air, amber = too hot)
+  {const ag=c.createRadialGradient(px,py,PR-2,px,py,Ra);ag.addColorStop(0,state===2?'#ffb36acc':state===0?'#cfe9ff99':'#6db4ffaa');ag.addColorStop(1,'#00000000');c.fillStyle=ag;c.beginPath();c.arc(px,py,Ra,0,TAU);c.fill()}
+  // the planet: a lit sphere with oceans, rotating continents, ice caps and clouds; frozen = white, too hot = dry and cracked
+  const ocean=state===0?'#9ec3de':state===2?'#8a5a34':'#1f66b8',land=state===0?'#e8f3f9':state===2?'#c08a4a':'#4f9a4b';
+  c.save();c.beginPath();c.arc(px,py,PR,0,TAU);c.clip();
+  let g=c.createRadialGradient(px-PR*.35,py-PR*.3,PR*.1,px,py,PR*1.05);g.addColorStop(0,mix(ocean,'#ffffff',.25));g.addColorStop(.6,ocean);g.addColorStop(1,mix(ocean,'#000000',.55));c.fillStyle=g;c.fillRect(px-PR,py-PR,2*PR,2*PR);
+  c.fillStyle=land;for(const [l0,lat,w,h] of[[0,.3,.34,.2],[1.7,-.2,.3,.28],[3.1,.45,.4,.16],[4.4,-.5,.28,.14],[5.3,.1,.25,.22]]){const lon=l0+t*.12,vis=Math.cos(lon);if(vis>-.25){c.beginPath();c.ellipse(px+PR*Math.cos(lat)*Math.sin(lon),py-PR*Math.sin(lat),PR*w*Math.max(.12,vis),PR*h,0,0,TAU);c.fill()}}
+  if(state===2){c.strokeStyle='#ff7a2acc';c.lineWidth=1.3;for(let i=0;i<7;i++){const a0=i*1.9+t*.12,x0=px+Math.sin(a0)*PR*.7,y0=py+Math.cos(a0*1.7)*PR*.6;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+9,y0+6);c.lineTo(x0+14,y0+1);c.stroke()}}
+  c.fillStyle='#f4fbff';c.beginPath();c.ellipse(px,py-PR,PR*(state===0?.9:.38),PR*(state===0?.34:.16),0,0,TAU);c.fill();c.beginPath();c.ellipse(px,py+PR,PR*(state===0?.9:.34),PR*(state===0?.34:.14),0,0,TAU);c.fill();
+  c.fillStyle='#ffffffcc';for(let i=0,n=2+Math.round((p.a-.1)*16);i<n;i++){const lon=t*.22+i*2.1,lat=((i*37)%10-5)/10,vis=Math.cos(lon);if(vis>-.1)for(let q=0;q<3;q++){c.beginPath();c.ellipse(px+PR*Math.cos(lat)*Math.sin(lon)+q*5-5,py-PR*Math.sin(lat)+q%2*3,Math.max(2,9*Math.max(.3,vis)),3.4,0,0,TAU);c.fill()}}
+  g=c.createLinearGradient(px-PR,0,px+PR,0);g.addColorStop(0,'#02081600');g.addColorStop(.55,'#02081633');g.addColorStop(1,'#020816cc');c.fillStyle=g;c.fillRect(px-PR,py-PR,2*PR,2*PR);c.restore();
+  c.strokeStyle='#ffffff33';c.lineWidth=1.5;c.beginPath();c.arc(px,py,PR,0,TAU);c.stroke();dot(c,px-PR*.45,py-PR*.4,3.5,'#ffffff77');
+  if(state===2){for(let i=0;i<4;i++){const ph=cycle(t*.5+i/4,1);c.globalAlpha=.5*(1-ph);dot(c,px-14+i*10+Math.sin(t*2+i)*3,py-PR-ph*26,5+ph*7,'#ffffff');c.globalAlpha=1}}
+  window.PhysicaHandle(c,'d',px,py,PR);
+  // two drag dots: the air layer (greenhouse) on the planet's shoulder, the clouds (reflected sunlight) on a small cloud
+  const ax=px+Ra*.74,ay=py-Ra*.74;grip(c,ax,ay,true);window.PhysicaHandle(c,'g',ax,ay,16);PT(c,'Air layer: '+Math.round(p.g)+' °C',ax+(ax>560?-14:14),ay-16,'#cfe3ff',12,ax>560?'right':'left');
+  const cx2=px,cy2=py+Ra+18;for(const [dx,dy,r] of[[-13,2,7],[-3,-3,9],[9,1,7]])dot(c,cx2+dx,cy2+dy-14,r,'#ffffffdd');grip(c,cx2,cy2,false);window.PhysicaHandle(c,'a',cx2,cy2,16);PT(c,'Clouds: '+Math.round(p.a*100)+' %',cx2,cy2+25,'#cfe3ff',12,'center');
+  // temperature scale: a strip from -80 to 180 °C; water is liquid only in the green part
+  {const x0=240,w=420,y=84,T0=-80,T1=180,tx=t=>x0+w*(clamp(t,T0,T1)-T0)/(T1-T0);box(c,x0,y,w,20,'#0b1426','#2b4a66',10);c.save();c.beginPath();c.roundRect(x0+1,y+1,w-2,18,9);c.clip();c.fillStyle='#8fc7ee';c.fillRect(x0,y,tx(0)-x0,20);c.fillStyle='#3ddc97';c.fillRect(tx(0),y,tx(100)-tx(0),20);c.fillStyle='#ff9a5a';c.fillRect(tx(100),y,x0+w-tx(100),20);c.restore();
+   PT(c,'ice',(x0+tx(0))/2,y+10.5,'#0b1426',11.5,'center','800');PT(c,'liquid water',(tx(0)+tx(100))/2,y+10.5,'#0b1426',11.5,'center','800');PT(c,'too hot',(tx(100)+x0+w)/2,y+10.5,'#0b1426',11.5,'center','800');
+   const mx=tx(Ts);c.fillStyle='#fff';c.strokeStyle='#0b1426';c.lineWidth=2;c.beginPath();c.moveTo(mx,y+22);c.lineTo(mx-7,y+34);c.lineTo(mx+7,y+34);c.closePath();c.fill();c.stroke();LB(c,'Surface '+Ts.toFixed(0)+' °C',clamp(mx,x0+60,x0+w-60),y+46,'center',13)}
+  LB(c,state===0?'Frozen: water is ice':state===2?'Too hot: water boils away':'Liquid water: life is possible',clamp(px,150,560),py+Ra+66>340?330:py+Ra+66,'center',13);
   ln(c,110,362,650,362,'#5d7aa6',2);for(const [d,n] of[[.72,'Venus'],[1,'Earth'],[1.52,'Mars']]){dot(c,X(d),362,4,'#cfe3ff');PT(c,n,X(d),378,'#cfe3ff',12,'center')}
-  dot(c,px,362,7,'#ffe28a');PT(c,p.d.toFixed(2)+' AU',px,344,'#ffe28a',12,'center');
-  if(zx1>zx0)PT(c,'Liquid water zone',(zx0+zx1)/2,114,'#8ef0b4',13,'center');if(win)cheer(c,t,330,190,150)},
+  dot(c,px,362,7,'#ffe28a');PT(c,p.d.toFixed(2)+' AU',px,350,'#ffe28a',12,'center');
+  if(zx1>zx0)PT(c,'Liquid water zone',(zx0+zx1)/2,146,'#8ef0b4',13,'center');if(win)cheer(c,t,330,190,150)},
  assumption:'Planet as a rotating sphere in radiative balance (S₀ = 1361 W/m² at 1 AU); the greenhouse warming is set by hand (Earth ≈ 33 °C). Real planets are more complicated.'});
 
 /* ======================= Chapter 5-6, 11: forces, springs, pendulum, pressure, Pascal (rebuilt as hands-on bench scenes) ======================= */
