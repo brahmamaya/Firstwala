@@ -34,5 +34,5 @@ const footer = grades => `<footer class="sf"><div class="cols"><div><a class="br
   + `<div><h3>Learn</h3>${grades.map(g => `<a href="/class-${g}-simulations.html">Class ${g}</a>`).join('')}</div>`
   + '<div><h3>Explore</h3><a href="/simulations.html">All simulations</a><a href="/jee-main-chapters.html">JEE Main chapters</a><a href="/schools.html">For schools</a><a href="/#">Rank mode</a></div>'
   + '<div><h3>About</h3><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></div></div>'
-  + '<p class="fine">Free for every student. No ads, no analytics, no third-party requests.</p></footer>';
+  + '<p class="fine">No ads, no analytics, no third-party requests.</p></footer>';
 module.exports = { esc, SUBJECT, NEW, level, LEARN, hasThumb, related, tags, thumbImg, card, header, footer };
