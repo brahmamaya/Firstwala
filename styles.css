@@ -1370,14 +1370,13 @@ html body #landing .landing-inner{max-width:none;padding:0;display:flex;flex-dir
 html body #landing .home-hero{color:#fff;position:relative;width:calc(100% - 24px);max-width:1280px;margin:12px auto 0;border-radius:32px;overflow:hidden;min-height:clamp(600px,88vh,760px);background:radial-gradient(ellipse 46% 38% at 50% 78%,rgba(180,24,132,.42),rgba(180,24,132,0) 70%),repeating-radial-gradient(circle at 50% 92%,rgba(255,255,255,.07) 0 1px,transparent 1px 74px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/48px 48px,#28001e;text-align:center;padding:clamp(26px,5vw,52px) 16px 0;--p:0}
 html body #landing .home-logo{position:relative;z-index:3;transform-origin:50% 0;transform:translateY(calc(var(--p)*-26px)) scale(calc(1 - var(--p)*.5));opacity:calc(1 - var(--p)*1.1)}
 html body #landing .home-mark{width:clamp(56px,9vw,84px);height:auto;display:block;margin:0 auto 8px}
-html body #landing #landing-title{font:900 clamp(40px,8vw,84px)/1 'Exo 2',system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;text-shadow:none!important;color:#fff!important;margin:0}
+html body #landing #landing-title{font:900 clamp(40px,8vw,84px)/1 'Exo 2',system-ui,sans-serif!important;text-transform:uppercase!important;text-shadow:none!important;color:#fff!important;margin:0}
 html body #landing .home-tag{font:600 clamp(16px,2.3vw,22px)/1.4 'Exo 2',sans-serif;color:#fde7f3;margin:8px 0 14px}
 html body #landing .home-toggle{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(40,0,30,.55);margin-bottom:6px}
 html body #landing .home-toggle button{border:0;cursor:pointer;min-height:44px;min-width:56px;padding:0 16px;border-radius:999px;background:transparent;color:#fff;font:800 15px 'Exo 2',sans-serif}
 html body #landing .home-toggle button[aria-pressed=true]{background:#fff;color:#28001e}
 html body #landing .home-fan{position:absolute;left:0;right:0;bottom:0;height:min(66%,460px);z-index:2}
-html body #landing .fc{position:absolute;left:50%;bottom:2%;width:var(--cw,150px);aspect-ratio:3/4;transform-origin:50% 190%;border:0;padding:0;cursor:pointer;border-radius:8px;overflow:hidden;background:#fff;color:#28001e;text-align:left;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(20,0,16,.45);font:inherit}
-html body #landing .fc:hover,html body #landing .fc:focus-visible{z-index:9}
+html body #landing .fc{position:absolute;left:50%;bottom:2%;width:var(--cw,150px);aspect-ratio:3/4;transform-origin:50% 190%;border:0;padding:0;cursor:pointer;border-radius:8px;overflow:hidden;color:#28001e;text-align:left;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(20,0,16,.45);font:inherit}
 html body #landing .fc .ft{flex:2;display:grid;place-items:center;padding:8px;background:var(--cc)}html body #landing .fc .ft img{width:100%;height:100%;object-fit:cover;border-radius:5px}
 html body #landing .fc .fb{flex:1;padding:7px 9px;display:flex;flex-direction:column;gap:2px;justify-content:center}html body #landing .fc small{font:800 9px/1 'Exo 2',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a3f78}html body #landing .fc b{font:800 clamp(11px,1.3vw,14px)/1.15 'Exo 2',sans-serif;color:#28001e}
 html body #landing .landing-inner>.landing-step3{margin-top:26px;width:100%}
@@ -1420,8 +1419,7 @@ html body .mobile-topics{display:inline-flex;align-items:center;gap:9px;min-heig
 html body .mobile-topics span{color:inherit}
 }
 @media(prefers-reduced-motion:reduce){html body .sidebar{transition:none}}
-html body #landing .fc{transition:none;transform:translateX(calc(-50% + var(--s,0)*var(--p,0)*58vw)) rotate(calc(var(--a,0deg)*(1 + var(--p,0)*1.2)));opacity:calc(1 - var(--p,0)*.55);will-change:transform}
-html body #landing .fc:hover,html body #landing .fc:focus-visible{transform:translateX(calc(-50% + var(--s,0)*var(--p,0)*58vw)) rotate(var(--a,0deg)) translateY(-14px)}
+html body #landing .fc{transform:translateX(calc(-50% + var(--s,0)*var(--p,0)*58vw)) rotate(calc(var(--a,0deg)*(1 + var(--p,0)*1.2)));will-change:transform}
 html body #landing .home-fan{transform:translateY(calc(var(--p)*-9%))}
 /* mode cards: dark cards with a coloured accent and glow, same type on both, own line icons */
 html body #landing .landing-inner>.landing-step3{max-width:720px;padding:0 clamp(20px,5vw,32px)}
@@ -1439,3 +1437,18 @@ html body #landing .land-mode{display:flex!important;flex-direction:column!impor
 html body #landing .land-mode b{display:block!important;font-family:'Exo 2',system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;font-size:20px!important;white-space:normal!important;color:#fff!important}
 html body #landing .land-mode small{font-family:'Exo 2',system-ui,sans-serif!important;font-size:13px!important;letter-spacing:0!important;text-align:left!important;flex:none!important;max-width:none!important;color:var(--hp-muted)!important}
 html body #landing .land-mode:hover,html body #landing .land-mode:focus-visible{border-color:var(--ac)!important}
+/* hero fan: opaque cards, springy lift on hover/tap, settle-in on load (translate/scale/opacity only) */
+@font-face{font-family:'Fredoka';font-weight:700;font-style:normal;font-display:swap;src:url(./fonts/fredoka-700.woff2) format('woff2')}
+@keyframes fcIn{from{translate:0 46px;scale:.82;opacity:0}to{translate:0 0;scale:1;opacity:1}}
+html body #landing .fc{background:#fff;opacity:1;translate:0 0;scale:1;transition:translate .5s cubic-bezier(.34,1.56,.64,1),scale .5s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;animation:fcIn .75s cubic-bezier(.34,1.56,.64,1) both}
+html body #landing .fc:hover,html body #landing .fc:focus-visible{translate:0 -24px;scale:1.08;z-index:20;box-shadow:0 18px 34px rgba(20,0,16,.5)}
+html body #landing .fc:active{translate:0 -12px;scale:.98;transition-duration:.12s}
+/* playful title: rounded cartoon lettering, a sticker shadow, a tilt per letter, a hop on hover/tap */
+@keyframes tlIn{0%{translate:0 -60px;rotate:-14deg;opacity:0}60%{translate:0 8px;rotate:4deg;opacity:1}100%{translate:0 0;rotate:var(--r,0deg);opacity:1}}
+@keyframes tlHop{0%,100%{translate:0 0;scale:1}35%{translate:0 -22px;scale:1.18}65%{translate:0 2px;scale:.96}}
+html body #landing #landing-title{font-family:'Fredoka','Exo 2',system-ui,sans-serif!important;font-weight:700!important;letter-spacing:.015em!important;font-size:clamp(52px,11vw,112px)!important;line-height:1!important}
+html body #landing #landing-title .tl{display:inline-block;--r:0deg;rotate:var(--r);color:#fff;text-shadow:0 .06em 0 #b41884,0 .1em 0 rgba(0,0,0,.25);animation:tlIn .7s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*70ms);cursor:default;will-change:translate}
+html body #landing #landing-title .tl:nth-child(odd){--r:-3deg}html body #landing #landing-title .tl:nth-child(even){--r:3deg}
+html body #landing #landing-title .tl:nth-child(3n){color:#ffd166}html body #landing #landing-title .tl:nth-child(4n+1){color:#fff}
+html body #landing #landing-title .tl.hop{animation:tlHop .5s cubic-bezier(.34,1.56,.64,1)}
+@media(prefers-reduced-motion:reduce){html body #landing .fc,html body #landing #landing-title .tl{animation:none;transition:none}html body #landing .fc:hover{translate:0 -8px;scale:1}}
