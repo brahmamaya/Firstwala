@@ -11,7 +11,7 @@ const btn=document.createElement('button');btn.type='button';btn.className='rest
 const sel=document.createElement('select');sel.className='rec-quality';sel.dataset.testid='rec-quality';sel.setAttribute('aria-label','Video quality');
 for(const [w,l] of Q){const o=document.createElement('option');o.value=w;o.textContent=l;sel.append(o)}
 let saved='1280';try{saved=localStorage.getItem('physica-rec-q')||saved}catch{}sel.value=saved;sel.addEventListener('change',()=>{try{localStorage.setItem('physica-rec-q',sel.value)}catch{}});
-wrap.append(btn,sel);after.after(wrap);
+wrap.append(btn,sel);{const mp=document.querySelector('.more-pop');mp?mp.append(wrap):after.after(wrap)}
 const MIME=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch{return false}})||'';
 let rec=null,raf=0,t0=0,lastF=0,out=null,octx=null,chunks=[],tick=0;
 function logo(g,W,H){const s=H/1080,pad=34*s;g.save();g.font=`800 ${46*s}px Orbitron, 'Exo 2', system-ui, sans-serif`;g.textBaseline='top';g.textAlign='right';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=8*s;g.fillStyle='#ffffff';g.fillText('Physica',W-pad,pad);g.restore()}
