@@ -22,6 +22,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = (
     const M = await p.evaluate(() => [[5, 10], [5, 30], [10, 30]].map(([m, F]) => PhysicaForcesDemo.model(m, F, .4)));
     ok(!M[0].moves && !M[2].moves && M[1].moves, 'model: 5 kg+10 N still, 5 kg+30 N moves, 10 kg+30 N still');
     ok(Math.abs(M[0].lim - 19.6) < 1e-9 && M[0].rest === 10 && Math.abs(M[1].kin - 14.7) < 1e-9 && Math.abs(M[2].lim - 39.2) < 1e-9 && M[2].rest === 30, 'model: μs m g = 19.6/39.2 N, μk m g = 14.7 N, static friction = push (10, 30) not the limit');
+    // home-page bar link opens the demo directly
+    const hp = await b.newPage({ viewport: { width: 1280, height: 900 } }); await hp.goto(base + '/'); await hp.waitForSelector('.hbnav a:has-text("Classroom Demo")', { timeout: 15000 });
+    ok((await hp.getAttribute('.hbnav a:has-text("Classroom Demo")', 'href')) === '/?demo=forces#c8-forces', 'home top bar has a "Classroom Demo" link');
+    await hp.click('.hbnav a:has-text("Classroom Demo")'); await hp.waitForSelector('[data-testid=fd-pred-moves]', { timeout: 15000 }); await sleep(600);
+    const hs = await hp.evaluate(() => ({ ...PhysicaForcesDemo.snap, phase: PhysicaForcesDemo.phase, id: PhysicaState.sim.id, q: location.search })); ok(hs.id === 'c8-forces' && hs.phase === 'predict' && hs.x === 0 && hs.q === '', 'the bar link opens the demo at step 1, waiting for a prediction'); await hp.close();
     // 2. start: step 1, predict first, nothing moves by itself
     await p.click(tid('fd-start')); let s = await D();
     ok(s.on !== false && s.phase === 'predict' && s.step === 1 && s.m === 5 && s.F === 10 && s.mu === .4, 'Classroom Demo opens at step 1: 5 kg, 10 N, μs 0.40');

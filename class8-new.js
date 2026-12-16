@@ -506,6 +506,8 @@ if(typeof document!=='undefined'){const $=id=>document.getElementById(id),el=(ta
   const reset=()=>{root.classList.remove('forces-explore');expB.setAttribute('aria-expanded','false');setCtl('friction',.4);if(paused()===wasPlaying)clickPlay();begin(1)};
   const stageBlock=e=>{if(FD.on&&e.target.closest('canvas'))e.stopPropagation()},stage=document.querySelector('.stage');
   go.onclick=()=>{$('mode-2d')?.getAttribute('aria-pressed')==='false'&&$('mode-2d').click();wasPlaying=!paused();FD.on=true;root.classList.add('forces-demo-on');intro.hidden=true;demo.hidden=false;setCtl('friction',.4);begin(1);playB.focus({preventScroll:true})};
+  // the home-page link /?demo=forces#c8-forces opens the demo straight away (still waits for the class to answer before anything moves)
+  if(/[?&]demo=forces\b/.test(location.search)){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>go.click(),0)}
   stage?.addEventListener('pointerdown',stageBlock,true);
   tick=setInterval(()=>{if(!FD.on)return;const p=P(),k=[p.mass,p.force,p.friction,FD.phase].join();playB.textContent=paused()?'Play':'Pause';if(k!==key){key=k;paint()}},250);
   return()=>{clearInterval(tick);stage?.removeEventListener('pointerdown',stageBlock,true);FD.on=false;FD.phase='off';root.classList.remove('forces-demo-on','forces-explore')}}}
