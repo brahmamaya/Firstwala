@@ -111,7 +111,7 @@ function simPanel() {
   const cur = window.PhysicaState?.sim, make = window.PhysicaSimPanels?.[cur?.id]; let host = $('sim-panel');
   if (host && host.dataset.sim === cur?.id) return;
   panelOff?.(); panelOff = null; host?.remove(); if (!make) return;
-  host = mk('section'); host.id = 'sim-panel'; host.dataset.sim = cur.id; document.querySelector('.stage')?.after(host); panelOff = make(host) || null;
+  host = mk('section'); host.id = 'sim-panel'; host.dataset.sim = cur.id; $('lab-layout')?.append(host); panelOff = make(host) || null;
 }
 function onSim() { learn(); related(); viewSwitch(); simPanel() }
 function init() {
