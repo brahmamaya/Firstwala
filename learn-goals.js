@@ -168,7 +168,7 @@ window.PhysicaLearn={"c8-bio-decomposition":["See leaf litter slowly break down 
 "c8-heating-effect":["See a current-carrying coil warm up a beaker of water","Discover why doubling the current gives four times the heat","Test heat using Current I, Resistance of the coil R and Time"],
 "c8-magnet":["See the magnetic field around a bar magnet","Find which way field lines run outside the magnet","Predict a compass needle's direction and test the Relative field strength"],
 "c8-solenoid":["See the magnetic field inside a coil of wire","Find how the number of turns changes the field strength","Test the field by changing Number of turns, Coil length and Current"],
-"c8-forces":["See a block resist a push because of friction","Find that the block moves only when the push beats friction","Test this by changing Block mass, Applied force and Friction coefficient"],
+"c8-forces":["See why the same push can move a light block but not a heavy one","Find that friction matches your push while the block is at rest, until the push beats its limit","Test this by changing Block mass, Push and Floor grip (static friction μₛ)"],
 "c8-hooke":["See a spring stretch when you pull a block","Discover that twice the force gives twice the stretch","Compare springs by changing Pulling force and Spring constant"],
 "c8-error-propagation":["See how small measuring errors combine in a calculated density","Find why the error in the side counts three times","Test this with Side length a, Mass m and both uncertainties"],
 "c8-units":["See how a vernier caliper measures smaller than a ruler can","Find how the matching vernier line gives the tenths of a millimetre","Practise reading by using Object to measure, Jaw opening and Zero error"],

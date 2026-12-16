@@ -413,33 +413,102 @@ add({...ch(5,'Exploring Forces','physics','MOTION, FORCE AND ENERGY'),id:'c8-hoo
   if(win)cheer(c,t,300,150,70)},
  assumption:'Ideal spring inside its elastic limit (extension proportional to force); the trolley rolls without friction. The ruler is drawn about 5 px per cm.'});
 
+// ---- Forces and friction. ONE model for the drawing, the read-outs and the classroom demo.
+// At rest, friction matches the push up to the most static friction can give (muS*m*g). Once sliding it is muK*m*g, opposing motion.
+// The slider is muS; muK = 0.75*muS (0.40 -> 0.30, the classroom preset). g = 9.8 m/s2.
+const FG=9.8,FKIN=.75,FPXM=32,FX0=200,FSTEPS=[[5,10],[5,30],[10,30]];
+const fModel=(m,F,mus)=>{const lim=mus*m*FG,kin=FKIN*mus*m*FG,moves=F>lim;return{lim,kin,moves,rest:Math.min(F,lim),a:moves?(F-kin)/m:0}};
+// demo state shared by the scene and the panel: phase 'predict' holds the block at rest until the class has answered "Will it move?"
+const FD=window.PhysicaForcesDemo={on:false,phase:'off',step:1,pred:null,model:fModel,snap:{x:0,v:0,state:'ask'}};
+let FS={k:'',t:null,x:0,v:0,end:false,endT:0};
+// moves the block on by the time the lab clock advanced (a paused lab does not advance, so pausing freezes it); any change of a slider starts a fresh trial from rest
+function fAdvance(p,t,hold,maxX,loop){const k=p.mass+'|'+p.force+'|'+p.friction,M=fModel(p.mass,p.force,p.friction);
+  if(hold||FS.t==null||t<FS.t||FS.k!==k||(loop&&FS.end&&t-FS.endT>1.5)){FS={k,t,x:0,v:0,end:false,endT:t};return}
+  const dt=Math.min(t-FS.t,.06);FS.t=t;if(!M.moves||FS.end)return;
+  for(let i=0;i<4;i++){FS.v+=M.a*dt/4;FS.x+=FS.v*dt/4;if(FS.x>=maxX){FS.x=maxX;FS.v=0;FS.end=true;FS.endT=t;break}}}
+// a big rounded status chip
+function chip(c,s,x,y,fill,ink,size=24){c.save();c.font='800 '+size+'px system-ui,sans-serif';const w=c.measureText(s).width+36;box(c,x-w/2,y-22,w,44,fill,'#0003',22);PT(c,s,x,y+1,ink,size,'center','800');c.restore()}
+
 add({...ch(5,'Exploring Forces','physics','MOTION, FORCE AND ENERGY'),id:'c8-forces',title:'Forces and friction',
- description:'Push a block and see when the applied force overcomes friction.',formula:'Fₙₑₜ = ma',
- observe:'The block stays still until the applied force exceeds the maximum friction shown.',tryText:'Increase the mass without changing the applied force. Does it still move?',
- controls:[R('mass','Block mass',2,15,1,6,'kg'),R('force','Applied force',0,100,1,55,'N'),R('friction','Friction coefficient',0,.8,.05,.35,'',2)],
- metrics:p=>{let limit=p.friction*p.mass*9.8,actual=Math.min(p.force,limit),net=Math.max(0,p.force-limit);return[N('Friction force',`${actual.toFixed(1)} N`),N('Net force',`${net.toFixed(1)} N`),N('Acceleration',`${(net/p.mass).toFixed(2)} m/s²`)]},
- handles:[{key:'force',axis:'x',dir:1,per:1.7},{key:'friction',axis:'x',dir:1,per:200},{key:'mass',axis:'x',dir:1,per:11.5}],
- kidGoal:{ask:'Make the crate speed up faster than 8 m/s²! Pull harder, lighten the crate or use a slippery floor.',win:'a = (F − friction) / m: more pull, less friction or less mass gives more acceleration.',test:p=>Math.max(0,p.force-p.friction*p.mass*9.8)/p.mass>=8},
- draw:(c,p,t)=>{const m=p.mass,F=p.force,mu=p.friction,lim=mu*m*9.8,fr=Math.min(F,lim),net=Math.max(0,F-lim),a=net/m,win=a>=8,cx=330,fy=300,w=60+m*3,h=50+m*2.2,x0=cx-w/2,y0=fy-h;
-  // room: wall and a floor whose roughness follows the friction coefficient (ice = smooth and blue, sandpaper = grainy)
+ description:'Why does the same push move a lighter block but not a heavier one? Predict, push and see friction at work.',formula:'Fₙₑₜ = ma',
+ observe:'At rest, friction pushes back exactly as hard as you push, up to a limit. Beat that limit and the block slides.',tryText:'Keep the push at 30 N and make the block heavier. Does it still move?',
+ controls:[R('mass','Block mass',2,15,1,5,'kg'),R('force','Push',0,100,1,30,'N'),R('friction','Floor grip (static friction μₛ)',0,.8,.05,.4,'',2)],
+ metrics:p=>{const M=fModel(p.mass,p.force,p.friction);if(FD.on&&FD.phase==='predict')return[N('Friction force','?'),N('Net force','?'),N('Acceleration','?')];
+  return[N('Friction force',`${(M.moves?M.kin:M.rest).toFixed(1)} N`),N('Most static friction can give',`${M.lim.toFixed(1)} N`),N('Net force',`${(M.moves?p.force-M.kin:0).toFixed(1)} N`),N('Acceleration',`${M.a.toFixed(2)} m/s²`)]},
+ handles:[{key:'force',axis:'x',dir:-1,per:3.2},{key:'mass',axis:'x',dir:1,per:10}],
+ kidGoal:{ask:'Make the block speed up faster than 8 m/s²! Push harder, use a lighter block or a slippery floor.',win:'a = (push − sliding friction) / mass: more push, less friction or less mass gives more acceleration.',test:p=>fModel(p.mass,p.force,p.friction).a>=8},
+ draw:(c,p,t)=>{const m=p.mass,F=p.force,mu=p.friction,M=fModel(m,F,mu),D=FD.on,ask=D&&FD.phase==='predict',w=90+m*2.5,h=62+m*1.4,fy=320,ay=fy-h/2;
+  fAdvance(p,t,ask,(640-FX0-w)/FPXM,!D);
+  const x0=FX0+FS.x*FPXM,sl=M.moves&&!ask,fr=sl?M.kin:M.rest,state=ask?'ask':!M.moves?'still':FS.end?'end':'slide',win=!ask&&M.a>=8;
+  FD.snap={x:FS.x,v:FS.v,state,fr,lim:M.lim,kin:M.kin,a:M.a,end:FS.end};
+  // wall, floor (grainier = more grip), track ticks and the end post
   let g=c.createLinearGradient(0,12,0,fy);g.addColorStop(0,'#cfe0ec');g.addColorStop(1,'#eef4f8');c.fillStyle=g;c.fillRect(20,12,650,fy-12);
-  g=c.createLinearGradient(0,fy,0,492);g.addColorStop(0,mix('#c6e6f6','#d2ae72',mu/.8));g.addColorStop(1,mix('#8fc3e0','#a58450',mu/.8));c.fillStyle=g;c.fillRect(20,fy,650,162);ln(c,20,fy,670,fy,'#ffffffaa',2);
-  const tau=cycle(t/4,1)*4,d=a?.5*a*tau*tau*14:0,v=a*tau;c.save();c.beginPath();c.rect(20,fy+2,650,150);c.clip();
-  if(mu<.12){c.globalAlpha=.55;for(let i=0;i<4;i++)ln(c,40+i*160-(d%160),fy+14+i*14,110+i*160-(d%160),fy+10+i*14,'#fff',3)}
-  else{c.fillStyle=mix('#8a6a3a','#6b4a22',mu/.8);c.globalAlpha=.55;const cnt=Math.round(mu*110);for(let i=0;i<cnt;i++){const x=20+(((i*137)%650)-d%650+650)%650,y=fy+8+(i*53)%96;c.fillRect(x,y,2+(i%3),2)}}c.restore();
-  if(v>1.5){c.save();c.globalAlpha=clamp(v/40,.15,.8);for(let i=0;i<5;i++){const yy=y0+8+i*h/5.5,L=20+Math.min(v,60);ln(c,x0-18-L-(i*9)%14,yy,x0-18-(i*9)%14,yy,'#90a4ae',2)}c.restore()}
-  // the crate, its force arrows and plain labels
-  crate(c,x0,y0,w,h,m+' kg');const ay=fy-h/2,vl=.5*m*9.8;
-  arrow(c,cx,y0-2,cx,y0-6-vl,'#2e7d32',5,12);LB(c,'N = '+(m*9.8).toFixed(0)+' N',cx+12,y0-6-vl/2-4,'left');
-  arrow(c,cx,fy+2,cx,fy+6+vl,'#6a4bc4',5,12);LB(c,'Weight '+(m*9.8).toFixed(0)+' N',cx+12,fy+26+vl/2,'left');
-  if(fr>.3){arrow(c,x0,fy-8,x0-Math.max(8,fr*1.7),fy-8,'#d62828',6,13);LB(c,'Friction '+fr.toFixed(1)+' N',x0-6,fy-34,'right')}
-  const tx=x0+w+14+1.7*F;if(F>0)arrow(c,x0+w+2,ay,tx,ay,'#ff9800',7,14);grip(c,tx+10,ay,false);window.PhysicaHandle(c,'force',tx+10,ay,18);LB(c,'Pull '+F+' N',x0+w+8,ay+26,'left');
-  LB(c,net>0?'Moving: a = '+a.toFixed(2)+' m/s²':F>0?'Not moving: friction holds the crate':'No pull, no motion',40,100,'left');
-  // floor and crate pickers: tap − / + (surface name follows the coefficient)
-  knob(c,'friction',150,340,'Floor: '+surf(mu)+' · drag ↔');knob(c,'mass',520,340,'Crate: '+m+' kg · drag ↔');
-  prog(c,40,126,300,clamp(a/8,0,1),win,'Speeding up: '+a.toFixed(1)+' of 8 m/s² goal')
-  if(win)cheer(c,t,200,170,60)},
- assumption:'Friction is kinetic = static = μN; no air resistance. g = 9.8 m/s². Arrow lengths for the pull and friction use the same scale. The crate restarts from rest every 4 s.'});
+  g=c.createLinearGradient(0,fy,0,492);g.addColorStop(0,mix('#c6e6f6','#d2ae72',mu/.8));g.addColorStop(1,mix('#8fc3e0','#a58450',mu/.8));c.fillStyle=g;c.fillRect(20,fy,650,172);ln(c,20,fy,670,fy,'#ffffffaa',2);
+  c.save();c.fillStyle=mix('#8a6a3a','#6b4a22',mu/.8);c.globalAlpha=.4;for(let i=0,n=Math.round(mu*90);i<n;i++)c.fillRect(24+((i*137)%640),fy+70+(i*53)%80,2+(i%3),2);c.restore();
+  for(let d=0;d<=10;d+=2){const tx=FX0+d*FPXM;ln(c,tx,fy,tx,fy+7,'#3a5266',2);PT(c,d+' m',tx,fy+17,'#27445c',12,'center')}
+  ln(c,648,fy-86,648,fy,'#b71c1c',5);box(c,640,fy-92,28,16,'#fff','#b71c1c',3);PT(c,'END',654,fy-84,'#b71c1c',10,'center','800');
+  // the block: its mass on a big plate
+  crate(c,x0,fy-h,w,h,'');box(c,x0+w/2-36,ay-17,72,34,'#e9eef2','#78909c',7);PT(c,m+' kg',x0+w/2,ay+1,'#1f3b57',22,'center','800');
+  // the two force arrows (same scale, capped so they stay on the stage); the friction value stays hidden until the class has answered
+  if(F>0){const L=Math.min(F*3.2,150),tx=x0-6-L;arrow(c,tx,ay,x0-6,ay,'#e65100',10,22);LB(c,'Push '+F+' N',x0-10,ay-34,'right',22);
+    if(!D){grip(c,tx-12,ay,false);window.PhysicaHandle(c,'force',tx-12,ay,20)}}
+  if(ask){ln(c,x0+w,fy+34,x0+w-80,fy+34,'#c62828',6,[10,8]);LB(c,'Friction: ?',x0+w,fy+62,'right',22)}
+  else if(fr>.05){const L=Math.min(fr*3.2,150);arrow(c,x0+w,fy+34,x0+w-L,fy+34,'#c62828',10,22);LB(c,'Friction '+fr.toFixed(1)+' N',x0+w,fy+62,'right',22)}
+  else LB(c,'Friction 0 N',x0+w,fy+62,'right',22);
+  if(!D)knob(c,'mass',x0+w/2,fy-h-16,'Block: '+m+' kg (drag)');
+  // plain-language status
+  const S={ask:['Will it move?','#dbe8ff','#1a2e6b'],still:['Balanced: stays still','#d7f5dc','#14532d'],slide:['Unbalanced: speeds up','#ffe2b0','#6b3a00'],end:['Reached the end of the track','#e6e0f5','#3b2a6b']}[state];
+  chip(c,S[0],345,104,S[1],S[2]);
+  if(state==='slide')LB(c,'Speed '+FS.v.toFixed(1)+' m/s',345,146,'center',18);
+  if(!D)prog(c,40,176,300,clamp(M.a/8,0,1),win,'Speeding up: '+M.a.toFixed(1)+' of 8 m/s² goal');
+  if(win&&!D)cheer(c,t,300,200,70)},
+ assumption:'Friction matches the push while the block is at rest, up to the most static friction can give (μₛ·m·g). Once sliding it is μₖ·m·g, with μₖ = 0.75 × μₛ (0.40 gives 0.30). g = 9.8 m/s². Arrows use one scale (capped at 47 N). Changing a value restarts the trial from rest; the block stops at the end of the track.'});
+
+// ---- Classroom Demo panel (mounted under the stage by sim-ux.js; plain DOM; nothing leaves the device)
+if(typeof document!=='undefined'){const $=id=>document.getElementById(id),el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e},
+ setCtl=(key,v)=>{const i=$('control-'+key);if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}},
+ P=()=>window.PhysicaState.params,paused=()=>($('play')?.getAttribute('aria-label')||'').startsWith('Play'),clickPlay=()=>$('play')?.click(),
+ root=document.documentElement,f1=x=>x.toFixed(1);
+ (window.PhysicaSimPanels=window.PhysicaSimPanels||{})['c8-forces']=host=>{
+  host.className='fd';const intro=el('div','fd-intro'),demo=el('div','fd-demo');demo.hidden=true;host.append(intro,demo);
+  let wasPlaying=true,key='',tick=0;
+  const go=el('button','fd-go','▶ Classroom Demo');go.type='button';go.dataset.testid='fd-start';
+  intro.append(el('h2','','Why does the same push move a lighter block but not a heavier one?'),el('p','','A 60-second class demo: predict, watch, explain. No sound, no login.'),go);
+  const steps=el('div','fd-steps');steps.setAttribute('role','group');steps.setAttribute('aria-label','Demo steps');
+  const stepBtns=FSTEPS.map(([m,F],i)=>{const b=el('button','fd-step',`${i+1} · ${m} kg, ${F} N`);b.type='button';b.dataset.testid='fd-step-'+(i+1);b.onclick=()=>begin(i+1);steps.append(b);return b});
+  const card=el('div','fd-card');card.setAttribute('role','status');card.setAttribute('aria-live','polite');card.dataset.testid='fd-card';
+  const sl=(k,label,unit,min,max)=>{const row=el('div','fd-row'),lab=el('label','',label),val=el('output','fd-val');lab.htmlFor='fd-'+k;
+   const dec=el('button','fd-pm','−'),inc=el('button','fd-pm','+'),r=el('input');dec.type=inc.type='button';dec.setAttribute('aria-label','Less '+label);inc.setAttribute('aria-label','More '+label);
+   r.type='range';r.id='fd-'+k;r.min=min;r.max=max;r.step=1;r.dataset.testid='fd-'+k;
+   const put=v=>{v=Math.max(min,Math.min(max,v));if(FD.phase==='run'){FD.phase='predict';FD.pred=null}setCtl(k,v);paint()};
+   r.oninput=()=>put(+r.value);dec.onclick=()=>put(+P()[k]-1);inc.onclick=()=>put(+P()[k]+1);
+   const top=el('div','fd-top');top.append(lab,val);row.append(top,el('div','fd-ctl'));row.lastChild.append(dec,r,inc);row.set=v=>{r.value=v;val.textContent=v+' '+unit};return row};
+  const push=sl('force','Push (N)','N',0,60),mass=sl('mass','Mass (kg)','kg',2,15);
+  const acts=el('div','fd-acts'),btn=(txt,tid,fn)=>{const b=el('button','fd-btn',txt);b.type='button';b.dataset.testid=tid;b.onclick=fn;acts.append(b);return b};
+  const playB=btn('Pause','fd-play',()=>clickPlay()),resetB=btn('Reset Demo','fd-reset',()=>reset()),expB=btn('Explore','fd-explore',()=>{const on=root.classList.toggle('forces-explore');expB.setAttribute('aria-expanded',String(on))});
+  expB.setAttribute('aria-expanded','false');
+  demo.append(steps,card,push,mass,acts);
+  // what the card says for the current step and phase
+  const paint=()=>{const p=P(),M=fModel(p.mass,p.force,p.friction),n=FD.step;card.replaceChildren();
+   stepBtns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===n)));push.set(p.force);mass.set(p.mass);
+   if(FD.phase==='predict'){card.append(el('h3','',`Step ${n} · Will it move?`),el('p','',`A ${p.mass} kg block, pushed with ${p.force} N. Ask the class, then tap an answer.`));
+    const row=el('div','fd-pick');for(const [txt,v] of [['It moves',1],['It stays still',0],['Just show me',null]]){const b=el('button','fd-btn'+(v==null?' ghost':''),txt);b.type='button';b.dataset.testid='fd-pred-'+(v==null?'show':v?'moves':'still');b.onclick=()=>reveal(v);row.append(b)}card.append(row);return}
+   const right=FD.pred==null?'':(FD.pred===+M.moves?'✓ You predicted right. ':'✗ Not this time. ');
+   card.append(el('h3','',M.moves?'Unbalanced: speeds up':'Balanced: stays still'));
+   card.append(el('p','',right+(M.moves?`The push (${p.force} N) is bigger than the most static friction can give (${f1(M.lim)} N), so the block moves. Once sliding, friction is ${f1(M.kin)} N, so the push still wins.`
+     :`The ${p.force} N push and ${f1(M.rest)} N of static friction balance, so the block stays still. Friction can hold up to ${f1(M.lim)} N.`+(n===3?' A heavier block presses harder on the floor, so friction can hold more.':''))));
+   const d=el('details','fd-eq');d.append(el('summary','','Show the equations'),el('p','',`Most static friction = μₛ m g = ${p.friction.toFixed(2)} × ${p.mass} × 9.8 = ${f1(M.lim)} N`),el('p','',M.moves?`Sliding friction = μₖ m g = ${(p.friction*FKIN).toFixed(2)} × ${p.mass} × 9.8 = ${f1(M.kin)} N; net force = ${p.force} − ${f1(M.kin)} = ${f1(p.force-M.kin)} N; a = ${M.a.toFixed(2)} m/s²`:`At rest friction = push = ${f1(M.rest)} N, and it is not more than ${f1(M.lim)} N`));card.append(d);
+   if(n<3){const nx=el('button','fd-btn primary','Next step ▶');nx.type='button';nx.dataset.testid='fd-next';nx.onclick=()=>begin(n+1);card.append(nx)}
+   else card.append(el('p','fd-cue','Teacher cue: Draw the two force arrows in Physica Notes.'))};
+  // each step starts at rest with its own values (step 3 keeps the 30 N push)
+  const begin=n=>{FD.step=n;FD.phase='predict';FD.pred=null;setCtl('mass',FSTEPS[n-1][0]);setCtl('force',FSTEPS[n-1][1]);$('restart')?.click();paint()};
+  const reveal=v=>{FD.pred=v;FD.phase='run';if(paused())clickPlay();paint();window.PhysicaWake?.()};
+  const reset=()=>{root.classList.remove('forces-explore');expB.setAttribute('aria-expanded','false');setCtl('friction',.4);if(paused()===wasPlaying)clickPlay();begin(1)};
+  const stageBlock=e=>{if(FD.on&&e.target.closest('canvas'))e.stopPropagation()},stage=document.querySelector('.stage');
+  go.onclick=()=>{$('mode-2d')?.getAttribute('aria-pressed')==='false'&&$('mode-2d').click();wasPlaying=!paused();FD.on=true;root.classList.add('forces-demo-on');intro.hidden=true;demo.hidden=false;setCtl('friction',.4);begin(1);playB.focus({preventScroll:true})};
+  stage?.addEventListener('pointerdown',stageBlock,true);
+  tick=setInterval(()=>{if(!FD.on)return;const p=P(),k=[p.mass,p.force,p.friction,FD.phase].join();playB.textContent=paused()?'Play':'Pause';if(k!==key){key=k;paint()}},250);
+  return()=>{clearInterval(tick);stage?.removeEventListener('pointerdown',stageBlock,true);FD.on=false;FD.phase='off';root.classList.remove('forces-demo-on','forces-explore')}}}
 
 add({...E11,id:'c8-pendulum',title:'Simple pendulum',
  description:'Set the length and release angle to watch a pendulum swing.',formula:'T ≈ 2π√(L / g)',
