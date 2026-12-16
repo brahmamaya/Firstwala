@@ -105,13 +105,21 @@ function viewSwitch() {
   sw.style.display = (cur.view3d || cur.r3 || window.PhysicaUltraScenes?.[rid] || window.PhysicaInteractive?.[rid]) ? '' : 'none';
 }
 
-function onSim() { learn(); related(); viewSwitch() }
+// ---- a simulation can ship its own panel under the stage (window.PhysicaSimPanels[id](host) fills it and returns a cleanup function), e.g. the Forces and friction classroom demo
+let panelOff = null;
+function simPanel() {
+  const cur = window.PhysicaState?.sim, make = window.PhysicaSimPanels?.[cur?.id]; let host = $('sim-panel');
+  if (host && host.dataset.sim === cur?.id) return;
+  panelOff?.(); panelOff = null; host?.remove(); if (!make) return;
+  host = mk('section'); host.id = 'sim-panel'; host.dataset.sim = cur.id; document.querySelector('.stage')?.after(host); panelOff = make(host) || null;
+}
+function onSim() { learn(); related(); viewSwitch(); simPanel() }
 function init() {
   perf(); loadHome(); heroButtons(); theory(); tagTabs(); limitControls(); onSim();
   new MutationObserver(tagTabs).observe($('simulation-tabs'), { childList: true });
   new MutationObserver(limitControls).observe($('controls'), { childList: true });
   new MutationObserver(onSim).observe($('title'), { childList: true });
-  window.addEventListener('physica-pack', () => { tagTabs(); related(); viewSwitch() });
+  window.addEventListener('physica-pack', () => { tagTabs(); related(); viewSwitch(); simPanel() });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();

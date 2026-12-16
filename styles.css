@@ -1454,3 +1454,21 @@ html body #landing #landing-title .tl.hop{animation:tlHop .5s cubic-bezier(.34,1
 @media(prefers-reduced-motion:reduce){html body #landing .fc,html body #landing #landing-title .tl{animation:none;transition:none}html body #landing .fc:hover{translate:0 -8px;scale:1}}
 /* the little rotated square on the goal banner looked like a glitch */
 html body #kid-bubble:before{display:none!important}
+/* Forces and friction classroom demo (panel under the stage): big touch targets, plain contrast, no hover-only controls */
+.fd{margin:14px 0;padding:16px;border-radius:18px;background:var(--panel2);border:1px solid var(--line2);color:var(--text)}
+.fd h2{margin:0 0 6px;font-size:clamp(18px,2.4vw,24px);line-height:1.25}.fd h3{margin:0 0 6px;font-size:clamp(20px,2.6vw,26px)}.fd p{margin:6px 0;font-size:clamp(16px,2vw,19px);line-height:1.45}
+.fd button{min-height:56px;min-width:56px;padding:0 18px;border-radius:14px;border:2px solid var(--line2);background:var(--panel);color:var(--text);font:700 17px/1.2 system-ui,sans-serif;touch-action:manipulation;cursor:pointer}
+.fd button:focus-visible,.fd input:focus-visible,.fd summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fd .fd-go,.fd .primary{background:#ff9f1c;border-color:#ff9f1c;color:#2b1700;font-size:20px;min-height:64px}
+.fd .ghost{background:transparent}.fd button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#04231f}
+.fd-steps,.fd-pick,.fd-acts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.fd-steps .fd-step{flex:1 1 140px}.fd-acts .fd-btn{flex:1 1 130px}
+.fd-card{padding:12px 14px;margin:10px 0;border-radius:14px;background:rgb(var(--ov) / .07);border:1px solid var(--line2)}.fd-card .fd-btn{margin:6px 8px 0 0}
+.fd-eq summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--gold)}.fd-eq p{font-size:16px}
+.fd-cue{font-weight:800;color:var(--gold);font-size:clamp(18px,2.4vw,22px)!important}
+.fd-row{margin:12px 0}.fd-top{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(18px,2.4vw,22px);font-weight:800}.fd-val{color:var(--mint);font-size:1.15em}
+.fd-ctl{display:flex;align-items:center;gap:10px}.fd-ctl input[type=range]{flex:1;min-width:0;height:48px;touch-action:none;accent-color:#ff9f1c}
+/* in the demo only Push, Mass, Play/Pause and Reset show; everything else sits behind Explore */
+html.forces-demo-on:not(.forces-explore) .side-rail,html.forces-demo-on .stage-bottom,html.forces-demo-on #kid-bubble,html.forces-demo-on #kid-star,html.forces-demo-on .stage-hint{display:none!important}
+html.forces-demo-on #simulation{touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){.fd *{transition:none!important}}
+@media(max-width:600px){.fd{padding:12px;margin:10px 0}.fd p{font-size:15px}.fd h3{font-size:19px}.fd button{min-height:48px;padding:0 12px;font-size:16px}.fd .fd-go,.fd .primary{min-height:52px;font-size:18px}.fd-steps .fd-step{flex:1 1 90px;padding:0 6px}.fd-row{margin:8px 0}.fd-ctl input[type=range]{height:44px}.fd-card{padding:10px 12px}}

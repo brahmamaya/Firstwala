@@ -23,6 +23,7 @@ function check(e2e) {
     ['watchdog test', 'node', ['tools/watchdog.test.js']], ['series-import test', 'node', ['tools/series-import.test.js']], ['qgen verify test', 'node', ['tools/qgen/verify.test.js']], ['qgen verify', 'node', ['tools/qgen/verify.js']], ['qbank up to date', 'node', ['tools/qgen/build.js', '--check']], ['pyq view buttons', 'node', ['tools/e2e/pyq-view.js']], ['docx ingest test', 'node', ['tools/pyq-ingest/docx-ingest.test.js']], ['pdf vec test', 'node', ['tools/pdf-vec.test.js']], ['neet pyq', 'node', ['tools/e2e/neet-pyq.js']]];
   const env = { NODE_PATH: '/tmp/nm:/tmp/esb/e2e/node_modules', CHROMIUM: '/opt/pw-browsers/chromium', PW: 'playwright-core' };
   if (e2e) steps.push(['browser e2e', 'node', ['tools/e2e/e2e.js'], /FAIL/]);
+  if (e2e) steps.push(['forces demo e2e', 'node', ['tools/e2e/forces-demo.js'], /FAIL/]);
   let bad = 0;
   for (const [name, c, a, re] of steps) { const r = run(c, a, { env }), out = r.stdout + r.stderr; if (r.status || (re && re.test(out))) { bad++; console.log('FAIL ' + name + '\n' + tail(out.split('\n').filter(l => !re || re.test(l) || !/^PASS/.test(l)).join('\n'), 12)) } else console.log('ok   ' + name) }
   console.log(bad ? bad + ' check(s) FAILED' : 'ALL CHECKS PASSED'); process.exit(bad ? 1 : 0);
