@@ -64,6 +64,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const ok = (
     // 8. widescreen layout
     const wide = await p.evaluate(() => ({ ov: document.documentElement.scrollWidth - document.documentElement.clientWidth, fd: document.querySelector('#sim-panel').getBoundingClientRect().width, st: document.querySelector('.stage').getBoundingClientRect().width }));
     ok(wide.ov <= 1 && wide.fd > 0, 'widescreen: no horizontal overflow');
+    const pos = await p.evaluate(() => ({ s: document.querySelector('.stage').getBoundingClientRect().right, f: document.querySelector('#sim-panel').getBoundingClientRect().left, fr: document.querySelector('#sim-panel').getBoundingClientRect().right, vw: innerWidth })); ok(pos.f >= pos.s - 1 && pos.fr <= pos.vw + 1, 'widescreen: demo controls sit in the right-hand column beside the stage');
     const pw = await b.newContext({ viewport: { width: 1920, height: 1080 } }), w = await pw.newPage(); await w.goto(base + '/#c8-forces'); await w.waitForSelector('#sim-panel .fd-go', { timeout: 15000 }); await w.click(tid('fd-start')); await sleep(500);
     ok(await w.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), '1920x1080: no horizontal overflow'); if (shots) await w.screenshot({ path: shots + '/1920-demo.png' }); await pw.close();
     // 9. narrow Android phone with touch
