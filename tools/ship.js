@@ -24,6 +24,7 @@ function check(e2e) {
   const env = { NODE_PATH: '/tmp/nm:/tmp/esb/e2e/node_modules', CHROMIUM: '/opt/pw-browsers/chromium', PW: 'playwright-core' };
   if (e2e) steps.push(['browser e2e', 'node', ['tools/e2e/e2e.js'], /FAIL/]);
   if (e2e) steps.push(['forces demo e2e', 'node', ['tools/e2e/forces-demo.js'], /FAIL/]);
+  if (e2e) steps.push(['analytics consent e2e', 'node', ['tools/e2e/analytics-consent.js'], /FAIL/]);
   let bad = 0;
   for (const [name, c, a, re] of steps) { const r = run(c, a, { env }), out = r.stdout + r.stderr; if (r.status || (re && re.test(out))) { bad++; console.log('FAIL ' + name + '\n' + tail(out.split('\n').filter(l => !re || re.test(l) || !/^PASS/.test(l)).join('\n'), 12)) } else console.log('ok   ' + name) }
   console.log(bad ? bad + ' check(s) FAILED' : 'ALL CHECKS PASSED'); process.exit(bad ? 1 : 0);

@@ -71,3 +71,4 @@ Rule: at the end of every task ask "did a tool, an agent or my own method misbeh
 - 2026-12-05: a merge with conflicts was followed by push+PR with ';' and conflict markers reached main. Always chain merge -> build -> check -> push -> PR with '&&' and grep for '^<<<<<<<' before pushing.
 
 - Subject packs (bio, chem, junior) now load on demand, so any tool that reads every sim (seo.js, thumbs.js) must first call PhysicaLoadSubject for each pack, or it waits for sims that never arrive.
+- 2026-12-24: owner re-allowed Google Analytics but ONLY behind an opt-in banner (ga.js). Nothing goes to Google before "Allow analytics"; the third-party test (no-third-party.js) still passes because automated browsers never start it. Never start GA by default again.

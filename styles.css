@@ -1477,3 +1477,8 @@ html.forces-demo-on #simulation{touch-action:pan-y}
 @media(min-width:901px){#sim-panel .fd-demo{display:flex;flex-direction:column}#sim-panel .fd-steps{order:1}#sim-panel .fd-row{order:2}#sim-panel .fd-acts{order:3;margin:8px 0}#sim-panel .fd-card{order:4}#sim-panel .fd-pick .fd-btn{flex:1 1 40%}#sim-panel .fd-card .fd-btn{margin:4px 6px 0 0}}
 @media(min-width:901px){#sim-panel .fd-acts{flex-wrap:nowrap;gap:6px}#sim-panel .fd-acts .fd-btn{flex:1 1 0;padding:0 4px;font-size:14px;white-space:nowrap}#sim-panel .fd-ctl{gap:6px}#sim-panel .fd-pm{min-width:48px;padding:0}#sim-panel .fd-card h3{margin:0 0 2px}}
 @media(min-width:901px){#sim-panel .fd-acts .fd-btn:nth-child(2){flex:1.6 1 0}}
+/* analytics consent banner (ga.js): shown until the visitor chooses; nothing is sent to Google before "Allow analytics" */
+.ga-banner{position:fixed;z-index:9999;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));padding:16px 18px;border-radius:16px;background:#fff;color:#1b1030;box-shadow:0 10px 40px rgba(0,0,0,.45);font:16px/1.45 system-ui,sans-serif}
+.ga-banner h2{margin:0 0 6px;font-size:20px;color:#1b1030}.ga-banner p{margin:0 0 12px}.ga-banner a{color:#1a0dab;text-decoration:underline}
+.ga-btns{display:flex;gap:10px;flex-wrap:wrap}.ga-btns button{flex:1 1 150px;min-height:48px;border-radius:10px;border:2px solid #15305a;background:#15305a;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.ga-btns button:focus-visible,.ga-banner a:focus-visible{outline:3px solid #ff9f1c;outline-offset:2px}
