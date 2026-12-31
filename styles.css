@@ -1356,7 +1356,7 @@ html.kid #kid-star{display:block;position:absolute;left:50%;top:38%;z-index:5;tr
 html.kid body .transport .play-button,html.kid body #play{background:var(--kid)!important;border-color:transparent!important;color:#2b1700!important}html.kid body #play *{color:inherit}
 @media(max-width:480px){html.kid #kid-bubble{font-size:14px;padding:8px 12px;margin:10px 10px 4px}}
 /* Long PYQ lists (500+ questions): skip layout and paint of cards that are off screen; 'auto' remembers the real height once seen. */
-.rk-qcard{content-visibility:auto;contain-intrinsic-size:auto 420px}
+
 /* simulation page extras (sim-ux.js): tags, What you'll learn, Theory, More controls, related */
 .sim-tags{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.sim-tags i{font:700 10px/1 var(--u-font);font-style:normal;padding:3px 6px;border-radius:99px;background:var(--u-acs);color:var(--u-ac)}.sim-tags .challenge{background:rgba(217,119,6,.16);color:#d97706}.sim-tags .new{background:var(--u-ok);color:var(--u-on)}
 .learn-goals{margin:12px 0 0}.learn-goals ul{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.55}
